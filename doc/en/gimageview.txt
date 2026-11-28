@@ -2227,6 +2227,10 @@ preview):
  ・ Rotate - Flip Horizontally (X) : turns the image over left and right;
     remembered for each image, as the rotation.
 
+ ・ Loupe (Z) : shows a part of the image magnified (a loupe) at the pointer,
+    going with it; choose it again to hide it (4.3). For a loupe only while a
+    button is pressed, see 7.2.2.
+
  ・ Copy the Image to the Clipboard (Shift+Ctrl+C) : copies the image shown to
     the clipboard.
 
@@ -2242,6 +2246,11 @@ preview):
     image index.
 
  ・ Bookmark... : bookmarks the image shown (2.5).
+
+ ・ Two Pages : shows pages side by side, as a book or a comic (4.3).
+
+ ・ Information (Shift+I) : shows the data, the notes and the EXIF data of the
+    image at its right (4.3). Only in the image window.
 
 7. Preferences
 ==============
