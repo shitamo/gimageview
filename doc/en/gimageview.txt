@@ -963,7 +963,8 @@ I want to look at a part of a photo magnified (a loupe)
     In the image window or the preview, press the left button with Ctrl and
     keep it pressed: a square of the image magnified comes at the pointer. It
     goes with the pointer, the wheel changes how much (100%, 200%, 400%...),
-    and it goes when the button is released.
+    and it goes when the button is released. With the Z key (or "Loupe" of the
+    right button menu) on, it goes with the pointer without a button pressed.
 
     See 7.2.2. Mouse Button.
 
@@ -1405,6 +1406,14 @@ Checkerboard Behind Transparency
     Image window only. The background of images with transparency is shown as
     a gray checkerboard. The initial state follows Show a checkerboard behind
     transparent parts of images in [Preferences | Image Window].
+
+Loupe [Z]
+    Image window and preview (the right button menu of the image). While it is
+    on, the loupe (a square of the image magnified) is shown at the pointer
+    over the image without a button pressed, and goes with it; it goes when
+    the pointer leaves the image. It magnifies as the loupe while a button is
+    pressed: the wheel with Ctrl and the left button kept pressed changes it
+    (7.2.2). Added in the GTK 4 version.
 
 Directory View [Shift + D]
     Thumbnail window only. Shows or hides the directory view.
@@ -4207,6 +4216,9 @@ How duplicates are found
     bars: the size around the image is taken from the layout now. The empty
     trough of the progress bar of the status bar, which looked like a shadow,
     is not drawn.
+
+ ・ The loupe can be on ("Loupe" of the right button menu of the image, the Z
+    key): it goes with the pointer over the image without a button pressed.
 
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg

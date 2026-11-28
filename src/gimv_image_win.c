@@ -201,6 +201,12 @@ static void     cb_toggle_toolbar       (GimvImageWin *iw,
 static void     cb_toggle_statusbar     (GimvImageWin *iw,
                                          guint         action,
                                          GimvMenuItem    *widget);
+static void     cb_loupe_follow         (GimvImageWin *iw,
+                                         guint         action,
+                                         GimvMenuItem    *widget);
+static void     cb_loupe_follow_notify  (GObject      *obj,
+                                         GParamSpec   *pspec,
+                                         GimvImageWin *iw);
 static void     cb_toggle_info          (GimvImageWin *iw,
                                          guint         action,
                                          GimvMenuItem    *widget);
@@ -383,6 +389,7 @@ GimvMenuEntry gimv_image_win_view_items [] =
    {N_("/_Rotate"),       NULL,        NULL,                 0,  "<Branch>"},
    {N_("/Ignore Alp_ha Channel"), NULL,cb_ignore_alpha,      0,  "<ToggleItem>"},
    {N_("/_Checkerboard Behind Transparency"), NULL, cb_alpha_checker, 0, "<ToggleItem>"},
+   {N_("/Lo_upe"),        "Z",         cb_loupe_follow,      0,  "<ToggleItem>"},
    {N_("/Edit Faces (_People)"), "P",  cb_edit_faces,        0,  NULL},
    /* also in the right button menu of the image (this menu) */
 #ifdef ENABLE_INDEX
@@ -604,6 +611,8 @@ gimv_image_win_init (GimvImageWin *iw)
 
    g_signal_connect (G_OBJECT (iw->iv), "image_changed",
                        G_CALLBACK (cb_image_changed), iw);
+   g_signal_connect (G_OBJECT (iw->iv), "notify::loupe-follow",
+                     G_CALLBACK (cb_loupe_follow_notify), iw);
    g_signal_connect (G_OBJECT (iw->iv), "load_start",
                        G_CALLBACK (cb_load_start), iw);
    g_signal_connect (G_OBJECT (iw->iv), "load_end",
@@ -1887,6 +1896,26 @@ info_update (GimvImageWin *iw)
    } else {
       gimv_image_view_set_overlay_text (iw->iv, NULL);
    }
+}
+
+
+static void
+cb_loupe_follow (GimvImageWin *iw, guint action, GimvMenuItem *widget)
+{
+   g_return_if_fail (GIMV_IS_IMAGE_WIN (iw));
+   if (iw->iv)
+      gimv_image_view_set_loupe_follow (iw->iv,
+                                        gimv_menu_item_get_active (GIMV_MENU_ITEM (widget)));
+}
+
+
+/* the loupe turned on or off elsewhere (the right button menu of the image) */
+static void
+cb_loupe_follow_notify (GObject *obj, GParamSpec *pspec, GimvImageWin *iw)
+{
+   if (iw->view_menu)
+      menu_check_item_set_active (iw->view_menu, "/Loupe",
+                                  gimv_image_view_get_loupe_follow (GIMV_IMAGE_VIEW (obj)));
 }
 
 

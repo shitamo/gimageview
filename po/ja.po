@@ -8334,3 +8334,7 @@ msgstr "ルーペ (押している間)"
 #: src/gimv_info_panel.c
 msgid "EXIF"
 msgstr "EXIF"
+
+#: src/gimv_image_view.c src/gimv_image_win.c
+msgid "/Lo_upe"
+msgstr "/ルーペ(_U)"

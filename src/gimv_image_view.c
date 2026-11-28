@@ -154,6 +154,8 @@ struct GimvImageViewPrivate_Tag
     * smaller; NULL: the one shown is used */
    gboolean         loupe;
    gdouble          loupe_x, loupe_y;
+   gboolean         loupe_follow;   /* on (the menu, a key): with the pointer */
+   gboolean         loupe_hover;    /* ... which is over the image */
    GdkPixbuf       *loupe_full;
    GimvImageInfo   *loupe_info;     /* of loupe_full; not a reference */
    gint             loupe_rotate;
@@ -254,6 +256,9 @@ static void gimv_image_view_image_changed (GimvImageView *iv);
 
 /* call back functions for reference popup menu */
 static void cb_alpha_checker               (GimvImageView   *iv,
+                                            guint            action,
+                                            GimvMenuItem    *widget);
+static void cb_loupe_follow                (GimvImageView   *iv,
                                             guint            action,
                                             GimvMenuItem    *widget);
 static void cb_ignore_alpha                (GimvImageView   *iv,
@@ -439,6 +444,7 @@ GimvMenuEntry gimv_image_view_popup_items [] =
    {N_("/_Rotate"),               NULL,         NULL,                0, "<Branch>"},
    {N_("/Ignore Alp_ha Channel"), NULL,         cb_ignore_alpha,     0, "<ToggleItem>"},
    {N_("/_Checkerboard Behind Transparency"), NULL, cb_alpha_checker, 0, "<ToggleItem>"},
+   {N_("/Lo_upe"),                "Z",          cb_loupe_follow,     0, "<ToggleItem>"},
    {N_("/---"),                   NULL,         NULL,                0, "<Separator>"},
    {N_("/M_ovie"),                NULL,         NULL,                0, "<Branch>"},
    {N_("/---"),                   NULL,         NULL,                0, "<Separator>"},
@@ -609,6 +615,7 @@ enum {
   ARG_IGNORE_ALPHA,
   ARG_SHOW_SCROLLBAR,
   ARG_CONTINUANCE_PLAY,
+  ARG_LOUPE_FOLLOW,
 };
 
 
@@ -647,6 +654,9 @@ gimv_image_view_set_property (GObject      *object,
       break;
    case ARG_IGNORE_ALPHA:
       iv->priv->ignore_alpha = g_value_get_boolean (value);
+      break;
+   case ARG_LOUPE_FOLLOW:
+      gimv_image_view_set_loupe_follow (iv, g_value_get_boolean (value));
       break;
    case ARG_SHOW_SCROLLBAR:
       iv->priv->show_scrollbar = g_value_get_boolean (value);
@@ -694,6 +704,9 @@ gimv_image_view_get_property (GObject    *object,
       break;
    case ARG_IGNORE_ALPHA:
       g_value_set_boolean (value, iv->priv->ignore_alpha);
+      break;
+   case ARG_LOUPE_FOLLOW:
+      g_value_set_boolean (value, iv->priv->loupe_follow);
       break;
    case ARG_SHOW_SCROLLBAR:
       g_value_set_boolean (value, iv->priv->show_scrollbar);
@@ -752,6 +765,9 @@ gimv_image_view_class_init (GimvImageViewClass *klass)
                             FALSE, G_PARAM_READWRITE));
    g_object_class_install_property (gobject_class, ARG_SHOW_SCROLLBAR,
       g_param_spec_boolean ("show_scrollbar", NULL, NULL,
+                            FALSE, G_PARAM_READWRITE));
+   g_object_class_install_property (gobject_class, ARG_LOUPE_FOLLOW,
+      g_param_spec_boolean ("loupe_follow", NULL, NULL,
                             FALSE, G_PARAM_READWRITE));
    g_object_class_install_property (gobject_class, ARG_CONTINUANCE_PLAY,
       g_param_spec_boolean ("continuance_play", NULL, NULL,
@@ -1210,6 +1226,13 @@ cb_alpha_checker (GimvImageView *iv, guint action, GimvMenuItem *widget)
 
    conf.imgview_alpha_checker = active;   /* the default for new views too */
    gimv_image_view_set_alpha_checker (iv, active);
+}
+
+
+static void
+cb_loupe_follow (GimvImageView *iv, guint action, GimvMenuItem *widget)
+{
+   gimv_image_view_set_loupe_follow (iv, gimv_menu_item_get_active (GIMV_MENU_ITEM (widget)));
 }
 
 
@@ -1852,6 +1875,15 @@ cb_image_motion_notify (GtkWidget *widget, GimvEventMotion *event,
                         GimvImageView *iv)
 {
    gint x, y, x_pos, y_pos, dx, dy;
+
+   /* the loupe on: with the pointer, a button pressed or not */
+   if (iv->priv->loupe_follow && !(iv->priv->pressed && !iv->priv->loupe)) {
+      iv->priv->loupe_x = event->x;
+      iv->priv->loupe_y = event->y;
+      iv->priv->loupe_hover = TRUE;
+      gtk_widget_queue_draw (widget);
+      if (!iv->priv->pressed) return FALSE;
+   }
 
    if (!iv->priv->pressed)
       return FALSE;
@@ -3515,6 +3547,58 @@ END:
 }
 
 
+/* the loupe with the pointer (not only while a button is pressed) */
+void
+gimv_image_view_set_loupe_follow (GimvImageView *iv, gboolean follow)
+{
+   g_return_if_fail (GIMV_IS_IMAGE_VIEW (iv));
+   if (!iv->priv || iv->priv->loupe_follow == !!follow) return;
+
+   iv->priv->loupe_follow = !!follow;
+   iv->priv->loupe_hover = FALSE;
+   if (follow && iv->draw_area && gtk_widget_get_mapped (iv->draw_area)) {
+      /* where the pointer is now, if over the image */
+      GdkSurface *surface = gtk_native_get_surface (gtk_widget_get_native (iv->draw_area));
+      GdkSeat *seat = gdk_display_get_default_seat (gtk_widget_get_display (iv->draw_area));
+      GdkDevice *pointer = seat ? gdk_seat_get_pointer (seat) : NULL;
+      gdouble sx, sy;
+
+      if (surface && pointer
+          && gdk_surface_get_device_position (surface, pointer, &sx, &sy, NULL))
+      {
+         graphene_point_t p = GRAPHENE_POINT_INIT (sx, sy), q;
+         GtkNative *native = gtk_widget_get_native (iv->draw_area);
+         double nx, ny;
+
+         gtk_native_get_surface_transform (native, &nx, &ny);
+         p.x -= nx; p.y -= ny;
+         if (gtk_widget_compute_point (GTK_WIDGET (native), iv->draw_area, &p, &q)
+             && q.x >= 0 && q.y >= 0
+             && q.x < gtk_widget_get_width (iv->draw_area)
+             && q.y < gtk_widget_get_height (iv->draw_area))
+         {
+            iv->priv->loupe_x = q.x;
+            iv->priv->loupe_y = q.y;
+            iv->priv->loupe_hover = TRUE;
+            loupe_need_full (iv);
+         }
+      }
+   }
+   if (iv->imageview_popup)
+      menu_check_item_set_active (iv->imageview_popup, "/Loupe", iv->priv->loupe_follow);
+   if (iv->draw_area) gtk_widget_queue_draw (iv->draw_area);
+   g_object_notify (G_OBJECT (iv), "loupe_follow");
+}
+
+
+gboolean
+gimv_image_view_get_loupe_follow (GimvImageView *iv)
+{
+   g_return_val_if_fail (GIMV_IS_IMAGE_VIEW (iv), FALSE);
+   return iv->priv && iv->priv->loupe_follow;
+}
+
+
 void
 gimv_image_view_loupe_begin (GimvImageView *iv, gdouble x, gdouble y)
 {
@@ -3633,7 +3717,8 @@ gimv_image_view_paint (GimvImageView *iv, cairo_t *cr,
       paint_crop_mark (iv, cr);
    if (iv->priv->overlay_text && *iv->priv->overlay_text)
       paint_overlay_text (iv, cr, width, height);
-   if (iv->priv->loupe && iv->priv->pixmap)
+   if ((iv->priv->loupe || (iv->priv->loupe_follow && iv->priv->loupe_hover))
+       && iv->priv->pixmap)
       paint_loupe (iv, cr, width, height);
 }
 
@@ -4372,6 +4457,8 @@ gimv_image_view_create_popup_menu (GtkWidget *window,
                                iv->priv->alpha_checker);
    menu_check_item_set_active (iv->imageview_popup, "/Show Scrollbar",
                                iv->priv->show_scrollbar);
+   menu_check_item_set_active (iv->imageview_popup, "/Loupe",
+                               iv->priv->loupe_follow);
    menu_check_item_set_active (iv->imageview_popup, "/Memory Buffer",
                                iv->priv->buffer);
 
@@ -6686,6 +6773,12 @@ cb_spread_hint_motion (GtkEventControllerMotion *controller,
 static void
 cb_spread_hint_leave (GtkEventControllerMotion *controller, GimvImageView *iv)
 {
+   /* the loupe with the pointer goes with it */
+   if (iv->priv && iv->priv->loupe_hover) {
+      iv->priv->loupe_hover = FALSE;
+      if (iv->draw_area) gtk_widget_queue_draw (iv->draw_area);
+   }
+
    spread_hint_hide (iv);
 }
 

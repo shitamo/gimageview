@@ -301,6 +301,10 @@ void       gimv_image_view_get_bg_color           (GimvImageView  *iv,
 void       gimv_image_view_loupe_begin            (GimvImageView  *iv,
                                                    gdouble         x,
                                                    gdouble         y);
+/* the loupe with the pointer: on or off (the menu "Loupe", Z) */
+void       gimv_image_view_set_loupe_follow       (GimvImageView  *iv,
+                                                   gboolean        follow);
+gboolean   gimv_image_view_get_loupe_follow       (GimvImageView  *iv);
 /* text shown over the image at its bottom left, NULL: none */
 void       gimv_image_view_set_overlay_text       (GimvImageView  *iv,
                                                    const gchar    *text);
