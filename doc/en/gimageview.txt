@@ -1432,11 +1432,13 @@ Information [Shift + I]
     image: the "Data" and "Note" tabs of the thumbnail window (the notes can
     be edited) and an "EXIF" tab (every tag, by IFD), which follow the image
     when the next or previous one is shown. The divider between them changes
-    the width; whether it is shown and the width are kept. In full screen, the
-    file name and a summary of how it was taken (the camera, the lens, the
-    focal length, the f-number, the exposure, the ISO speed, the date taken)
-    are shown over the image at its bottom left instead. Added in the GTK 4
-    version.
+    the width; whether it is shown and the width are kept. With "Fit Window
+    Size to Image" of [Preferences | Image Window], the window is made as
+    large as the image and the information (as far as the screen goes; again
+    when the information is shown or hidden). In full screen, the file name
+    and a summary of how it was taken (the camera, the lens, the focal length,
+    the f-number, the exposure, the ISO speed, the date taken) are shown over
+    the image at its bottom left instead. Added in the GTK 4 version.
 
 Scrollbar [Shift + S]
     Image window only. Shows or hides the scroll bars.

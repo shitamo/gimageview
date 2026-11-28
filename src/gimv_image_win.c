@@ -1424,6 +1424,22 @@ gimv_image_win_set_win_size (GimvImageWin *iw, gboolean force)
    if (y_size < 1)
       y_size = conf.imgwin_height;
 
+   /* the information at the right: its width more, as far as the screen
+      has room (the image gets less then) */
+   if (iw->priv->info_panel && gtk_widget_get_visible (iw->priv->info_panel)
+       && !(iw->priv->flags & GimvImageWinFullScreenFlag))
+   {
+      gint sw = 0, sh = 0, min = 0, pw;
+
+      gtk_widget_measure (iw->priv->info_panel, GTK_ORIENTATION_HORIZONTAL, -1,
+                          &min, NULL, NULL, NULL);
+      pw = MAX (min, conf.imgwin_info_width);
+      gimv_screen_get_size (&sw, &sh);
+      x_size += pw + 6;   /* and the handle of the paned */
+      if (sw > 0 && x_size > sw - 32)
+         x_size = sw - 32;
+   }
+
    /* GTK4: resize through the default size */
    gtk_window_set_default_size (GTK_WINDOW (iw), x_size, y_size);
    gimv_image_view_set_view_position (iw->iv, 0, 0);
@@ -1738,14 +1754,16 @@ static gboolean
 idle_info_width (gpointer data)
 {
    GimvImageWin *iw = data;
-   gint pw;
+   gint pw, min = 0;
 
    if (!g_list_find (ImageWinList, iw) || !iw->priv || !iw->priv->info_paned)
       return G_SOURCE_REMOVE;
    pw = gtk_widget_get_width (iw->priv->info_paned);
    if (pw <= 0) return G_SOURCE_CONTINUE;
+   gtk_widget_measure (iw->priv->info_panel, GTK_ORIENTATION_HORIZONTAL, -1,
+                       &min, NULL, NULL, NULL);
    gtk_paned_set_position (GTK_PANED (iw->priv->info_paned),
-                           MAX (100, pw - MAX (120, conf.imgwin_info_width)));
+                           MAX (100, pw - MAX (min, conf.imgwin_info_width) - 6));
    g_object_unref (iw);
    return G_SOURCE_REMOVE;
 }
@@ -1765,6 +1783,11 @@ info_update (GimvImageWin *iw)
    if (show != gtk_widget_get_visible (iw->priv->info_panel)) {
       if (!show) info_keep_width (iw);
       gtk_widget_set_visible (iw->priv->info_panel, show);
+      /* the window fitted to the image: to the image and the information
+         (or the image only again) */
+      if (!fs && conf.imgwin_fit_to_image
+          && !(iw->priv->flags & GimvImageWinMaximizeFlag) && iw->iv->info)
+         gimv_image_win_set_win_size (iw, TRUE);
       if (show)
          g_idle_add (idle_info_width, g_object_ref (iw));
    }
