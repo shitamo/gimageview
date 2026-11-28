@@ -727,6 +727,11 @@ gimv_image_win_dispose (GObject *object)
    gboolean was_listed;
    GimvImageWin *iw = GIMV_IMAGE_WIN (object);
 
+   /* the information: nothing more from its notebook while the window goes
+      (kept for the width saved below) */
+   if (iw->priv && iw->priv->info_panel)
+      gimv_info_panel_shutdown (iw->priv->info_panel);
+
    if (iw->fullscreen) {
       if (iw->iv)
          gimv_image_view_unset_fullscreen (iw->iv);

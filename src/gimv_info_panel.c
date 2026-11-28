@@ -244,6 +244,17 @@ gimv_info_panel_set_info (GtkWidget *panel, GimvImageInfo *info)
 }
 
 
+void
+gimv_info_panel_shutdown (GtkWidget *panel)
+{
+   InfoPanel *ip = g_object_get_data (G_OBJECT (panel), PANEL_KEY);
+
+   if (!ip || !ip->cv || !ip->cv->notebook) return;
+   g_object_set_data (G_OBJECT (ip->cv->notebook), "gimv-cv-gone", GINT_TO_POINTER (1));
+   g_signal_handlers_disconnect_by_data (ip->cv->notebook, ip);
+}
+
+
 static void
 info_panel_free (InfoPanel *ip)
 {

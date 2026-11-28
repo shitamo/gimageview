@@ -26,4 +26,8 @@ void       gimv_info_panel_set_info (GtkWidget     *panel,
  * was taken (EXIF) on a second line when they are known; free it */
 gchar     *gimv_info_panel_summary  (GimvImageInfo *info);
 
+/* its window is closed: it does nothing more (the notebook removes its
+   pages while it goes; a panel never shown was never unrealized) */
+void       gimv_info_panel_shutdown (GtkWidget     *panel);
+
 #endif /* __GIMV_INFO_PANEL_H__ */
