@@ -8479,3 +8479,7 @@ msgstr "次の画像と比較します (並べる・切り替え・スワイプ�
 #: src/gimv_dupl_win.c
 msgid "Compare it with the first one, side by side and more"
 msgstr "グループの最初の画像と比較します (並べる・切り替え・スワイプ・差分)"
+
+#: src/gimv_dupl_compare.c
+msgid "Close this window (Esc)"
+msgstr "このウィンドウを閉じます (Esc)"

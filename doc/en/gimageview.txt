@@ -1707,8 +1707,8 @@ Find Duplicates...
     marks of the cards of the duplicates window. In a group of three or more
     images, the arrows of B (or the Left and Right keys) make the next image
     of the group B. ⇄ (the X key) swaps A and B. The images are read in
-    threads; the small pictures of the cards are shown meanwhile. Esc closes
-    it.
+    threads; the small pictures of the cards are shown meanwhile. "Close" at
+    the bottom right (or Esc) closes it when done.
 
     The window reads the pictures itself: the images the thumbnail view has
     not loaded are shown too. It can be used while it searches: the Identical

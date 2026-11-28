@@ -625,6 +625,12 @@ gimv_dupl_compare_new (GtkWindow *parent, const GimvDuplCompareHost *host, gpoin
    g_signal_connect (sep, "clicked", G_CALLBACK (cb_swap), c);
    gtk_box_append (GTK_BOX (facts), sep);
    gtk_box_append (GTK_BOX (facts), facts_column (c, 1));
+   /* done comparing */
+   w = bar_button (gtk_button_new_with_mnemonic (_("_Close")));
+   gtk_widget_set_valign (w, GTK_ALIGN_END);
+   gtk_widget_set_tooltip_text (w, _("Close this window (Esc)"));
+   g_signal_connect_swapped (w, "clicked", G_CALLBACK (gtk_window_close), window);
+   gtk_box_append (GTK_BOX (facts), w);
    gtk_box_append (GTK_BOX (vbox), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
    gtk_box_append (GTK_BOX (vbox), facts);
 
