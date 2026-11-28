@@ -4,7 +4,7 @@ gimv_sources = files(
   'gimv_dlist.c', 'gimv_elist.c', 'gimv_marshal.c',
   'gimv_scrolled.c', 'gimv_zalbum.c', 'gimv_zlist.c',
   'argparse.c', 'auto_completion.c', 'charset.c', 'cursors.c',
-  'dirview2.c', 'dither.c', 'dnd.c', 'exif_view.c', 'gimv_exif.c', 'fileload.c', 'fileutil.c',
+  'dirview2.c', 'dither.c', 'dnd.c', 'exif_view.c', 'gimv_info_panel.c', 'gimv_exif.c', 'fileload.c', 'fileutil.c',
   'fr-archive.c', 'fr-command.c', 'fr-process.c', 'gfileutil.c',
   'gimv_anim.c', 'gimv_bookmark.c', 'gimv_bookmark_edit.c', 'gimv_wrap_box.c', 'gimv_comment.c', 'gimv_comment_view.c', 'gimv_file_comment.c', 'gimv_names_utf8.c', 'gimv_rename_files.c', 'gimv_page_layout.c', 'gimv_books.c', 'gimv_cover.c', 'gimv_page_layout_dialog.c', 'gimv_media_tags.c', 'gimv_dupl_scan.c', 'gimv_dupl_classify.c', 'gimv_enlarged.c',
   'gimv_dupl_win.c', 'gimv_icon_stock.c', 'gimv_color_scheme.c', 'gimv_image.c', 'gimv_image_info.c',

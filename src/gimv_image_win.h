@@ -53,7 +53,8 @@ typedef enum {
    GimvImageWinSlideShowRepeatFlag          = 1 << 10,
    GimvImageWinSlideShowPlayingFlag         = 1 << 11,
    GimvImageWinSlideShowSeekBarDraggingFlag = 1 << 12,
-   GimvImageWinNotSaveStateFlag             = 1 << 13
+   GimvImageWinNotSaveStateFlag             = 1 << 13,
+   GimvImageWinShowInfoFlag                 = 1 << 14
 } GimvImageWinFlags;
 
 

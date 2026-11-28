@@ -159,6 +159,10 @@ struct GimvImageViewPrivate_Tag
    gint             loupe_rotate;
    gboolean         loupe_flip;
    GCancellable    *loupe_cancel;   /* the loading */
+
+   /* text over the image at its bottom left (the information of the image
+      window in full screen), NULL: none */
+   gchar           *overlay_text;
    gchar           *face_label;
    GimvImageInfo   *face_orient_info;   /* not a reference: compared only */
 
@@ -360,6 +364,12 @@ static gboolean cb_image_button_release    (GtkWidget         *widget,
 static void     loupe_drop                 (GimvImageView     *iv);
 static void     loupe_step                 (GimvImageView     *iv,
                                             gint               dir);
+static void     paint_overlay_text         (GimvImageView     *iv,
+                                            cairo_t           *cr,
+                                            gint               width,
+                                            gint               height);
+static void     loupe_rounded              (cairo_t           *cr,
+                                            gdouble x, gdouble y, gdouble w, gdouble h, gdouble r);
 static void     paint_loupe                (GimvImageView     *iv,
                                             cairo_t           *cr,
                                             gint               width,
@@ -1059,6 +1069,7 @@ gimv_image_view_dispose (GObject *object)
       }
       g_clear_object (&iv->priv->loupe_full);
       iv->priv->loupe = FALSE;
+      g_clear_pointer (&iv->priv->overlay_text, g_free);
    }
 
    /* GTK4: the menus are released with their window, which may happen
@@ -3521,6 +3532,44 @@ gimv_image_view_loupe_begin (GimvImageView *iv, gdouble x, gdouble y)
 }
 
 
+/* the text of gimv_image_view_set_overlay_text () at the bottom left */
+static void
+paint_overlay_text (GimvImageView *iv, cairo_t *cr, gint width, gint height)
+{
+   PangoLayout *layout;
+   gint tw, th;
+   gdouble x, y, pad = 8, margin = 16;
+
+   if (!iv->draw_area) return;
+   layout = gtk_widget_create_pango_layout (iv->draw_area, iv->priv->overlay_text);
+   pango_layout_set_width (layout, MAX (100, width - 2 * (margin + pad)) * PANGO_SCALE);
+   pango_layout_set_ellipsize (layout, PANGO_ELLIPSIZE_END);
+   pango_layout_get_pixel_size (layout, &tw, &th);
+   x = margin;
+   y = height - margin - th - 2 * pad;
+
+   loupe_rounded (cr, x, y, tw + 2 * pad, th + 2 * pad, 6);
+   cairo_set_source_rgba (cr, 0, 0, 0, 0.55);
+   cairo_fill (cr);
+   cairo_move_to (cr, x + pad, y + pad);
+   cairo_set_source_rgb (cr, 1, 1, 1);
+   pango_cairo_show_layout (cr, layout);
+   g_object_unref (layout);
+}
+
+
+void
+gimv_image_view_set_overlay_text (GimvImageView *iv, const gchar *text)
+{
+   g_return_if_fail (GIMV_IS_IMAGE_VIEW (iv));
+   if (!iv->priv) return;
+   if (!g_strcmp0 (iv->priv->overlay_text, text)) return;
+   g_free (iv->priv->overlay_text);
+   iv->priv->overlay_text = g_strdup (text);
+   if (iv->draw_area) gtk_widget_queue_draw (iv->draw_area);
+}
+
+
 void
 gimv_image_view_paint (GimvImageView *iv, cairo_t *cr,
                        gint width, gint height)
@@ -3582,6 +3631,8 @@ gimv_image_view_paint (GimvImageView *iv, cairo_t *cr,
       paint_face_mark (iv, cr);
    if (iv->priv->crop_mark && iv->priv->pixmap)
       paint_crop_mark (iv, cr);
+   if (iv->priv->overlay_text && *iv->priv->overlay_text)
+      paint_overlay_text (iv, cr, width, height);
    if (iv->priv->loupe && iv->priv->pixmap)
       paint_loupe (iv, cr, width, height);
 }

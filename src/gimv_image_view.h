@@ -301,6 +301,9 @@ void       gimv_image_view_get_bg_color           (GimvImageView  *iv,
 void       gimv_image_view_loupe_begin            (GimvImageView  *iv,
                                                    gdouble         x,
                                                    gdouble         y);
+/* text shown over the image at its bottom left, NULL: none */
+void       gimv_image_view_set_overlay_text       (GimvImageView  *iv,
+                                                   const gchar    *text);
 void       gimv_image_view_open_navwin            (GimvImageView  *iv,
                                                    gint            x_root,
                                                    gint            y_root);

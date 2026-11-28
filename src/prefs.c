@@ -165,6 +165,8 @@ static ConfParam param_imageview [] = {
    {"imgwin_show_toolbar",        D_BOOL, "TRUE",  &conf.imgwin_show_toolbar},
    {"imgwin_show_player",         D_BOOL, "FALSE", &conf.imgwin_show_player},
    {"imgwin_show_statusbar",      D_BOOL, "TRUE",  &conf.imgwin_show_statusbar},
+   {"imgwin_show_info",           D_BOOL, "FALSE", &conf.imgwin_show_info},
+   {"imgwin_info_width",          D_INT,  "320",   &conf.imgwin_info_width},
    {"imgwin_toolbar_style",       D_ENUM, "0",     &conf.imgwin_toolbar_style},
    {"imgwin_set_bg",              D_BOOL, "FALSE", &conf.imgwin_set_bg},
    {"imgwin_bg_red",              D_INT,  "0",     &conf.imgwin_bg_color[0]},

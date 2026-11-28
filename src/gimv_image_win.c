@@ -34,6 +34,7 @@
 #include "gimv_comment_view.h"
 #include "gimv_icon_stock.h"
 #include "gimv_image_view.h"
+#include "gimv_info_panel.h"
 #include "gimv_image_win.h"
 #include "gimv_page_layout.h"
 #ifdef ENABLE_INDEX
@@ -120,6 +121,11 @@ struct GimvImageWinPriv_Tag
    const gchar     *spread_icon_name;
    GtkWidget       *spread_label;
    gulong           spread_toggled_id;
+
+   /* the information at the right (gimv_info_panel.c), in full screen a
+      summary over the image */
+   GtkWidget       *info_paned;
+   GtkWidget       *info_panel;
    gchar           *spread_size_key;  /* the window was sized for the pages
                                          of this layout and folder */
 };
@@ -190,6 +196,9 @@ static void     cb_toggle_toolbar       (GimvImageWin *iw,
                                          guint         action,
                                          GimvMenuItem    *widget);
 static void     cb_toggle_statusbar     (GimvImageWin *iw,
+                                         guint         action,
+                                         GimvMenuItem    *widget);
+static void     cb_toggle_info          (GimvImageWin *iw,
                                          guint         action,
                                          GimvMenuItem    *widget);
 static void     cb_toggle_scrollbar     (GimvImageWin *iw,
@@ -383,6 +392,7 @@ GimvMenuEntry gimv_image_win_view_items [] =
    {N_("/_Toolbar"),     "N",         cb_toggle_toolbar,    0,  "<ToggleItem>"},
    {N_("/S_lideshow Player"), "<shift>N", cb_toggle_player,     0,  "<ToggleItem>"},
    {N_("/St_atusbar"),   "V",         cb_toggle_statusbar,  0,  "<ToggleItem>"},
+   {N_("/_Information"), "<shift>I",  cb_toggle_info,       0,  "<ToggleItem>"},
    {N_("/_Scrollbar"),   "<shift>S",  cb_toggle_scrollbar,  0,  "<ToggleItem>"},
    {N_("/Pla_yer"),       NULL,        NULL,                 0,              "<Branch>"},  
    {N_("/Pla_yer/_Show"), NULL,        cb_switch_player,     GimvImageViewPlayerVisibleShow, "<RadioItem>"},  
@@ -473,6 +483,8 @@ gimv_image_win_init (GimvImageWin *iw)
       iw->priv->flags |= GimvImageWinShowPlayerFlag;
    if (conf.imgwin_show_statusbar)
       iw->priv->flags |= GimvImageWinShowStatusBarFlag;
+   if (conf.imgwin_show_info)
+      iw->priv->flags |= GimvImageWinShowInfoFlag;
    /*
    iw->flags              &= ~GimvImageWinMaximizeFlag;
    iw->hide_frame         &= ~GimvImageWinHideFrameFlag;
@@ -569,14 +581,22 @@ gimv_image_win_init (GimvImageWin *iw)
    adj = gtk_adjustment_new (0.0, 0.0, 100.0, 0.1, 1.0, 0.0);  /* no page size: up to 100 % */
 
    /* draw area */
+   /* the information at the right (shown or not), the draw area left */
+   iw->priv->info_paned = gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
+   gtk_widget_set_vexpand (iw->priv->info_paned, TRUE);
 #ifdef ENABLE_INDEX
    /* the faces of the image can be shown at its right */
-   gimv_box_pack_start (GTK_BOX (iw->main_vbox), gimv_face_panel_wrap (iw->iv),
-                       TRUE, TRUE, 0);
+   gtk_paned_set_start_child (GTK_PANED (iw->priv->info_paned),
+                              gimv_face_panel_wrap (iw->iv));
 #else
-   gimv_box_pack_start (GTK_BOX (iw->main_vbox), GTK_WIDGET (iw->iv),
-                       TRUE, TRUE, 0);
+   gtk_paned_set_start_child (GTK_PANED (iw->priv->info_paned), GTK_WIDGET (iw->iv));
 #endif
+   iw->priv->info_panel = gimv_info_panel_new ();
+   gtk_paned_set_end_child (GTK_PANED (iw->priv->info_paned), iw->priv->info_panel);
+   gtk_paned_set_resize_end_child (GTK_PANED (iw->priv->info_paned), FALSE);
+   gtk_paned_set_shrink_end_child (GTK_PANED (iw->priv->info_paned), FALSE);
+   gtk_widget_set_visible (iw->priv->info_panel, FALSE);
+   gimv_box_pack_start (GTK_BOX (iw->main_vbox), iw->priv->info_paned, TRUE, TRUE, 0);
    gtk_widget_set_visible (GTK_WIDGET (iw->iv), TRUE);
 
    g_signal_connect (G_OBJECT (iw->iv), "image_changed",
@@ -832,6 +852,8 @@ create_imageview_menus (GimvImageWin *iw)
                                iw->priv->flags & GimvImageWinShowPlayerFlag);
    menu_check_item_set_active (iw->view_menu, "/Statusbar",
                                iw->priv->flags & GimvImageWinShowStatusBarFlag);
+   menu_check_item_set_active (iw->view_menu, "/Information",
+                               iw->priv->flags & GimvImageWinShowInfoFlag);
    menu_check_item_set_active (iw->view_menu, "/Scrollbar",  show_scrollbar);
    menu_check_item_set_active (iw->view_menu, "/Checkerboard Behind Transparency",
                                gimv_image_view_get_alpha_checker (iw->iv));
@@ -1699,6 +1721,79 @@ cb_toggle_statusbar (GimvImageWin *iw, guint action, GimvMenuItem *widget)
 }
 
 
+/* the width of the information as it is now (to keep) */
+static void
+info_keep_width (GimvImageWin *iw)
+{
+   gint w;
+
+   if (!iw->priv->info_panel || !gtk_widget_get_visible (iw->priv->info_panel)) return;
+   w = gtk_widget_get_width (iw->priv->info_panel);
+   if (w > 50) conf.imgwin_info_width = w;
+}
+
+
+/* the paned gives the panel its width when it is allocated */
+static gboolean
+idle_info_width (gpointer data)
+{
+   GimvImageWin *iw = data;
+   gint pw;
+
+   if (!g_list_find (ImageWinList, iw) || !iw->priv || !iw->priv->info_paned)
+      return G_SOURCE_REMOVE;
+   pw = gtk_widget_get_width (iw->priv->info_paned);
+   if (pw <= 0) return G_SOURCE_CONTINUE;
+   gtk_paned_set_position (GTK_PANED (iw->priv->info_paned),
+                           MAX (100, pw - MAX (120, conf.imgwin_info_width)));
+   g_object_unref (iw);
+   return G_SOURCE_REMOVE;
+}
+
+
+/* the panel at the right (not in full screen) and the summary over the
+ * image (in full screen) as they should be now */
+static void
+info_update (GimvImageWin *iw)
+{
+   gboolean show = (iw->priv->flags & GimvImageWinShowInfoFlag) != 0;
+   gboolean fs = (iw->priv->flags & GimvImageWinFullScreenFlag) != 0;
+   GimvImageInfo *info = iw->iv ? iw->iv->info : NULL;
+
+   if (!iw->priv->info_panel || !iw->iv) return;
+
+   if (show != gtk_widget_get_visible (iw->priv->info_panel)) {
+      if (!show) info_keep_width (iw);
+      gtk_widget_set_visible (iw->priv->info_panel, show);
+      if (show)
+         g_idle_add (idle_info_width, g_object_ref (iw));
+   }
+   /* the panel follows the image only while it is shown */
+   gimv_info_panel_set_info (iw->priv->info_panel, show ? info : NULL);
+
+   if (show && fs) {
+      gchar *text = gimv_info_panel_summary (info);
+      gimv_image_view_set_overlay_text (iw->iv, text);
+      g_free (text);
+   } else {
+      gimv_image_view_set_overlay_text (iw->iv, NULL);
+   }
+}
+
+
+static void
+cb_toggle_info (GimvImageWin *iw, guint action, GimvMenuItem *widget)
+{
+   g_return_if_fail (GIMV_IS_IMAGE_WIN (iw));
+
+   if (gimv_menu_item_get_active (GIMV_MENU_ITEM (widget)))
+      iw->priv->flags |= GimvImageWinShowInfoFlag;
+   else
+      iw->priv->flags &= ~GimvImageWinShowInfoFlag;
+   info_update (iw);
+}
+
+
 static void
 cb_toggle_scrollbar (GimvImageWin *iw, guint action, GimvMenuItem *widget)
 {
@@ -2211,6 +2306,8 @@ cb_image_changed (GimvImageView *iv, GimvImageWin *iw)
    gimv_image_win_set_statusbar_info (iw);
    /* set title */
    gimv_image_win_set_window_title (iw);
+   /* the information */
+   info_update (iw);
 }
 
 
@@ -2776,6 +2873,7 @@ gimv_image_win_real_show_fullscreen (GimvImageWin *iw)
    gimv_image_view_set_fullscreen (iw->iv, GTK_WINDOW (iw->fullscreen));
 
    set_menu_sensitive (iw, FALSE);
+   info_update (iw);
 
    /* GTK4: no keyboard grabs, the fullscreen window is modal and focused */
    gimv_grab_add (iw->fullscreen);
@@ -2827,6 +2925,7 @@ gimv_image_win_real_hide_fullscreen (GimvImageWin *iw)
    gimv_widget_destroy (iw->fullscreen);
    iw->fullscreen = NULL;
    iw->priv->flags &= ~GimvImageWinFullScreenFlag;
+   info_update (iw);
 }
 
 
@@ -2940,6 +3039,8 @@ gimv_image_win_save_state (GimvImageWin *iw)
    conf.imgwin_show_toolbar    = iw->priv->flags & GimvImageWinShowToolBarFlag;
    conf.imgwin_show_player     = iw->priv->flags & GimvImageWinShowPlayerFlag;
    conf.imgwin_show_statusbar  = iw->priv->flags & GimvImageWinShowStatusBarFlag;
+   conf.imgwin_show_info       = (iw->priv->flags & GimvImageWinShowInfoFlag) != 0;
+   info_keep_width (iw);
    conf.imgview_player_visible = iw->priv->player_visible;
    g_object_get (G_OBJECT (iw->iv),
                    "show_scrollbar",   &conf.imgview_scrollbar,

@@ -133,6 +133,8 @@ typedef struct _Config {
    gboolean   imgwin_show_toolbar;
    gboolean   imgwin_show_player;
    gboolean   imgwin_show_statusbar;
+   gboolean   imgwin_show_info;      /* the information at the right */
+   gint       imgwin_info_width;
    gint       imgwin_toolbar_style;
    gboolean   imgwin_set_bg;
    gint       imgwin_bg_color[3];             /* red green blue */
