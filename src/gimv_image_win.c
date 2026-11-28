@@ -126,6 +126,9 @@ struct GimvImageWinPriv_Tag
       summary over the image */
    GtkWidget       *info_paned;
    GtkWidget       *info_panel;
+   guint            refit_id;   /* a new window fitted again when laid out */
+   gint             info_start;  /* fitted: the width left of the
+                                    information (the image), 0: none */
    gchar           *spread_size_key;  /* the window was sized for the pages
                                          of this layout and folder */
 };
@@ -670,6 +673,11 @@ gimv_image_win_init (GimvImageWin *iw)
 
    iw->progressbar = gtk_progress_bar_new ();
    gtk_widget_set_name (iw->progressbar, "ProgressBar");
+   /* as the one of the thumbnail window: in the middle of the row, its
+      trough not drawn (an empty one at the top of the row looked like a
+      shadow; see gimv.css) */
+   gtk_widget_set_valign (iw->progressbar, GTK_ALIGN_CENTER);
+   gtk_widget_add_css_class (iw->progressbar, "gimv-status-progress");
    gimv_box_pack_end (GTK_BOX (hbox), iw->progressbar, FALSE, FALSE, 0);
    gtk_widget_set_visible (iw->progressbar, TRUE);
 
@@ -1334,6 +1342,31 @@ spread_size_key (GimvImageWin *iw)
 
 /* force: [Fit to Image] (always), else as the image changed (with "Auto
    resize to image size") */
+static gboolean idle_info_width (gpointer data);
+
+static gboolean
+timeout_refit (gpointer data)
+{
+   GimvImageWin *iw = data;
+
+   if (g_list_find (ImageWinList, iw) && iw->priv) {
+      if (!gtk_widget_get_realized (GTK_WIDGET (iw))
+          || gtk_widget_get_width (iw->iv->draw_area) <= 1)
+         return G_SOURCE_CONTINUE;
+      iw->priv->refit_id = 0;
+      if (conf.imgwin_fit_to_image && iw->iv->info
+          && !(iw->priv->flags & (GimvImageWinMaximizeFlag | GimvImageWinFullScreenFlag)))
+      {
+         gimv_image_win_set_win_size (iw, TRUE);
+         if (iw->priv->info_panel && gtk_widget_get_visible (iw->priv->info_panel))
+            g_timeout_add (150, idle_info_width, g_object_ref (iw));
+      }
+   }
+   g_object_unref (iw);
+   return G_SOURCE_REMOVE;
+}
+
+
 static void
 gimv_image_win_set_win_size (GimvImageWin *iw, gboolean force)
 {
@@ -1402,6 +1435,41 @@ gimv_image_win_set_win_size (GimvImageWin *iw, gboolean force)
    x_size = width  * x_scale / 100.0 + 0.5;
    y_size = height * y_scale / 100.0 + 0.5;
 
+   /* shown: what the window has around the image now (the bars, the
+      frame; the scroll bars not, they go when the image fits; the
+      information not, it is added below), as it is laid out */
+   if (gtk_widget_get_realized (GTK_WIDGET (iw)) && !(iw->priv->flags & GimvImageWinFullScreenFlag)
+       && gtk_widget_get_width (iw->iv->draw_area) > 1
+       && gtk_widget_get_height (iw->iv->draw_area) > 1)
+   {
+      gint cx = gtk_widget_get_width (GTK_WIDGET (iw))
+                - gtk_widget_get_width (iw->iv->draw_area);
+      gint cy = gtk_widget_get_height (GTK_WIDGET (iw))
+                - gtk_widget_get_height (iw->iv->draw_area);
+      GtkWidget *start = gtk_paned_get_start_child (GTK_PANED (iw->priv->info_paned));
+
+      if (iw->iv->vscrollbar && gtk_widget_get_visible (iw->iv->vscrollbar))
+         cx -= gtk_widget_get_width (iw->iv->vscrollbar);
+      if (iw->iv->hscrollbar && gtk_widget_get_visible (iw->iv->hscrollbar))
+         cy -= gtk_widget_get_height (iw->iv->hscrollbar);
+      if (start) {
+         gint sx = gtk_widget_get_width (start) - gtk_widget_get_width (iw->iv->draw_area);
+         if (iw->iv->vscrollbar && gtk_widget_get_visible (iw->iv->vscrollbar))
+            sx -= gtk_widget_get_width (iw->iv->vscrollbar);
+         cx -= gtk_widget_get_width (iw->priv->info_paned) - gtk_widget_get_width (start);
+         iw->priv->info_start = x_size + MAX (0, sx);
+      }
+      if (cx >= 0 && cy >= 0) {
+         x_size += cx;
+         y_size += cy;
+         goto INFO;
+      }
+   } else if (!(iw->priv->flags & GimvImageWinFullScreenFlag) && !iw->priv->refit_id) {
+      /* not laid out yet (a new window): estimated below, fitted again
+         when it is */
+      iw->priv->refit_id = g_timeout_add (200, timeout_refit, g_object_ref (iw));
+   }
+
    if (iw->priv->flags & GimvImageWinShowMenuBarFlag)
       y_size += gtk_widget_get_height (GTK_WIDGET (iw->menubar_handle));
 
@@ -1424,6 +1492,7 @@ gimv_image_win_set_win_size (GimvImageWin *iw, gboolean force)
    if (y_size < 1)
       y_size = conf.imgwin_height;
 
+INFO:
    /* the information at the right: its width more, as far as the screen
       has room (the image gets less then) */
    if (iw->priv->info_panel && gtk_widget_get_visible (iw->priv->info_panel)
@@ -1762,8 +1831,13 @@ idle_info_width (gpointer data)
    if (pw <= 0) return G_SOURCE_CONTINUE;
    gtk_widget_measure (iw->priv->info_panel, GTK_ORIENTATION_HORIZONTAL, -1,
                        &min, NULL, NULL, NULL);
-   gtk_paned_set_position (GTK_PANED (iw->priv->info_paned),
-                           MAX (100, pw - MAX (min, conf.imgwin_info_width) - 6));
+   /* fitted to the image: the image its width, if the window has room */
+   if (iw->priv->info_start > 0 && conf.imgwin_fit_to_image
+       && pw - iw->priv->info_start >= min)
+      gtk_paned_set_position (GTK_PANED (iw->priv->info_paned), iw->priv->info_start);
+   else
+      gtk_paned_set_position (GTK_PANED (iw->priv->info_paned),
+                              MAX (100, pw - MAX (min, conf.imgwin_info_width) - 6));
    g_object_unref (iw);
    return G_SOURCE_REMOVE;
 }
@@ -1781,15 +1855,27 @@ info_update (GimvImageWin *iw)
    if (!iw->priv->info_panel || !iw->iv) return;
 
    if (show != gtk_widget_get_visible (iw->priv->info_panel)) {
+      GtkWidget *start = gtk_paned_get_start_child (GTK_PANED (iw->priv->info_paned));
+      gint image_w = start ? gtk_widget_get_width (start) : 0;
+      gboolean fit = !fs && conf.imgwin_fit_to_image
+                     && !(iw->priv->flags & GimvImageWinMaximizeFlag) && iw->iv->info;
+
       if (!show) info_keep_width (iw);
       gtk_widget_set_visible (iw->priv->info_panel, show);
-      /* the window fitted to the image: to the image and the information
-         (or the image only again) */
-      if (!fs && conf.imgwin_fit_to_image
-          && !(iw->priv->flags & GimvImageWinMaximizeFlag) && iw->iv->info)
+      if (fit) {
+         /* the window fitted to the image: to the image and the
+            information (or the image only again); the image keeps its
+            width */
          gimv_image_win_set_win_size (iw, TRUE);
-      if (show)
+         if (show && image_w > 1) {
+            /* for now the image keeps its width; the information gets its
+               own when the window is larger */
+            gtk_paned_set_position (GTK_PANED (iw->priv->info_paned), image_w);
+            g_timeout_add (150, idle_info_width, g_object_ref (iw));
+         }
+      } else if (show) {
          g_idle_add (idle_info_width, g_object_ref (iw));
+      }
    }
    /* the panel follows the image only while it is shown */
    gimv_info_panel_set_info (iw->priv->info_panel, show ? info : NULL);

@@ -4203,6 +4203,11 @@ How duplicates are found
     the file name and a summary of how it was taken over the image at its
     bottom left.
 
+ ・ The image window fitted to the image was a little too small, with scroll
+    bars: the size around the image is taken from the layout now. The empty
+    trough of the progress bar of the status bar, which looked like a shadow,
+    is not drawn.
+
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg
     before 2.jpg). [View | Sort File List | Numbers by Value] turns it off.

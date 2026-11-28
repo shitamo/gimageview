@@ -242,6 +242,10 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Image window fitted to the image: the size of what is around the image
+	  is taken from the window as it is laid out (a new window is fitted again
+	  when it is), so no scroll bars come; the empty trough of the progress
+	  bar of the status bar is not drawn (it looked like a shadow).
 	* Image window: [View | Information] (Shift+I) shows the data, the notes
 	  and the EXIF data of the image at its right, following the image; in
 	  full screen, its name and a summary of how it was taken over it.
