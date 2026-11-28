@@ -242,6 +242,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Image window fitted to the image: a new window opens small, not as
+	  large as the size saved (a window as large as the screen could be taken
+	  for maximized and not made smaller), and the size is not saved then.
 	* The loupe can be on ("Loupe" of the right button menu of the image, Z):
 	  it goes with the pointer over the image without a button pressed.
 	* Image window fitted to the image: the size of what is around the image

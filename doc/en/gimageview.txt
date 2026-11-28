@@ -2392,7 +2392,10 @@ Character set of file names
 Save window state on exit
     The window size, the visibility of the bars and so on are saved on exit
     and used at the next start. When this is off, "Initial window size" and
-    the "Show/Hide" items set the initial state.
+    the "Show/Hide" items set the initial state. With "Fit Window Size to
+    Image" and a zoom other than fitting the image to the window, the window
+    size follows the image, so it is not saved (the value before stays); a new
+    window then opens small and is fitted to the image.
 
 Initial window size
     The size (width and height) of a new image window.
@@ -4219,6 +4222,10 @@ How duplicates are found
 
  ・ The loupe can be on ("Loupe" of the right button menu of the image, the Z
     key): it goes with the pointer over the image without a button pressed.
+
+ ・ Image window fitted to the image: a new window opens small and is fitted,
+    not as large as the size saved (a window as large as the screen could be
+    taken for maximized and not made smaller), and its size is not saved.
 
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg

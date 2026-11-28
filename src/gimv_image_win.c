@@ -134,6 +134,15 @@ struct GimvImageWinPriv_Tag
 };
 
 
+/* the window is fitted to the image ([Preferences | Image Window], not a
+ * zoom fitting the image to the window, which keeps the window size) */
+static gboolean
+imgwin_size_follows_image (void)
+{
+   return conf.imgwin_fit_to_image && conf.imgview_default_zoom < 2;
+}
+
+
 static void     gimv_image_win_class_init           (GimvImageWinClass *klass);
 static void     gimv_image_win_init                 (GimvImageWin *iw);
 static void     gimv_image_win_dispose              (GObject *object);
@@ -531,8 +540,15 @@ gimv_image_win_init (GimvImageWin *iw)
    /* set window properties */
    gimv_icon_stock_set_window_icon (GTK_WIDGET (iw), "gimv_icon");
    gtk_window_set_resizable (GTK_WINDOW(iw), TRUE);
-   gtk_window_set_default_size (GTK_WINDOW(iw),
-                                conf.imgwin_width, conf.imgwin_height);
+   /* fitted to the image: small until the image is read (a window as
+      large as the screen may be taken for maximized by the window
+      manager, and then not made smaller); else the size kept */
+   if (imgwin_size_follows_image ())
+      gtk_window_set_default_size (GTK_WINDOW(iw),
+                                   MIN (conf.imgwin_width, 480), MIN (conf.imgwin_height, 360));
+   else
+      gtk_window_set_default_size (GTK_WINDOW(iw),
+                                   conf.imgwin_width, conf.imgwin_height);
    gimv_image_win_set_window_title (iw);
 
    /* Main vbox */
@@ -3169,7 +3185,10 @@ gimv_image_win_save_state (GimvImageWin *iw)
 
    if (iw->priv->flags & GimvImageWinNotSaveStateFlag) return;
 
-   if (!(iw->priv->flags & GimvImageWinMaximizeFlag)) {
+   if (imgwin_size_follows_image ()) {
+      /* the size was the image's: the one kept for the window not fitted
+         stays */
+   } else if (!(iw->priv->flags & GimvImageWinMaximizeFlag)) {
       /* GTK4: the default size follows the window size (the allocation is
          already gone while the window is destroyed) */
       gtk_window_get_default_size (GTK_WINDOW (iw), &conf.imgwin_width, &conf.imgwin_height);
