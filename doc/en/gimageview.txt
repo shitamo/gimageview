@@ -952,6 +952,13 @@ A bookmarked image is "Not Found"
 
     See 2.5. Bookmarks (moved and missing images).
 
+I want to see the data or the EXIF data in the image window
+    [View | Information] (Shift + I) shows the "Data", "Note" and "EXIF" tabs
+    at the right of the image; they follow the image shown. In full screen,
+    the same key shows a summary of how it was taken at the bottom left.
+
+    See 4. Menu Bar (View).
+
 I want to look at a part of a photo magnified (a loupe)
     In the image window or the preview, press the left button with Ctrl and
     keep it pressed: a square of the image magnified comes at the pointer. It
@@ -1419,6 +1426,17 @@ Slideshow Player [Shift + N]
 
 Statusbar [V]
     Shows or hides the status bar.
+
+Information [Shift + I]
+    Image window only. Shows or hides the information at the right of the
+    image: the "Data" and "Note" tabs of the thumbnail window (the notes can
+    be edited) and an "EXIF" tab (every tag, by IFD), which follow the image
+    when the next or previous one is shown. The divider between them changes
+    the width; whether it is shown and the width are kept. In full screen, the
+    file name and a summary of how it was taken (the camera, the lens, the
+    focal length, the f-number, the exposure, the ISO speed, the date taken)
+    are shown over the image at its bottom left instead. Added in the GTK 4
+    version.
 
 Scrollbar [Shift + S]
     Image window only. Shows or hides the scroll bars.
@@ -4177,6 +4195,11 @@ How duplicates are found
 
  ・ Directory view: a click on the arrow of a folder only expands or collapses
     it, without selecting or opening the folder.
+
+ ・ Image window: [View | Information] (Shift + I) shows the "Data", "Note"
+    and "EXIF" tabs at the right of the image, following it; in full screen,
+    the file name and a summary of how it was taken over the image at its
+    bottom left.
 
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg

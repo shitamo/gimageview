@@ -1102,6 +1102,10 @@ msgstr "/スライドショープレーヤ(_L)"
 msgid "/St_atusbar"
 msgstr "/ステータスバー(_A)"
 
+#: src/gimv_image_win.c
+msgid "/_Information"
+msgstr "/情報(_I)"
+
 #: src/gimv_image_win.c:313
 msgid "/_Scrollbar"
 msgstr "/スクロールバー(_S)"
@@ -8326,3 +8330,7 @@ msgstr[0] "%'u 件は付け直し先にブックマークがあったので、�
 #: src/prefs_ui/prefs_ui_imagewin.c src/prefs_ui/prefs_ui_thumbwin.c
 msgid "Loupe (while pressed)"
 msgstr "ルーペ (押している間)"
+
+#: src/gimv_info_panel.c
+msgid "EXIF"
+msgstr "EXIF"

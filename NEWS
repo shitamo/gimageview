@@ -242,6 +242,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Image window: [View | Information] (Shift+I) shows the data, the notes
+	  and the EXIF data of the image at its right, following the image; in
+	  full screen, its name and a summary of how it was taken over it.
 	* Directory view: a click on the arrow of a folder only expands or
 	  collapses it, without selecting or opening the folder.
 	* A loupe: Ctrl and the left button kept pressed on the image window or
