@@ -175,6 +175,21 @@ data_cell_bind (GtkWidget *cell, GimvRow *row, GtkListItem *item, gpointer data)
  *   callback functions.
  *
  ******************************************************************************/
+/* unrealized: its window is closed (or it is moved: realized again) */
+static void
+cb_notebook_unrealize (GtkWidget *notebook, gpointer data)
+{
+   g_object_set_data (G_OBJECT (notebook), "gimv-cv-gone", GINT_TO_POINTER (1));
+}
+
+
+static void
+cb_notebook_realize (GtkWidget *notebook, gpointer data)
+{
+   g_object_set_data (G_OBJECT (notebook), "gimv-cv-gone", NULL);
+}
+
+
 static void
 cb_switch_page (GtkNotebook *notebook,
                 GtkWidget *page,
@@ -187,6 +202,9 @@ cb_switch_page (GtkNotebook *notebook,
    g_return_if_fail (cv);
 
    if (!cv->button_area) return;
+   /* its window closed (unrealized): the notebook removes its pages while
+      it goes, maybe before the "destroy" of the view */
+   if (g_object_get_data (G_OBJECT (notebook), "gimv-cv-gone")) return;
 
    widget = gtk_notebook_get_nth_page (notebook, pagenum);
 
@@ -361,6 +379,7 @@ cb_destroyed (GtkWidget *widget, GimvCommentView *cv)
    }
 
    if (cv->comment) {
+      g_signal_handlers_disconnect_by_data (G_OBJECT (cv->comment), cv);
       gimv_comment_unref (cv->comment);
       cv->comment = NULL;
    }
@@ -1612,6 +1631,10 @@ gimv_comment_view_create (void)
 
    g_signal_connect (G_OBJECT (cv->notebook), "switch-page",
                        G_CALLBACK(cb_switch_page), cv);
+   g_signal_connect (G_OBJECT (cv->notebook), "unrealize",
+                     G_CALLBACK (cb_notebook_unrealize), NULL);
+   g_signal_connect (G_OBJECT (cv->notebook), "realize",
+                     G_CALLBACK (cb_notebook_realize), NULL);
    g_object_add_weak_pointer (G_OBJECT (cv->notebook), (gpointer *) &cv->notebook);
 
    create_data_page (cv);
