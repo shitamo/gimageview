@@ -8338,3 +8338,144 @@ msgstr "EXIF"
 #: src/gimv_image_view.c src/gimv_image_win.c
 msgid "/Lo_upe"
 msgstr "/ルーペ(_U)"
+
+#: src/gimv_compare_view.c
+msgid "Cannot read the image"
+msgstr "画像を読めません"
+
+#: src/gimv_compare_view.c
+msgid "Loading..."
+msgstr "読み込んでいます…"
+
+#: src/gimv_compare_view.c
+msgid "Finding the differences..."
+msgstr "違いを調べています…"
+
+#: src/gimv_dupl_compare.c
+#, c-format
+msgid "Compare: %s ⇔ %s"
+msgstr "比較: %s ⇔ %s"
+
+#: src/gimv_dupl_compare.c
+msgid "The previous image of the group as B (Left)"
+msgstr "グループの前の画像を B にする (←)"
+
+#: src/gimv_dupl_compare.c
+msgid "The next image of the group as B (Right)"
+msgstr "グループの次の画像を B にする (→)"
+
+#: src/gimv_dupl_compare.c
+msgid "Pixels"
+msgstr "大きさ"
+
+#: src/gimv_dupl_compare.c
+msgid "File"
+msgstr "ファイル"
+
+#: src/gimv_dupl_compare.c
+msgid "Folder"
+msgstr "フォルダ"
+
+#: src/gimv_dupl_compare.c
+msgid "How"
+msgstr "違い"
+
+#: src/gimv_dupl_compare.c src/gimv_dupl_win.c
+msgid "Compare"
+msgstr "比較"
+
+#: src/gimv_dupl_compare.c
+msgid "_Side by Side"
+msgstr "並べる(_S)"
+
+#: src/gimv_dupl_compare.c
+msgid "A and B side by side; zooming and moving one moves the other (1)"
+msgstr "A と B を並べます。片方を拡大・移動するともう片方も同じように動きます (1)"
+
+#: src/gimv_dupl_compare.c
+msgid "_Blink"
+msgstr "切り替え(_B)"
+
+#: src/gimv_dupl_compare.c
+msgid "A and B at the same place, one after the other: Space or a click (2)"
+msgstr "A と B を同じ位置で切り替えます。スペースかクリックで切り替え (2)"
+
+#: src/gimv_dupl_compare.c
+msgid "S_wipe"
+msgstr "スワイプ(_W)"
+
+#: src/gimv_dupl_compare.c
+msgid "A left of the divider, B right of it: drag the divider (3)"
+msgstr "仕切りの左に A、右に B を表示します。仕切りはドラッグで動かせます (3)"
+
+#: src/gimv_dupl_compare.c
+msgid "_Differences"
+msgstr "差分(_D)"
+
+#: src/gimv_dupl_compare.c
+msgid "Where B differs from A (4)"
+msgstr "B が A と違うところを表示します (4)"
+
+#: src/gimv_dupl_compare.c
+msgid "_Actual Pixels"
+msgstr "実際のピクセルで(_A)"
+
+#: src/gimv_dupl_compare.c
+msgid "Each at its own pixels (otherwise B as large as A)"
+msgstr "それぞれを自分のピクセル数で表示します (オフのときは B を A と同じ大きさにそろえます)"
+
+#: src/gimv_dupl_compare.c
+msgid "_Automatically"
+msgstr "自動で切り替える(_U)"
+
+#: src/gimv_dupl_compare.c
+msgid "A and B by turns, by themselves"
+msgstr "A と B を一定の間隔で自動的に切り替えます"
+
+#: src/gimv_dupl_compare.c
+msgid "_Over A"
+msgstr "A に重ねる(_O)"
+
+#: src/gimv_dupl_compare.c
+msgid "The differences in red over A"
+msgstr "違うところを A の上に赤く重ねます"
+
+#: src/gimv_dupl_compare.c
+msgid "Differences _Only"
+msgstr "差分だけ(_N)"
+
+#: src/gimv_dupl_compare.c
+msgid "Only the differences: the larger, the brighter"
+msgstr "差分だけを表示します。違いが大きいほど明るくなります"
+
+#: src/gimv_dupl_compare.c
+msgid "Strength"
+msgstr "強調"
+
+#: src/gimv_dupl_compare.c
+msgid "Small differences shown more strongly"
+msgstr "右にするほど小さな違いも強く表示します"
+
+#: src/gimv_dupl_compare.c
+msgid "_Fit"
+msgstr "全体(_F)"
+
+#: src/gimv_dupl_compare.c
+msgid "The whole pictures (0)"
+msgstr "画像の全体を表示します (0)"
+
+#: src/gimv_dupl_compare.c
+msgid "A at its actual size (1:1)"
+msgstr "A を実際の大きさ (1:1) で表示します"
+
+#: src/gimv_dupl_compare.c
+msgid "Swap A and B: A becomes B and B becomes A (X)"
+msgstr "A と B を入れ替えます (X)"
+
+#: src/gimv_dupl_win.c
+msgid "Compare it with the next one, side by side and more"
+msgstr "次の画像と比較します (並べる・切り替え・スワイプ・差分)"
+
+#: src/gimv_dupl_win.c
+msgid "Compare it with the first one, side by side and more"
+msgstr "グループの最初の画像と比較します (並べる・切り替え・スワイプ・差分)"

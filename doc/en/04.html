@@ -684,6 +684,20 @@ Before they are moved, the images to delete are compared with the image kept aga
 When the file names mean something, "Trash and Leave Links" (Identical groups only) moves each file to the trash and puts a link to the image kept under its name: a hard link on the same file system (no space used, not broken when the image kept is moved), else a symbolic link (the absolute path of the image kept).  The comments, tags and bookmarks stay with the name.  When the link cannot be made, the file is not moved either.
 </p>
 <p class="para">
+<a name="dupl_compare"></a>"Compare" on a card compares the image with the first one of the group (the first one with the next one) in the compare window: the first is A, the one chosen B.  The four buttons at the top (or the keys 1 to 4) choose how.
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li><p class="para">Side by Side [1]: A and B side by side (one over the other if the window is tall).  Zooming with the wheel or moving by dragging one moves the other alike: the same part of both is shown.  Images of other sizes are compared with B made as large as A; with "Actual Pixels" each is shown at its own pixels (to compare the JPEG noise of a picture saved again, for example).</p></li>
+<li><p class="para">Blink [2]: A and B at the same place, one or the other: Space or a click on the image switches them (Space in another way shows them so); "Automatically" switches them by themselves.  What differs in a picture partly different moves when they are switched, easy to see.</p></li>
+<li><p class="para">Swipe [3]: A left of a divider and B right of it; drag the divider.  Good for brightness and colours.</p></li>
+<li><p class="para">Differences [4]: where B differs from A.  "Over A" shows it in red over A, "Differences Only" on black (the larger, the brighter).  Differences as small as the noise of JPEG are not shown; "Strength" to the right shows the small ones more strongly.  They are found in a thread.</p></li>
+</ul></div>
+<p class="para">
+"Fit" [0] shows the whole images, "100%" A at its actual size; a double click switches between them too (and the + and - keys zoom).  Below are the name, the pixels, the file (size, format, JPEG quality), the date, the folder and how it differs from the first of A and B; the values that differ between A and B are in bold.  "Keep" and "Delete" there are the marks of the cards of the duplicates window.  In a group of three or more images, the arrows of B (or the Left and Right keys) make the next image of the group B.  ⇄ (the X key) swaps A and B.  The images are read in threads; the small pictures of the cards are shown meanwhile.  Esc closes it.
+</p>
+<div class="figure"><img src="images/dupl_compare.png" width="1100" height="800" alt="The compare window (Differences)">
+<p class="caption">The compare window (Differences)</p></div>
+<p class="para">
 The window reads the pictures itself: the images the thumbnail view has not loaded are shown too.  It can be used while it searches: the Identical groups come first, all of them at the end.  The images in archives are not compared.  How they are found and sorted: see "<a href="gimv_tips.html#gimv_tips_10" title="">How duplicates are found</a>".
 </p>
 </dd>

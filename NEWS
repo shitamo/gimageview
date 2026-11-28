@@ -242,6 +242,12 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Duplicates window: "Compare" on a card opens the compare window with
+	  the image and the first of the group (A and B): side by side with the
+	  zoom and the place linked (B as large as A, or at its own pixels),
+	  blink (Space), swipe (a divider) and the differences (red over A, or
+	  on black; found in a thread), the facts of both (what differs in
+	  bold), Keep and Delete, the next image of the group as B, swap.
 	* Image window fitted to the image: a new window opens small, not as
 	  large as the size saved (a window as large as the screen could be taken
 	  for maximized and not made smaller), and the size is not saved then.

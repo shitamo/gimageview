@@ -41,6 +41,7 @@
 #include "gimv_bookmark.h"
 #include "gimv_comment.h"
 #include "gimv_dupl_classify.h"
+#include "gimv_dupl_compare.h"
 #include "gimv_dupl_scan.h"
 #include "gimv_enlarged.h"
 #include "gimv_icon_stock.h"
@@ -134,6 +135,11 @@ struct GimvDuplWinPriv_Tag
    gboolean       trashing;
 
    gint           current;     /* the group shown, -1 */
+
+   /* the window comparing two images (one at a time); what its images
+    * are marked when not by hand (path -> 1: to delete) */
+   GtkWidget     *compare;
+   GHashTable    *compare_default;
 };
 
 
@@ -1023,6 +1029,147 @@ cb_mark_toggled (GtkToggleButton *button, gpointer data)
    card_update (card, del);
    refresh_rows (cd->sw);
    update_summary (cd->sw);
+   if (cd->sw->priv->compare)
+      gimv_dupl_compare_marks_changed (cd->sw->priv->compare);
+}
+
+
+/******************************************************************************
+ *   comparing two images of a group
+ ******************************************************************************/
+
+static gchar *date_text (GimvDuplItem *item);
+
+static gboolean
+compare_get_delete (const gchar *path, gpointer data)
+{
+   GimvDuplWin *sw = data;
+   gint mark;
+
+   if (!sw->priv) return FALSE;
+   mark = GPOINTER_TO_INT (g_hash_table_lookup (sw->priv->marks, path));
+   if (mark) return mark == MARK_DELETE;
+   return sw->priv->compare_default
+          && g_hash_table_contains (sw->priv->compare_default, path);
+}
+
+
+/* marked in the compare window: the card too, if shown */
+static void
+compare_set_delete (const gchar *path, gboolean del, gpointer data)
+{
+   GimvDuplWin *sw = data;
+   GtkWidget *child;
+
+   if (!sw->priv) return;
+   for (child = gtk_widget_get_first_child (sw->priv->cards); child;
+        child = gtk_widget_get_next_sibling (child)) {
+      GtkWidget *card = gtk_flow_box_child_get_child (GTK_FLOW_BOX_CHILD (child));
+      CardData *cd = card ? g_object_get_data (G_OBJECT (card), "gimv-dupl-card-data") : NULL;
+      if (cd && !strcmp (cd->path, path)) {
+         GtkWidget *button = g_object_get_data (G_OBJECT (card),
+                                                del ? "gimv-dupl-delete" : "gimv-dupl-keep");
+         /* its handler marks it */
+         gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (button), TRUE);
+         return;
+      }
+   }
+   set_mark (sw, path, del ? MARK_DELETE : MARK_KEEP);
+   refresh_rows (sw);
+   update_summary (sw);
+}
+
+
+static GdkPaintable *
+compare_placeholder (const gchar *path, gpointer data)
+{
+   GimvDuplWin *sw = data;
+   gchar *key;
+   GdkPaintable *p;
+
+   if (!sw->priv) return NULL;
+   key = g_strdup_printf ("%d:%s", CARD_PIC_SIZE, path);
+   p = g_hash_table_lookup (sw->priv->textures, key);
+   g_free (key);
+   return p ? g_object_ref (p) : NULL;
+}
+
+
+static void
+open_compare (GimvDuplWin *sw, GimvDuplGroup *group, guint index)
+{
+   static const GimvDuplCompareHost host = {
+      compare_get_delete, compare_set_delete, compare_placeholder,
+   };
+   GimvDuplWinPriv *priv = sw->priv;
+   GPtrArray *items = g_ptr_array_new_with_free_func (gimv_dupl_compare_item_free);
+   gint a = -1, b = -1;
+   guint i;
+
+   if (!priv->compare_default)
+      priv->compare_default = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+   g_hash_table_remove_all (priv->compare_default);
+
+   /* the images still there; A the first, B the one chosen (the next one
+    * if the first) */
+   for (i = 0; i < group->members->len; i++) {
+      GimvDuplItem *item = g_ptr_array_index (group->members, i);
+      GimvDuplCompareItem *ci;
+
+      if (is_removed (sw, item)) continue;
+      ci = g_new0 (GimvDuplCompareItem, 1);
+      ci->path = g_strdup (item->path);
+      if (priv->final) {
+         ci->width = item->width;
+         ci->height = item->height;
+      }
+      ci->size = item->size;
+      ci->quality = item->quality;
+      ci->date = date_text (item);
+      if (i > 0 && group->rel && g_array_index (group->rel, gint, i) >= 0)
+         ci->note = g_strdup (rel_text (g_array_index (group->rel, gint, i)));
+      else if (i > 0) {
+         gfloat sim = g_array_index (group->sim, gfloat, i);
+         ci->note = sim >= 1.0 ? g_strdup (_("The same file as the first"))
+                               : g_strdup_printf (_("%.1f%% alike the first"), sim * 100.0);
+      }
+      if (group->suggested && i > 0)
+         g_hash_table_add (priv->compare_default, g_strdup (item->path));
+      if (a < 0) a = items->len;
+      if (i == index) b = items->len;
+      g_ptr_array_add (items, ci);
+   }
+   if (items->len < 2) {
+      g_ptr_array_unref (items);
+      return;
+   }
+   if (b < 0 || b == a) b = a == 0 ? 1 : 0;
+
+   if (!priv->compare) {
+      priv->compare = gimv_dupl_compare_new (GTK_WINDOW (sw), &host, sw);
+      g_object_add_weak_pointer (G_OBJECT (priv->compare), (gpointer *) &priv->compare);
+   }
+   gimv_dupl_compare_set_items (priv->compare, items, a, b);
+   gtk_window_present (GTK_WINDOW (priv->compare));
+}
+
+
+typedef struct {
+   GimvDuplWin *sw;
+   gint         group;
+   guint        index;
+} CompareData;
+
+
+static void
+cb_compare_clicked (GtkButton *button, gpointer data)
+{
+   CompareData *cmp = data;
+   GimvDuplWin *sw = cmp->sw;
+
+   if (!sw->priv || !sw->priv->groups || cmp->group < 0
+       || cmp->group >= (gint) sw->priv->groups->len) return;
+   open_compare (sw, g_ptr_array_index (sw->priv->groups, cmp->group), cmp->index);
 }
 
 
@@ -1206,7 +1353,26 @@ card_new (GimvDuplWin *sw, GimvDuplGroup *group, guint i)
    g_signal_connect (delete, "toggled", G_CALLBACK (cb_mark_toggled), cd);
    gtk_box_append (GTK_BOX (hbox), keep);
    gtk_box_append (GTK_BOX (hbox), delete);
-   gtk_box_append (GTK_BOX (box), hbox);
+   {
+      GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+      GtkWidget *cmp_button = gtk_button_new_with_label (_("Compare"));
+      CompareData *cmp = g_new0 (CompareData, 1);
+
+      cmp->sw = sw;
+      cmp->group = sw->priv->current;
+      cmp->index = i;
+      g_object_set_data_full (G_OBJECT (cmp_button), "gimv-dupl-compare", cmp, g_free);
+      gtk_widget_set_tooltip_text (cmp_button, i == 0
+                                   ? _("Compare it with the next one, side by side and more")
+                                   : _("Compare it with the first one, side by side and more"));
+      g_signal_connect (cmp_button, "clicked", G_CALLBACK (cb_compare_clicked), cmp);
+      gtk_widget_set_halign (row, GTK_ALIGN_CENTER);
+      gtk_widget_set_margin_top (hbox, 0);
+      gtk_widget_set_margin_top (row, 4);
+      gtk_box_append (GTK_BOX (row), hbox);
+      gtk_box_append (GTK_BOX (row), cmp_button);
+      gtk_box_append (GTK_BOX (box), row);
+   }
    g_object_set_data (G_OBJECT (frame), "gimv-dupl-keep", keep);
    g_object_set_data (G_OBJECT (frame), "gimv-dupl-delete", delete);
 
@@ -2710,6 +2876,8 @@ gimv_dupl_win_dispose (GObject *object)
    GimvDuplWinPriv *priv = sw->priv;
 
    if (priv) {
+      if (priv->compare) gtk_window_destroy (GTK_WINDOW (priv->compare));
+      g_clear_pointer (&priv->compare_default, g_hash_table_destroy);
       if (priv->cancel) g_cancellable_cancel (priv->cancel);
       if (priv->shared) {
          priv->shared->sw = NULL;
