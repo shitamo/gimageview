@@ -2646,7 +2646,8 @@ gimv_statusbar_new (void)
  *  the pointer went over them; a full redraw, GSK_DEBUG=full-redraw, shows
  *  them right).  A background changed with the text (two all but clear
  *  colours, see gimv.css) makes the whole box of the label change, so it is
- *  all drawn again, then a few times more in the next frames.  The label keeps its room above and below the text as
+ *  all drawn again, then a few times more in the next frames.  It was seen
+ *  with the GL renderer only: with cairo nothing is done.  The label keeps its room above and below the text as
  *  padding (in the box), not as margins.
  */
 #define REPAINT_KEY   "gimv-repaint-left"
@@ -2682,9 +2683,17 @@ status_label_repaint_again (gpointer data)
 void
 gimv_status_label_repaint (GtkWidget *label)
 {
+   GtkNative *native;
+   GskRenderer *renderer;
    gboolean waiting;
 
    g_return_if_fail (GTK_IS_WIDGET (label));
+
+   /* drawn by cairo (GSK_RENDERER=cairo): nothing was left, nothing to do */
+   native = gtk_widget_get_native (label);
+   renderer = native ? gtk_native_get_renderer (native) : NULL;
+   if (renderer && GSK_IS_CAIRO_RENDERER (renderer)) return;
+
    status_label_toggle (label);
 
    waiting = g_object_get_data (G_OBJECT (label), REPAINT_KEY) != NULL;
