@@ -128,6 +128,7 @@ static ConfParam param_common [] = {
    {"use_theme_icons",          D_BOOL,   "TRUE",  &conf.use_theme_icons},
    {"color_scheme",             D_ENUM,   "0",     &conf.color_scheme},
    {"scrollbars_always",        D_BOOL,   "TRUE",  &conf.scrollbars_always},
+   {"renderer",                 D_ENUM,   "0",     &conf.renderer},
    {"textentry_font",           D_STRING,
     "-alias-fixed-medium-r-normal--14-*-*-*-*-*-*-*", &conf.textentry_font},
 
@@ -857,4 +858,47 @@ prefs_mouse_get_num_from_event (GimvEventButton *event, const gchar *string)
       mid = 0;
 
    return prefs_mouse_get_num (bid, mid, string);
+}
+
+
+/*
+ *  The renderer of GTK chosen in the preferences: GSK_RENDERER, before the
+ *  first window is drawn (GTK reads it once).  A GSK_RENDERER given when
+ *  gimv starts is kept.  With the GL renderer, in some environments a part
+ *  of a text changed was left from the one before until it was drawn again
+ *  (the tops of the letters); cairo draws it right.
+ */
+/* the renderer made (a window realized): GSK_RENDERER taken away again, not
+   to be given to the programs gimv starts */
+static gboolean
+renderer_env_unset (gpointer data)
+{
+   GListModel *toplevels = gtk_window_get_toplevels ();
+   guint i, n = g_list_model_get_n_items (toplevels);
+   gboolean made = FALSE;
+
+   for (i = 0; i < n && !made; i++) {
+      GtkWidget *w = g_list_model_get_item (toplevels, i);
+      made = gtk_widget_get_realized (w);
+      g_object_unref (w);
+   }
+   if (!made) return G_SOURCE_CONTINUE;
+   g_unsetenv ("GSK_RENDERER");
+   return G_SOURCE_REMOVE;
+}
+
+
+void
+prefs_apply_renderer (void)
+{
+   const gchar *name = NULL;
+
+   if (g_getenv ("GSK_RENDERER")) return;     /* given: it comes first */
+   switch (conf.renderer) {
+   case GIMV_RENDERER_CAIRO: name = "cairo"; break;
+   case GIMV_RENDERER_GL:    name = "gl";    break;   /* the GL renderer (what X11 gets by itself) */
+   default:                  return;
+   }
+   g_setenv ("GSK_RENDERER", name, TRUE);
+   g_timeout_add (200, renderer_env_unset, NULL);
 }

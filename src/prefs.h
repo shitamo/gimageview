@@ -102,6 +102,7 @@ typedef struct _Config {
    gboolean   use_theme_icons;
    gint       color_scheme;     /* GimvColorScheme (gimv_color_scheme.h) */
    gboolean   scrollbars_always; /* not the overlay scrollbars of GTK 4 */
+   gint       renderer;         /* GimvRenderer: how GTK draws (at the start) */
    gchar     *textentry_font;
 
    /* Charset related common option */
@@ -431,5 +432,15 @@ gint prefs_mouse_get_num            (gint            button_id,
                                      const gchar    *string);
 gint prefs_mouse_get_num_from_event (GimvEventButton *event,
                                      const gchar    *string);
+
+/* how GTK draws the windows (conf.renderer, GSK_RENDERER): GTK chooses,
+   cairo (the CPU), GL */
+typedef enum {
+   GIMV_RENDERER_AUTO,
+   GIMV_RENDERER_CAIRO,
+   GIMV_RENDERER_GL,
+} GimvRenderer;
+
+void prefs_apply_renderer (void);
 
 #endif /* __PREFS_H__ */

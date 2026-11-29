@@ -148,6 +148,9 @@ gimageview_init (gint *argc, gchar *argv[])
    /* load config */
    prefs_load_config ();
 
+   /* how GTK draws (no window drawn yet) */
+   prefs_apply_renderer ();
+
    /* light / dark colors (GTK4 port) */
    gimv_color_scheme_apply ();
    gimv_theme_colors_init ();

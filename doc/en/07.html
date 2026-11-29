@@ -33,7 +33,7 @@ This section describes the items of the preferences dialog.
 <div class="sect2">
 <div class="titlepage"><div><h3 class="title">
 <a name="07-01"></a>7.1. Common</h3></div></div>
-<div class="figure"><img src="images/prefs_general.png" width="953" height="699" alt="[Preferences | Common] (default settings)">
+<div class="figure"><img src="images/prefs_general.png" width="953" height="760" alt="[Preferences | Common] (default settings)">
 <p class="caption">[Preferences | Common] (default settings)</p></div>
 <div class="variablelist"><dl>
 <dt><span class="term"><a name="File_Open_Window"></a>File Open Window</span></dt>
@@ -111,6 +111,20 @@ To use your own icons, put files named after the icons (back.png, zoom_in.svg, r
 <dd>
 <p class="para">
 Shows the scrollbars of the lists and other views all the time. Off: as GTK 4 does by default, they are shown over the contents only while the pointer is near them. Added in the GTK 4 port (on by default).
+</p>
+</dd>
+<dt><span class="term"><a name="Drawing"></a>Drawing</span></dt>
+<dd>
+<p class="para">
+How GTK draws the windows, one of the three below.  It is used from the next start of gimv.  Added in the GTK 4 port ("Automatic" by default).
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li><p class="para">Automatic : as GTK chooses (GL on X11).</p></li>
+<li><p class="para">cairo (CPU) : drawn by the CPU.</p></li>
+<li><p class="para">GL : drawn by the GPU with OpenGL.</p></li>
+</ul></div>
+<p class="para">
+In some environments (a GPU with its driver), drawn with GL, a part of a text changed (the tops of the letters) is left from the text before, or cut, until the pointer goes over it (seen in "Two pages" of the status bar).  Choose cairo then.  GImageView scales the images itself, so cairo is hardly slower; zooming in the compare window of duplicates, or the full screen on a large display, may be a little slower.  GSK_RENDERER given when gimv starts comes first.
 </p>
 </dd>
 <dt><span class="term"><a name="Open_thumbnail_window"></a>Open thumbnail window</span></dt>

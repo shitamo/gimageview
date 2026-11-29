@@ -8805,3 +8805,27 @@ msgstr "この gimv の対象ではありません (%s %s)。\n"
 #: src/gimv_ctl.c
 msgid "Usage: gimv-ctl wait ID\n"
 msgstr "使い方: gimv-ctl wait ID\n"
+
+#: src/prefs_ui/prefs_ui_common.c
+msgid "Automatic"
+msgstr "自動"
+
+#: src/prefs_ui/prefs_ui_common.c
+msgid "cairo (CPU)"
+msgstr "cairo (CPU)"
+
+#: src/prefs_ui/prefs_ui_common.c
+msgid "GL"
+msgstr "GL"
+
+#: src/prefs_ui/prefs_ui_common.c
+msgid "Drawing"
+msgstr "描画方式"
+
+#: src/prefs_ui/prefs_ui_common.c
+msgid "Automatic: as GTK chooses (GL on X11).  When a part of a text changed is left (with GL in some environments), cairo draws it right."
+msgstr "自動: GTK が選びます (X11 では GL)。GL で環境によって、変わった文字の一部が前の文字のまま残るときは、cairo なら正しく描かれます。"
+
+#: src/prefs_ui/prefs_ui_common.c
+msgid "Used from the next start (GSK_RENDERER comes first)."
+msgstr "次の起動から反映されます (GSK_RENDERER の指定が優先)。"

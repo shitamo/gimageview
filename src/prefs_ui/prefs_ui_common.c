@@ -83,6 +83,14 @@ static const gchar *color_scheme_items[] = {
 };
 
 
+static const gchar *renderer_items[] = {
+   N_("Automatic"),
+   N_("cairo (CPU)"),
+   N_("GL"),
+   NULL
+};
+
+
 static const gchar *interpolation_items[] = {
    N_("Nearest"),
    N_("Tiles"),
@@ -684,6 +692,27 @@ prefs_common_page (void)
    gimv_box_pack_start (GTK_BOX (vbox), toggle, FALSE, FALSE, 0);
 
    label = gtk_label_new (_("Windows opened after the change use it."));
+   gtk_widget_set_halign (label, GTK_ALIGN_START);
+   gtk_widget_set_margin_start (label, 25);
+   gtk_widget_add_css_class (label, "dim-label");
+   gimv_box_pack_start (GTK_BOX (vbox), label, FALSE, FALSE, 0);
+
+   /* how GTK draws: read at the start only */
+   hbox = gimv_hbox_new (FALSE, 0);
+   gimv_container_set_border_width (GTK_WIDGET (hbox), 5);
+   gimv_box_pack_start (GTK_BOX (vbox), hbox, FALSE, FALSE, 0);
+   label = gtk_label_new (_("Drawing"));
+   gimv_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 5);
+   option_menu = create_option_menu_simple (renderer_items,
+                                            conf.renderer,
+                                            (gint *) &config_changed->renderer);
+   gtk_widget_set_tooltip_text (option_menu,
+                                _("Automatic: as GTK chooses (GL on X11).  When a part of a "
+                                  "text changed is left (with GL in some environments), "
+                                  "cairo draws it right."));
+   gimv_box_pack_start (GTK_BOX (hbox), option_menu, FALSE, FALSE, 5);
+
+   label = gtk_label_new (_("Used from the next start (GSK_RENDERER comes first)."));
    gtk_widget_set_halign (label, GTK_ALIGN_START);
    gtk_widget_set_margin_start (label, 25);
    gtk_widget_add_css_class (label, "dim-label");
