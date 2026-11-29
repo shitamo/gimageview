@@ -2646,18 +2646,53 @@ gimv_statusbar_new (void)
  *  the pointer went over them; a full redraw, GSK_DEBUG=full-redraw, shows
  *  them right).  A background changed with the text (two all but clear
  *  colours, see gimv.css) makes the whole box of the label change, so it is
- *  all drawn again.  The label keeps its room above and below the text as
+ *  all drawn again, then a few times more in the next frames.  The label keeps its room above and below the text as
  *  padding (in the box), not as margins.
  */
+#define REPAINT_KEY   "gimv-repaint-left"
+#define REPAINT_TIMES 3          /* again, after the change */
+#define REPAINT_MS    80
+
+static void
+status_label_toggle (GtkWidget *label)
+{
+   gboolean a = gtk_widget_has_css_class (label, "gimv-repaint-a");
+   gtk_widget_remove_css_class (label, a ? "gimv-repaint-a" : "gimv-repaint-b");
+   gtk_widget_add_css_class (label, a ? "gimv-repaint-b" : "gimv-repaint-a");
+}
+
+/* a few frames later, again: what was drawn in one frame may be missing
+   from a buffer drawn again later from an older one (the redraw after a
+   change was not always enough: 2026-11-29) */
+static gboolean
+status_label_repaint_again (gpointer data)
+{
+   GtkWidget *label = data;
+   gint left = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (label), REPAINT_KEY));
+
+   status_label_toggle (label);
+   if (--left > 0) {
+      g_object_set_data (G_OBJECT (label), REPAINT_KEY, GINT_TO_POINTER (left));
+      return G_SOURCE_CONTINUE;
+   }
+   g_object_set_data (G_OBJECT (label), REPAINT_KEY, NULL);
+   return G_SOURCE_REMOVE;
+}
+
 void
 gimv_status_label_repaint (GtkWidget *label)
 {
-   gboolean a;
+   gboolean waiting;
 
    g_return_if_fail (GTK_IS_WIDGET (label));
-   a = gtk_widget_has_css_class (label, "gimv-repaint-a");
-   gtk_widget_remove_css_class (label, a ? "gimv-repaint-a" : "gimv-repaint-b");
-   gtk_widget_add_css_class (label, a ? "gimv-repaint-b" : "gimv-repaint-a");
+   status_label_toggle (label);
+
+   waiting = g_object_get_data (G_OBJECT (label), REPAINT_KEY) != NULL;
+   g_object_set_data (G_OBJECT (label), REPAINT_KEY, GINT_TO_POINTER (REPAINT_TIMES));
+   if (!waiting)
+      g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, REPAINT_MS,
+                          status_label_repaint_again,
+                          g_object_ref (label), g_object_unref);
 }
 
 
