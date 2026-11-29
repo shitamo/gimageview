@@ -196,6 +196,16 @@ cond_sql (const Cond *c, GPtrArray *args)
 }
 
 
+gchar *
+gimv_index_search_key_sql (const gchar *key, gboolean exclude, GPtrArray *args)
+{
+   Cond c = { (gchar *) key, exclude };
+
+   g_return_val_if_fail (key && args, NULL);
+   return cond_sql (&c, args);
+}
+
+
 static void
 add_facets (sqlite3 *db, const gchar *sql, gint kind_auto, GPtrArray *out)
 {

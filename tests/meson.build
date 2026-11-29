@@ -30,6 +30,14 @@ test_kwargs = {
 
 test_inc = [top_inc, src_inc, index_inc, include_directories('.')]
 
+# src/gimv_ctl_list.c (GLib only)
+test('ctl-list',
+  executable('test-ctl-list', 'test_ctl_list.c',
+    objects : gimv_exe.extract_objects('gimv_ctl_list.c'),
+    include_directories : test_inc,
+    dependencies : [glib_dep]),
+  kwargs : test_kwargs)
+
 # src/fileutil.c (GLib only)
 test('fileutil',
   executable('test-fileutil', 'test_fileutil.c',

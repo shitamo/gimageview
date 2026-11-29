@@ -28,6 +28,7 @@
 #include <unistd.h>
 
 #include "gimageview.h"
+#include "gimv_ctl.h"
 #include "gimv_color_scheme.h"
 #include "menu.h"
 
@@ -549,6 +550,9 @@ main (gint argc, gchar *argv[])
    /* the indexer only runs while gimv runs */
    gimv_index_init ();
 #endif
+
+   /* scripts ask it to do things (gimv-ctl) */
+   gimv_ctl_init ();
 
    /* main roop */
    gimv_main ();

@@ -24,6 +24,7 @@ Table of Contents
     2.7. Faces and people
     2.8. Searching images
     2.9. Other features
+    2.10. From scripts (gimv-ctl)
 
 3. What Do You Want to Do?
     3.1. Getting the index ready
@@ -771,6 +772,60 @@ Tags of people
 
  ・ "Open the Folder" in the right button menus of the thumbnail view and the
     image view opens the folder of the image.
+
+2.10. From scripts (gimv-ctl)
+
+gimv-ctl asks the gimv running to do things from a script. It is the other way
+of the scripts the files chosen in the thumbnail view are given to: for the
+files a script finds, not chosen on the screen. gimv does them itself, as from
+its windows: a file renamed keeps its tags given by hand, notes, bookmark and
+thumbnail, and the index follows. No file is overwritten.
+
+When gimv is not running, it does nothing: it says "gimv is not running. Start
+gimv, then run it again." and ends with the status 3. Start gimv, then run it.
+
+gimv-ctl rename [--dry-run] PATH NEW-NAME
+    Renames a file (in its folder).
+
+gimv-ctl rename-list [--yes] [--dry-run] LIST
+    Renames the files of a list: a line a file, the path now and the new name
+    separated by a tab (more columns are left alone). Lines starting with "#"
+    and lines whose new name is the name now are left out. "-" reads the list
+    from the standard input. gimv shows the names now and the new names to be
+    confirmed: "Rename N Files" renames them ("Cancel" does nothing). What
+    cannot be renamed (a file there has the name, the same name twice, names
+    going round, the file not found, ...) is shown with why, and the others
+    are renamed. --yes renames without asking.
+
+gimv-ctl undo
+    Gives back the names of the last renaming of gimv-ctl (run again, renames
+    them again).
+
+gimv-ctl find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME] [-
+-auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]
+    Prints the paths of the images of the index that match all the conditions,
+    a line each. --name is a pattern such as "IMG_*.jpg", --tag a tag given by
+    hand (and the tags below it), --person the name of a person, --auto-tag a
+    tag of a rule, --dir the folder and the folders in it; a date is "2026",
+    "2026-11" or "2026-11-29". The index must be turned on.
+
+gimv-ctl version
+    Prints the version of the gimv running.
+
+--dry-run shows what would be done and does nothing. The output is a line a
+file, a word and the paths separated by tabs ("renamed OLD NEW", "error OLD
+NEW REASON"; what cannot be renamed: "exists", "twice", "round", "missing",
+"bad-name", "other-folder", "no-name" with the line of the list). The exit
+status: 0 all done, 1 some (or all) could not be done, 2 wrong usage, 3 gimv
+not running, 4 "Cancel" in gimv.
+
+An example: the images whose names did not get their numbers listed, the
+numbers written in, renamed.
+
+  $ gimv-ctl find --dir ~/Pictures/scan --name '_*' > list.txt
+  $ awk -F/ '{ print $0 "\t" $NF }' list.txt > list.tsv   # edit the 2nd column
+  $ gimv-ctl rename-list --dry-run list.tsv
+  $ gimv-ctl rename-list list.tsv
 
 3. What Do You Want to Do?
 ==========================
@@ -2009,7 +2064,8 @@ Open in External Program
 
 Scripts
     Passes the selected files to a registered script. For the settings of
-    scripts see 7.11.1.
+    scripts see 7.11.1. A script uses gimv (renaming, finding in the index, ...)
+    with 2.10. gimv-ctl.
 
 Update Thumbnail
     Creates the thumbnails of the selected images again.
@@ -4276,6 +4332,11 @@ How duplicates are found
     of the group side by side (the zoom and the place linked), one after the
     other, with a divider or as the differences (red over A, or alone); the
     facts of both below (what differs in bold) with Keep and Delete.
+
+ ・ gimv-ctl: scripts ask the gimv running to do things: files renamed from a
+    list (confirmed in gimv; the tags, notes, bookmarks and thumbnails go with
+    them, the index follows), images found in the index, ... Without gimv it
+    does nothing.
 
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg

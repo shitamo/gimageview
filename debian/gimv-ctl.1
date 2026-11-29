@@ -1,0 +1,51 @@
+.TH GIMV-CTL 1 "November 2026" "gimageview 0.2.27+gtk4" "User Commands"
+.SH NAME
+gimv-ctl \- ask the running GImageView to do things from scripts
+.SH SYNOPSIS
+.B gimv-ctl
+\fICOMMAND\fR [\fIOPTION\fR]... [\fIARGUMENT\fR]...
+.SH DESCRIPTION
+.B gimv-ctl
+asks the
+.BR gimv (1)
+running to do something, as gimv does it from its windows: a file renamed
+keeps its tags given by hand, notes, bookmark and thumbnail, the image index
+follows, and no file is overwritten.  It talks to gimv on the session bus;
+when gimv is not running it does nothing and ends with the status 3.
+.SH COMMANDS
+.TP
+\fBrename\fR [\fB\-\-dry\-run\fR] \fIPATH\fR \fINEW-NAME\fR
+Renames a file in its folder.
+.TP
+\fBrename\-list\fR [\fB\-\-yes\fR] [\fB\-\-dry\-run\fR] \fILIST\fR|\fB\-\fR
+Renames the files of a list: a line a file, the path now and the new name
+separated by a tab (more columns are left alone).  Lines starting with
+\(lq#\(rq and lines whose new name is the name now are left out.  \fB\-\fR
+reads the list from the standard input.  The list is shown in gimv to be
+confirmed; \fB\-\-yes\fR renames without asking.  What cannot be renamed is
+reported, the others are renamed.
+.TP
+.B undo
+Gives back the names of the last renaming of gimv\-ctl.
+.TP
+\fBfind\fR [\fB\-\-name\fR \fIGLOB\fR] [\fB\-\-tag\fR \fITAG\fR] [\fB\-\-not\-tag\fR \fITAG\fR] [\fB\-\-person\fR \fINAME\fR] [\fB\-\-auto\-tag\fR \fITAG\fR] [\fB\-\-dir\fR \fIDIR\fR] [\fB\-\-from\fR \fIDATE\fR] [\fB\-\-to\fR \fIDATE\fR]
+Prints the paths of the images of the index that match all the conditions.
+A date is 2026, 2026\-11 or 2026\-11\-29.
+.TP
+.B version
+Prints the version of the gimv running.
+.TP
+.B \-\-help
+Shows the usage (gimv need not be running).
+.SH OUTPUT
+A line a file: a word and the paths separated by tabs.  \fBrenamed\fR
+\fIOLD NEW\fR, \fBerror\fR \fIOLD NEW REASON\fR, and what keeps a file from
+being renamed: \fBexists\fR, \fBtwice\fR, \fBround\fR, \fBmissing\fR,
+\fBbad\-name\fR, \fBother\-folder\fR, \fBno\-name\fR (with the line of the
+list).  \fB\-\-dry\-run\fR prints \fBok\fR and \fBsame\fR lines too and does
+nothing.
+.SH EXIT STATUS
+0 all done; 1 some (or all) could not be done; 2 wrong usage; 3 gimv is not
+running; 4 cancelled in gimv.
+.SH SEE ALSO
+.BR gimv (1)

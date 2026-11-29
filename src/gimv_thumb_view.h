@@ -327,6 +327,8 @@ void           gimv_thumb_view_rename_extras      (GimvThumb        *thumb,
 void           gimv_thumb_view_rename_extras_from (GimvThumb        *thumb,
                                                    const gchar      *src_path,
                                                    const gchar      *dest_path);
+void           gimv_thumb_view_rename_extras_path (const gchar      *src_path,
+                                                   const gchar      *dest_path);
 void           gimv_thumb_view_names_to_utf8      (GimvThumbView    *tv);
 gboolean       gimv_thumb_view_delete_files       (GimvThumbView    *tv);
 

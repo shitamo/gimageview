@@ -3794,6 +3794,49 @@ gimv_thumb_view_rename_extras_from (GimvThumb *thumb, const gchar *src_path,
 }
 
 
+/* a file renamed from src_path to dest_path without a thumbnail of it
+   (gimv-ctl): its caches of every kind, comment and bookmark go with it */
+void
+gimv_thumb_view_rename_extras_path (const gchar *src_path, const gchar *dest_path)
+{
+   GList *types = gimv_thumb_cache_get_loader_list (), *node;
+   gchar *src_comment;
+
+   g_return_if_fail (src_path && dest_path);
+
+   for (node = types; node; node = g_list_next (node)) {
+      const gchar *type = node->data;
+      gchar *src_cache, *dest_cache;
+
+      if (!type || !gimv_thumb_cache_exists (src_path, type)) continue;
+      src_cache = gimv_thumb_cache_get_path (src_path, type);
+      dest_cache = gimv_thumb_cache_get_path (dest_path, type);
+      if (src_cache && dest_cache && strcmp (src_cache, dest_cache)
+          && rename (src_cache, dest_cache) < 0)
+         g_print (_("Failed to rename cache file: %s\n"), dest_path);
+      g_free (src_cache);
+      g_free (dest_cache);
+   }
+   g_list_free (types);
+
+   src_comment = gimv_comment_find_file (src_path);
+   if (src_comment) {
+      gchar *dest_comment = gimv_comment_get_path (dest_path);
+      gchar *dir = g_path_get_dirname (dest_comment);
+      g_mkdir_with_parents (dir, 0700);
+      if (rename (src_comment, dest_comment) < 0)
+         g_print (_("Failed to rename comment file: %s\n"), dest_comment);
+      g_free (dir);
+      g_free (src_comment);
+      g_free (dest_comment);
+   }
+
+   if (!g_file_test (src_path, G_FILE_TEST_EXISTS)
+       && g_file_test (dest_path, G_FILE_TEST_EXISTS))
+      gimv_bookmark_move (src_path, dest_path);
+}
+
+
 void
 gimv_thumb_view_rename_file (GimvThumbView *tv)
 {

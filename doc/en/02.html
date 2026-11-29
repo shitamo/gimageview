@@ -298,6 +298,38 @@ As the tags put by hand, they make a tree by "/": "Family/Parents" is a tag belo
 <li><p class="para">"Open the Folder" in the right button menus of the thumbnail view and the image view opens the folder of the image.</p></li>
 </ul></div>
 </div>
+<div class="sect2">
+<div class="titlepage"><div><h3 class="title">
+<a name="02-10"></a>2.10. From scripts (gimv-ctl)</h3></div></div>
+<p class="para">
+<span class="command"><strong>gimv-ctl</strong></span> asks the gimv running to do things from a script.  It is the other way of the <a href="06.html#open_script">scripts</a> the files chosen in the thumbnail view are given to: for the files a script finds, not chosen on the screen.  gimv does them itself, as from its windows: a file renamed keeps its tags given by hand, notes, bookmark and thumbnail, and the index follows.  No file is overwritten.
+</p>
+<p class="para">
+When gimv is not running, it does nothing: it says "gimv is not running.  Start gimv, then run it again." and ends with the status 3.  Start gimv, then run it.
+</p>
+<div class="variablelist"><dl>
+<dt><span class="term">gimv-ctl rename [--dry-run] PATH NEW-NAME</span></dt>
+<dd><p class="para">Renames a file (in its folder).</p></dd>
+<dt><span class="term">gimv-ctl rename-list [--yes] [--dry-run] LIST</span></dt>
+<dd><p class="para">Renames the files of a list: a line a file, the path now and the new name separated by a tab (more columns are left alone).  Lines starting with "#" and lines whose new name is the name now are left out.  "-" reads the list from the standard input.  gimv shows the names now and the new names to be confirmed: "Rename N Files" renames them ("Cancel" does nothing).  What cannot be renamed (a file there has the name, the same name twice, names going round, the file not found, ...) is shown with why, and the others are renamed.  --yes renames without asking.</p></dd>
+<dt><span class="term">gimv-ctl undo</span></dt>
+<dd><p class="para">Gives back the names of the last renaming of gimv-ctl (run again, renames them again).</p></dd>
+<dt><span class="term">gimv-ctl find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME] [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]</span></dt>
+<dd><p class="para">Prints the paths of the images of the index that match all the conditions, a line each.  --name is a pattern such as "IMG_*.jpg", --tag a tag given by hand (and the tags below it), --person the name of a person, --auto-tag a tag of a rule, --dir the folder and the folders in it; a date is "2026", "2026-11" or "2026-11-29".  The index must be turned on.</p></dd>
+<dt><span class="term">gimv-ctl version</span></dt>
+<dd><p class="para">Prints the version of the gimv running.</p></dd>
+</dl></div>
+<p class="para">
+--dry-run shows what would be done and does nothing.  The output is a line a file, a word and the paths separated by tabs ("renamed OLD NEW", "error OLD NEW REASON"; what cannot be renamed: "exists", "twice", "round", "missing", "bad-name", "other-folder", "no-name" with the line of the list).  The exit status: 0 all done, 1 some (or all) could not be done, 2 wrong usage, 3 gimv not running, 4 "Cancel" in gimv.
+</p>
+<p class="para">
+An example: the images whose names did not get their numbers listed, the numbers written in, renamed.
+</p>
+<pre class="screen">$ gimv-ctl find --dir ~/Pictures/scan --name '_*' &gt; list.txt
+$ awk -F/ '{ print $0 "\t" $NF }' list.txt &gt; list.tsv   # edit the 2nd column
+$ gimv-ctl rename-list --dry-run list.tsv
+$ gimv-ctl rename-list list.tsv</pre>
+</div>
 </div>
 <div class="navfooter">
 <hr>

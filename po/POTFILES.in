@@ -54,6 +54,8 @@ src/prefs_ui/prefs_ui_thumbalbum.c
 src/prefs_ui/prefs_ui_thumbwin.c
 src/gimv_dupl_win.c
 src/gimv_dupl_compare.c
+src/gimv_ctl.c
+src/ctl/gimv_ctl_client.c
 src/gimv_compare_view.c
 src/text_viewer.c
 src/gimv_thumb.c

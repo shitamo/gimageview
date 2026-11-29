@@ -25,4 +25,9 @@
 /* the results go to a tab of tw */
 void gimv_index_search_open (GimvThumbWin *tw);
 
+/* "f.id IN (...)" (files f) for a key of the search: a tag put by a person
+ * or a keyword (and the tags below it), "person/NAME", ",TAG" (of a rule);
+ * the parameters (strings) appended to args */
+gchar *gimv_index_search_key_sql (const gchar *key, gboolean exclude, GPtrArray *args);
+
 #endif /* __GIMV_INDEX_SEARCH_H__ */
