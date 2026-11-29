@@ -26,6 +26,8 @@ enum {
    GIMV_CTL_USAGE       = 2,   /* the command or its arguments are wrong */
    GIMV_CTL_NOT_RUNNING = 3,   /* gimv is not running (gimv-ctl itself) */
    GIMV_CTL_CANCELLED   = 4,   /* [Cancel] in gimv */
+   GIMV_CTL_NOT_HERE    = 5,   /* a gimv on another display, or with other
+                                  settings: the second gimv starts */
 };
 
 /* gimv answers gimv-ctl from now (one gimv: the first one) */
@@ -34,5 +36,9 @@ void gimv_ctl_init (void);
 /* gives "open ARGUMENT..." to the gimv running (a second gimv started):
    its exit status, or -1 when no gimv (that knows "open") answers */
 int  gimv_ctl_forward (char **argv);
+
+/* the display and the settings folder of this gimv (g_free ()) */
+char *gimv_ctl_display_name (void);
+char *gimv_ctl_config_dir   (void);
 
 #endif /* __GIMV_CTL_H__ */

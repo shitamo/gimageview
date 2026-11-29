@@ -243,8 +243,10 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
 	* One gimv: "gimv FILE..." while gimv is running opens the files in the
-	  one running and ends (-d -R -D -e -i -t -I -w go with them); -N
-	  (--new-instance) starts another one.  gimv-ctl open does the same.
+	  one running (-d -R -D -e -i -t -I -w go with them) and ends when the
+	  windows and tabs showing them are closed; a gimv on another display or
+	  with other settings is left alone.  -N (--new-instance) starts another
+	  one.  gimv-ctl open [--wait] does the same.
 	* gimv-ctl: move (into a folder; more than one confirmed in gimv), trash
 	  (confirmed in gimv), undo of a move, tags / tag-add / tag-remove,
 	  comment / comment-set, bookmarks / bookmark-add / bookmark-remove.

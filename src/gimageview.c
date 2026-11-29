@@ -515,6 +515,13 @@ main (gint argc, gchar *argv[])
       gint i, status;
 
       g_ptr_array_add (fw, g_strdup ("open"));
+      /* only to a gimv on this display with these settings; kept open
+         there until closed, then this one ends (as it would on its own) */
+      g_ptr_array_add (fw, g_strdup ("--display"));
+      g_ptr_array_add (fw, gimv_ctl_display_name ());
+      g_ptr_array_add (fw, g_strdup ("--config"));
+      g_ptr_array_add (fw, gimv_ctl_config_dir ());
+      g_ptr_array_add (fw, g_strdup ("--hold"));
       if (args_val.read_dir)           g_ptr_array_add (fw, g_strdup ("--dir"));
       if (args_val.read_dir_recursive) g_ptr_array_add (fw, g_strdup ("--recursive"));
       if (args_val.read_dot)           g_ptr_array_add (fw, g_strdup ("--dot"));

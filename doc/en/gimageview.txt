@@ -364,9 +364,13 @@ When gimv is running already, gimv FILE... starts no other gimv: the gimv
 running opens the files and directories and comes to the front ("-d", "-R", "-
 D", "-e", "-i", "-t", "-I" and "-w" go with them; without arguments its
 thumbnail window comes to the front). So two gimv do not write over each
-other's preferences, and the index is not left to one of them. "-s", "-b", "-
-M", "-T", "-S" and "-W" are for a start only: with them, and with "-N",
-another gimv is started.
+other's preferences, and the index is not left to one of them. The gimv run
+second ends when the image windows and tabs showing its files are all closed,
+as it did when it was the only one (so a mailer that removes a temporary file
+when gimv ends does not remove it while it is shown). A gimv running on
+another display, or with other settings (another HOME, another ~/.gimv), is
+not given the files: a new gimv starts. "-s", "-b", "-M", "-T", "-S" and "-W"
+are for a start only: with them, and with "-N", another gimv is started.
 
 To open a directory from the GUI, double-click it in the directory view, or
 type its path in the directory entry of the thumbnail window toolbar and press
@@ -857,11 +861,12 @@ gimv-ctl find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME] [-
     "2026-11" or "2026-11-29". The index must be turned on.
 
 gimv-ctl open [--dir] [--recursive] [--dot] [--ignore-ext] [--image|-
--thumbnail] [--imagewin] [--thumbwin] [PATH...]
+-thumbnail] [--imagewin] [--thumbwin] [--wait] [PATH...]
     Opens files and folders in the gimv running as gimv PATH... does (the
     options are those of gimv -d -R -D -e -i -t -I -w). Running gimv while one
     is running does the same. Prints "opened PATH", "missing PATH" for what is
-    not there, "not-image PATH" for a name that is not an image's.
+    not there, "not-image PATH" for a name that is not an image's. With --wait
+    it ends when the image windows and tabs showing the files are all closed.
 
 gimv-ctl version
     Prints the version of the gimv running.
@@ -4411,7 +4416,9 @@ How duplicates are found
     bookmarks.
 
  ・ gimv FILE... while gimv is running opens the files in the one running
-    instead of starting a second gimv (-N starts another one).
+    instead of starting a second gimv, and ends when they are closed (-N
+    starts another one; a gimv on another display or with other settings is
+    left alone).
 
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg

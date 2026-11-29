@@ -12,7 +12,10 @@ collections as thumbnails.  Without arguments a thumbnail window is opened.
 When gimv is running already, no other one is started: the one running
 opens the files and directories given (with \fB\-d\fR, \fB\-R\fR,
 \fB\-D\fR, \fB\-e\fR, \fB\-i\fR, \fB\-t\fR, \fB\-I\fR and
-\fB\-w\fR) and comes to the front.  \fB\-s\fR, \fB\-b\fR, \fB\-M\fR,
+\fB\-w\fR) and comes to the front; the gimv run ends when the windows and
+tabs showing its files are closed, as it did on its own.  A gimv on another
+display or with other settings (another \fI~/.gimv\fR) is not given the
+files.  \fB\-s\fR, \fB\-b\fR, \fB\-M\fR,
 \fB\-T\fR, \fB\-S\fR, \fB\-W\fR and \fB\-N\fR start another gimv.
 .SH OPTIONS
 .TP

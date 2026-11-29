@@ -21,9 +21,15 @@
  *   comment PATH  /  comment-set PATH TEXT|-
  *   bookmarks  /  bookmark-add PATH...  /  bookmark-remove PATH...
  *   open [--dir] [--recursive] [--dot] [--ignore-ext] [--image|--thumbnail]
- *        [--imagewin] [--thumbwin] [PATH...]
+ *        [--imagewin] [--thumbwin] [--wait] [PATH...]
  *                                the files opened as "gimv PATH..." does it
- *                                (a second gimv gives its files to this one)
+ *                                (a second gimv gives its files to this one);
+ *                                --wait: answered when the windows and tabs
+ *                                showing the files are closed
+ *   (for gimv itself: open --display NAME --config DIR --hold ..., then
+ *    wait ID: the second gimv ends when its files are closed, as it would
+ *    have ended on its own; a gimv on another display or with other
+ *    settings is not asked: GIMV_CTL_NOT_HERE)
  *
  * The lines written for scripts: a word, then the paths, by tabs
  * ("renamed<TAB>old<TAB>new", "exists<TAB>old<TAB>new<TAB>line", ...).
@@ -38,6 +44,7 @@
 #include "gimv_ctl.h"
 
 #include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -94,6 +101,7 @@ typedef struct {
    GString               *out, *err;
    gchar                 *cwd;
    gchar                 *input;
+   gint                   status;   /* answered later (open --wait, wait) */
 } Req;
 
 
@@ -1262,7 +1270,123 @@ cmd_find (Req *r, gchar **argv)
  *   opening (a second gimv gives its files to this one)
  ******************************************************************************/
 
+/* the files a second gimv gave, kept open: it ends when they are closed
+   (a temporary file of a mailer is removed when gimv ends) */
 typedef struct {
+   guint       id;
+   GHashTable *objs;          /* the image windows and the tabs showing them */
+   GSList     *reqs;          /* waiting for them */
+   gboolean    opened;        /* the opening done (otherwise: still to come) */
+   guint       drop_id;       /* done, nobody waiting yet: dropped after a while */
+} Hold;
+
+static GHashTable *holds = NULL;     /* id -> Hold */
+static guint hold_last_id = 0;
+
+
+static gboolean
+hold_drop (gpointer data)
+{
+   Hold *h = data;
+
+   h->drop_id = 0;
+   g_hash_table_remove (holds, GUINT_TO_POINTER (h->id));
+   return G_SOURCE_REMOVE;
+}
+
+
+static void
+hold_free (gpointer data)
+{
+   Hold *h = data;
+
+   if (h->drop_id) g_source_remove (h->drop_id);
+   g_hash_table_unref (h->objs);
+   g_free (h);
+}
+
+
+/* nothing (more) shown: those waiting are answered */
+static void
+hold_check (Hold *h)
+{
+   GSList *node;
+
+   if (!h->opened || g_hash_table_size (h->objs) > 0) return;
+   if (!h->reqs) {
+      if (!h->drop_id) h->drop_id = g_timeout_add_seconds (60, hold_drop, h);
+      return;
+   }
+   for (node = h->reqs; node; node = g_slist_next (node)) {
+      Req *r = node->data;
+      req_finish (r, r->status);
+   }
+   g_slist_free (h->reqs);
+   h->reqs = NULL;
+   g_hash_table_remove (holds, GUINT_TO_POINTER (h->id));
+}
+
+
+static void
+cb_hold_obj_destroy (GObject *obj, Hold *h)
+{
+   g_signal_handlers_disconnect_by_data (obj, h);
+   if (g_hash_table_remove (h->objs, obj))
+      hold_check (h);
+}
+
+
+static void
+hold_add (Hold *h, gpointer obj)
+{
+   if (!h || !obj || g_hash_table_contains (h->objs, obj)) return;
+   g_hash_table_add (h->objs, obj);
+   g_signal_connect (obj, "destroy", G_CALLBACK (cb_hold_obj_destroy), h);
+}
+
+
+static Hold *
+hold_new (void)
+{
+   Hold *h = g_new0 (Hold, 1);
+
+   if (!holds)
+      holds = g_hash_table_new_full (g_direct_hash, g_direct_equal, NULL, hold_free);
+   h->id = ++hold_last_id;
+   h->objs = g_hash_table_new (g_direct_hash, g_direct_equal);
+   g_hash_table_insert (holds, GUINT_TO_POINTER (h->id), h);
+   return h;
+}
+
+
+/* what shows the files now: the image windows showing one of them, the
+   tab they were put in, the tab of an archive */
+static void
+hold_find (Hold *h, GList *files, GimvThumbWin *tw)
+{
+   GHashTable *set = g_hash_table_new (g_str_hash, g_str_equal);
+   GList *node;
+
+   for (node = files; node; node = g_list_next (node)) {
+      g_hash_table_add (set, node->data);
+      if (fr_archive_utils_get_file_name_ext (node->data))
+         hold_add (h, gimv_thumb_view_find_opened_archive (node->data));
+   }
+   for (node = gimv_image_win_get_list (); node; node = g_list_next (node)) {
+      GimvImageWin *iw = node->data;
+      const gchar *path = iw->iv && iw->iv->info
+                          ? gimv_image_info_get_path (iw->iv->info) : NULL;
+      if (path && g_hash_table_contains (set, path))
+         hold_add (h, iw);
+   }
+   if (tw && g_list_find (gimv_thumb_win_get_list (), tw))
+      hold_add (h, gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE));
+   g_hash_table_destroy (set);
+}
+
+
+typedef struct {
+   Hold     *hold;               /* NULL: not kept */
    GList    *files, *dirs;       /* absolute paths */
    gboolean  read_dir, recursive, dot, ignore_ext;
    gint      open_in;            /* 0: as set, 1: the image window, 2: thumbnails */
@@ -1315,15 +1439,20 @@ idle_open (gpointer data)
 
    if (o->files) {
       FilesLoader *files = files_loader_new ();
+      GimvThumbWin *tw = NULL;
       files->filelist = o->files;
       o->files = NULL;
-      if (conf.default_file_open_window == THUMBNAIL_WINDOW)
-         g_set_weak_pointer (&shown, GTK_WINDOW (open_thumb_win ()));
+      if (conf.default_file_open_window == THUMBNAIL_WINDOW) {
+         tw = open_thumb_win ();
+         g_set_weak_pointer (&shown, GTK_WINDOW (tw));
+      }
       open_image_files (files);
       if (conf.default_file_open_window != THUMBNAIL_WINDOW) {
          node = g_list_last (gimv_image_win_get_list ());
          if (node) g_set_weak_pointer (&shown, GTK_WINDOW (node->data));
       }
+      /* kept: the windows and the tab showing them */
+      if (o->hold) hold_find (o->hold, files->filelist, tw);
       files_loader_delete (files);    /* the list too */
    }
 
@@ -1356,6 +1485,10 @@ idle_open (gpointer data)
    conf.default_file_open_window = file_win;
    conf.read_dotfile = dot;
    conf.detect_filetype_by_ext = by_ext;
+   if (o->hold) {
+      o->hold->opened = TRUE;
+      hold_check (o->hold);
+   }
    open_free (o);
    return G_SOURCE_REMOVE;
 }
@@ -1366,15 +1499,34 @@ cmd_open (Req *r, gchar **argv)
 {
    static const gchar *flags[] = { "--dir", "--recursive", "--dot", "--ignore-ext",
                                    "--image", "--thumbnail", "--imagewin", "--thumbwin",
-                                   NULL };
-   Args *a = args_parse (argv, NULL, flags, r->err);
+                                   "--wait", "--hold", NULL };
+   static const gchar *with_value[] = { "--display", "--config", NULL };
+   Args *a = args_parse (argv, with_value, flags, r->err);
    Open *o;
    guint i, bad = 0;
+   gboolean wait;
 
    if (!a) {
       req_finish (r, GIMV_CTL_USAGE);
       return;
    }
+
+   /* a gimv on another display, or with other settings, starts on its own */
+   for (i = 0; i + 1 < a->values->len; i += 2) {
+      const gchar *opt = g_ptr_array_index (a->values, i);
+      const gchar *val = g_ptr_array_index (a->values, i + 1);
+      gchar *mine = !strcmp (opt, "--display") ? gimv_ctl_display_name ()
+                                                : gimv_ctl_config_dir ();
+      gboolean same = !strcmp (mine, val);
+      g_free (mine);
+      if (!same) {
+         g_string_append_printf (r->err, _("This gimv is not for it (%s %s).\n"), opt, val);
+         args_free (a);
+         req_finish (r, GIMV_CTL_NOT_HERE);
+         return;
+      }
+   }
+
    o = g_new0 (Open, 1);
    o->read_dir   = g_hash_table_contains (a->flags, "--dir")
                    || g_hash_table_contains (a->flags, "--recursive");
@@ -1410,11 +1562,77 @@ cmd_open (Req *r, gchar **argv)
          bad++;
       }
    }
+   wait = g_hash_table_contains (a->flags, "--wait");
+   if (wait || g_hash_table_contains (a->flags, "--hold")) {
+      o->hold = hold_new ();
+      if (!wait)
+         g_string_append_printf (r->out, "held\t%u\n", o->hold->id);
+   }
    args_free (a);
 
-   /* answered first: the other gimv ends at once */
    g_idle_add (idle_open, o);
-   req_finish (r, bad ? GIMV_CTL_FAILED : GIMV_CTL_OK);
+   r->status = bad ? GIMV_CTL_FAILED : GIMV_CTL_OK;
+   if (wait) {
+      /* answered when the files are closed */
+      o->hold->reqs = g_slist_append (o->hold->reqs, r);
+   } else {
+      /* answered first: the other gimv waits with "wait ID" */
+      req_finish (r, r->status);
+   }
+}
+
+
+/* wait ID: answered when the files of "open --hold" are closed */
+static void
+cmd_wait (Req *r, gchar **argv)
+{
+   Hold *h = NULL;
+
+   if (!argv[1] || argv[2]) {
+      g_string_append (r->err, _("Usage: gimv-ctl wait ID\n"));
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   if (holds)
+      h = g_hash_table_lookup (holds, GUINT_TO_POINTER ((guint) strtoul (argv[1], NULL, 10)));
+   r->status = GIMV_CTL_OK;
+   if (!h) {
+      req_finish (r, r->status);      /* closed already */
+      return;
+   }
+   if (h->drop_id) {
+      g_source_remove (h->drop_id);
+      h->drop_id = 0;
+   }
+   h->reqs = g_slist_append (h->reqs, r);
+   hold_check (h);
+}
+
+
+/* the display of this gimv, its settings folder: a second gimv gives its
+   files only to a gimv on its display with its settings */
+gchar *
+gimv_ctl_display_name (void)
+{
+   GdkDisplay *display = gdk_display_get_default ();
+   return g_strdup (display ? gdk_display_get_name (display) : "");
+}
+
+
+gchar *
+gimv_ctl_config_dir (void)
+{
+   gchar *dir = g_build_filename (g_getenv ("HOME") ? g_getenv ("HOME") : g_get_home_dir (),
+                                  GIMV_RC_DIR, NULL);
+   gchar *real = realpath (dir, NULL);
+
+   if (real) {
+      gchar *ret = g_strdup (real);
+      free (real);
+      g_free (dir);
+      return ret;
+   }
+   return dir;
 }
 
 
@@ -1476,6 +1694,8 @@ cb_method_call (GDBusConnection *conn, const gchar *sender, const gchar *path,
       cmd_find (r, argv);
    } else if (!strcmp (argv[0], "open")) {
       cmd_open (r, argv);
+   } else if (!strcmp (argv[0], "wait")) {
+      cmd_wait (r, argv);
    } else {
       g_string_append_printf (r->err, _("Unknown command: %s.  See gimv-ctl --help.\n"),
                               argv[0]);
@@ -1525,7 +1745,7 @@ gimv_ctl_forward (char **argv)
    GDBusConnection *conn;
    GError *error = NULL;
    GVariant *ret;
-   gchar *cwd;
+   gchar *cwd, *id = NULL;
    const gchar *out, *err;
    gint status = -1;
 
@@ -1557,12 +1777,32 @@ gimv_ctl_forward (char **argv)
       return -1;
    }
    g_variant_get (ret, "(i&s&s)", &status, &out, &err);
-   if (status == GIMV_CTL_USAGE) {
-      status = -1;      /* an older gimv, without "open" */
+   if (status == GIMV_CTL_USAGE || status == GIMV_CTL_NOT_HERE) {
+      /* an older gimv (without "open"), or one on another display or with
+         other settings */
+      status = -1;
    } else {
+      const gchar *held = strstr (out, "held\t");
       fputs (err, stderr);
+      if (held && (held == out || held[-1] == '\n'))
+         id = g_strndup (held + 5, strcspn (held + 5, "\n"));
    }
    g_variant_unref (ret);
+
+   /* ends when its files are closed there (or that gimv ends) */
+   if (id) {
+      gchar *wargv[] = { "wait", id, NULL };
+      ret = g_dbus_connection_call_sync (conn, GIMV_CTL_BUS_NAME, GIMV_CTL_PATH,
+                                         GIMV_CTL_INTERFACE, "Run",
+                                         g_variant_new ("(^as@s@s)", wargv,
+                                                        g_variant_new_string ("/"),
+                                                        g_variant_new_string ("")),
+                                         G_VARIANT_TYPE ("(iss)"),
+                                         G_DBUS_CALL_FLAGS_NO_AUTO_START, G_MAXINT,
+                                         NULL, NULL);
+      if (ret) g_variant_unref (ret);
+      g_free (id);
+   }
    g_object_unref (conn);
    return status;
 }
