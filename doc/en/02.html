@@ -341,12 +341,31 @@ When gimv is not running, it does nothing: it says "gimv is not running.  Start 
 --dry-run shows what would be done and does nothing.  The output is a line a file, a word and the paths separated by tabs ("renamed OLD NEW", "moved OLD NEW", "trashed PATH", "tagged PATH", "bookmarked PATH", "same PATH" with nothing to change, "error OLD NEW REASON"; what cannot be done: "exists", "twice", "round", "missing", "bad-name", "other-folder", "no-name" with the line of the list).  The exit status: 0 all done, 1 some (or all) could not be done, 2 wrong usage, 3 gimv not running, 4 "Cancel" in gimv.
 </p>
 <p class="para">
-An example: the images whose names did not get their numbers listed, the numbers written in, renamed.
+An example: the images whose names lost their beginning ("trip") listed, their new names written in, renamed.
 </p>
 <pre class="screen">$ gimv-ctl find --dir ~/Pictures/scan --name '_*' &gt; list.txt
-$ awk -F/ '{ print $0 "\t" $NF }' list.txt &gt; list.tsv   # edit the 2nd column
-$ gimv-ctl rename-list --dry-run list.tsv
+$ awk -F/ '{ print $0 "\t" $NF }' list.txt &gt; list.tsv   # 1st column: the path, 2nd: the name now</pre>
+<p class="para">
+Write the new names in the 2nd column of list.tsv.  The columns are separated by tabs (keep the tabs when editing).
+</p>
+<pre class="screen">$ cat list.tsv
+# the path now	the new name	(more columns: notes)
+/home/user/Pictures/scan/_001.jpg	trip_001.jpg
+/home/user/Pictures/scan/_002.jpg	trip_002.jpg	the second
+/home/user/Pictures/scan/_003.jpg	_003.jpg
+/home/user/Pictures/scan/_004.jpg	trip_004.jpg</pre>
+<p class="para">
+The first line starts with "#" and is left out; so is the line of _003.jpg, whose name does not change.  --dry-run shows "ok" for what is renamed, "same" for what is not, and why the others cannot be (here "exists": there is a trip_004.jpg), with the line of the list.
+</p>
+<pre class="screen">$ gimv-ctl rename-list --dry-run list.tsv
+ok	/home/user/Pictures/scan/_001.jpg	/home/user/Pictures/scan/trip_001.jpg	2
+ok	/home/user/Pictures/scan/_002.jpg	/home/user/Pictures/scan/trip_002.jpg	3
+same	/home/user/Pictures/scan/_003.jpg	/home/user/Pictures/scan/_003.jpg	4
+exists	/home/user/Pictures/scan/_004.jpg	/home/user/Pictures/scan/trip_004.jpg	5
 $ gimv-ctl rename-list list.tsv</pre>
+<p class="para">
+With the last command gimv shows the list: press "Rename 2 Files" when it is right.  _004.jpg, which would take the name of trip_004.jpg, is left as it is.
+</p>
 </div>
 </div>
 <div class="navfooter">

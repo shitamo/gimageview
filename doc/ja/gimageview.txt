@@ -830,12 +830,36 @@ gimv-ctl version
 は 0 がすべてできた、1 が一部 (または全部) できなかった、2 が使い方の誤り、3
 が gimv が起動していない、4 が gimv で「キャンセル」を押した、です。
 
-例: 名前に番号が入らなかった画像を一覧にして、番号を書き直してから変える。
+例: 名前の頭 (「trip」) が抜けてしまった画像を一覧にして、新しい名前を書き入れ
+てから変える。
 
   $ gimv-ctl find --dir ~/Pictures/scan --name '_*' > list.txt
-  $ awk -F/ '{ print $0 "\t" $NF }' list.txt > list.tsv   # 2 列目を書き直す
+  $ awk -F/ '{ print $0 "\t" $NF }' list.txt > list.tsv   # 1 列目はパス、2 列目は今の名前
+
+list.tsv の 2 列目を新しい名前に書き直します。列の間はタブです (エディタでタブ
+を残したまま書き直してください)。
+
+  $ cat list.tsv
+  # 今のパス	新しい名前	(3 列目からはメモ)
+  /home/user/Pictures/scan/_001.jpg	trip_001.jpg
+  /home/user/Pictures/scan/_002.jpg	trip_002.jpg	2 枚目
+  /home/user/Pictures/scan/_003.jpg	_003.jpg
+  /home/user/Pictures/scan/_004.jpg	trip_004.jpg
+
+1 行目は「#」で始まるので飛ばします。_003.jpg の行は名前が変わらないので飛ばし
+ます。--dry-run で確かめると、変えるものは「ok」、変えないものは「same」、変え
+られないものはその理由 (ここでは trip_004.jpg がすでにあるので「exists」) と一
+覧の行番号が出ます。
+
   $ gimv-ctl rename-list --dry-run list.tsv
+  ok	/home/user/Pictures/scan/_001.jpg	/home/user/Pictures/scan/trip_001.jpg	2
+  ok	/home/user/Pictures/scan/_002.jpg	/home/user/Pictures/scan/trip_002.jpg	3
+  same	/home/user/Pictures/scan/_003.jpg	/home/user/Pictures/scan/_003.jpg	4
+  exists	/home/user/Pictures/scan/_004.jpg	/home/user/Pictures/scan/trip_004.jpg	5
   $ gimv-ctl rename-list list.tsv
+
+最後のコマンドで gimv が一覧を表示するので、確かめてから「2 個のファイルの名前
+を変える」を押します。trip_004.jpg と重なる _004.jpg は変えずに残します。
 
 3. 目的別の操作
 ===============

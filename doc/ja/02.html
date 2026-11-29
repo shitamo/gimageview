@@ -341,12 +341,31 @@ gimv が起動していないときは何もせず、「gimv が起動してい�
 --dry-run を付けると、何が起きるかを出すだけで何もしません。結果は 1 行に 1 ファイルで、言葉とパスをタブで区切って出します (「renamed 元 新」「moved 元 新」「trashed パス」「tagged パス」「bookmarked パス」、変える必要がないものは「same パス」、「error 元 新 理由」、できないものは「exists」「twice」「round」「missing」「bad-name」「other-folder」「no-name」と一覧の行番号)。終了コードは 0 がすべてできた、1 が一部 (または全部) できなかった、2 が使い方の誤り、3 が gimv が起動していない、4 が gimv で「キャンセル」を押した、です。
 </p>
 <p class="para">
-例: 名前に番号が入らなかった画像を一覧にして、番号を書き直してから変える。
+例: 名前の頭 (「trip」) が抜けてしまった画像を一覧にして、新しい名前を書き入れてから変える。
 </p>
 <pre class="screen">$ gimv-ctl find --dir ~/Pictures/scan --name '_*' &gt; list.txt
-$ awk -F/ '{ print $0 "\t" $NF }' list.txt &gt; list.tsv   # 2 列目を書き直す
-$ gimv-ctl rename-list --dry-run list.tsv
+$ awk -F/ '{ print $0 "\t" $NF }' list.txt &gt; list.tsv   # 1 列目はパス、2 列目は今の名前</pre>
+<p class="para">
+list.tsv の 2 列目を新しい名前に書き直します。列の間はタブです (エディタでタブを残したまま書き直してください)。
+</p>
+<pre class="screen">$ cat list.tsv
+# 今のパス	新しい名前	(3 列目からはメモ)
+/home/user/Pictures/scan/_001.jpg	trip_001.jpg
+/home/user/Pictures/scan/_002.jpg	trip_002.jpg	2 枚目
+/home/user/Pictures/scan/_003.jpg	_003.jpg
+/home/user/Pictures/scan/_004.jpg	trip_004.jpg</pre>
+<p class="para">
+1 行目は「#」で始まるので飛ばします。_003.jpg の行は名前が変わらないので飛ばします。--dry-run で確かめると、変えるものは「ok」、変えないものは「same」、変えられないものはその理由 (ここでは trip_004.jpg がすでにあるので「exists」) と一覧の行番号が出ます。
+</p>
+<pre class="screen">$ gimv-ctl rename-list --dry-run list.tsv
+ok	/home/user/Pictures/scan/_001.jpg	/home/user/Pictures/scan/trip_001.jpg	2
+ok	/home/user/Pictures/scan/_002.jpg	/home/user/Pictures/scan/trip_002.jpg	3
+same	/home/user/Pictures/scan/_003.jpg	/home/user/Pictures/scan/_003.jpg	4
+exists	/home/user/Pictures/scan/_004.jpg	/home/user/Pictures/scan/trip_004.jpg	5
 $ gimv-ctl rename-list list.tsv</pre>
+<p class="para">
+最後のコマンドで gimv が一覧を表示するので、確かめてから「2 個のファイルの名前を変える」を押します。trip_004.jpg と重なる _004.jpg は変えずに残します。
+</p>
 </div>
 </div>
 <div class="navfooter">
