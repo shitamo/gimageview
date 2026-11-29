@@ -41,6 +41,20 @@ void       gimv_compare_view_set_file   (GimvCompareView *cv,
                                          gint             width,
                                          gint             height,
                                          GdkPaintable    *placeholder);
+/* A (0) or B (1) at a point: its pane side by side, otherwise the left
+   or the right half */
+gint       gimv_compare_view_which_at   (GimvCompareView *cv,
+                                         gdouble          x,
+                                         gdouble          y);
+/* told where A (0) or B (1) has no file (NULL: nothing) */
+void       gimv_compare_view_set_empty_text (GimvCompareView *cv,
+                                             gint             which,
+                                             const gchar     *text);
+/* the pixels of the picture of A (0) or B (1) once it is read */
+gboolean   gimv_compare_view_get_pixels (GimvCompareView *cv,
+                                         gint             which,
+                                         gint            *width,
+                                         gint            *height);
 /* A and B change places (their pictures are kept) */
 void       gimv_compare_view_swap       (GimvCompareView *cv);
 

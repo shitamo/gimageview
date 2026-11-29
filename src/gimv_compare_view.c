@@ -45,6 +45,7 @@ struct _GimvCompareView
    GdkPaintable    *ph[2];         /* meanwhile */
    gint             w[2], h[2];    /* as shown; 0: not known yet */
    gboolean         failed[2];
+   gchar           *empty_text[2];  /* shown without a file (may be NULL) */
    GCancellable    *cancel[2];
 
    GimvCompareMode  mode;
@@ -320,6 +321,28 @@ draw_text (GimvCompareView *cv, GtkSnapshot *snap, const gchar *text,
 }
 
 
+/* what is told instead of the picture i: none put in, cannot be read,
+   being read */
+static const gchar *
+status_text (GimvCompareView *cv, gint i)
+{
+   if (!cv->path[i]) return cv->empty_text[i];
+   return cv->failed[i] ? _("Cannot read the image") : _("Loading...");
+}
+
+
+static void
+draw_status (GimvCompareView *cv, GtkSnapshot *snap, gint i, const graphene_rect_t *pane)
+{
+   const gchar *text = status_text (cv, i);
+
+   if (text && *text)
+      draw_text (cv, snap, text,
+                 pane->origin.x + pane->size.width / 2.0,
+                 pane->origin.y + pane->size.height / 2.0, TRUE);
+}
+
+
 /* the picture i in the pane (clipped by the caller) */
 static void
 draw_picture (GimvCompareView *cv, GtkSnapshot *snap, gint i,
@@ -329,9 +352,7 @@ draw_picture (GimvCompareView *cv, GtkSnapshot *snap, gint i,
    gdouble k;
 
    if (!image_rect (cv, i, pane, &rect, &k)) {
-      draw_text (cv, snap, cv->failed[i] ? _("Cannot read the image") : _("Loading..."),
-                 pane->origin.x + pane->size.width / 2.0,
-                 pane->origin.y + pane->size.height / 2.0, TRUE);
+      draw_status (cv, snap, i, pane);
       return;
    }
    if (cv->tex[i]) {
@@ -343,9 +364,7 @@ draw_picture (GimvCompareView *cv, GtkSnapshot *snap, gint i,
       gtk_snapshot_restore (snap);
    }
    if (!cv->tex[i])
-      draw_text (cv, snap, cv->failed[i] ? _("Cannot read the image") : _("Loading..."),
-                 pane->origin.x + pane->size.width / 2.0,
-                 pane->origin.y + pane->size.height / 2.0, TRUE);
+      draw_status (cv, snap, i, pane);
 }
 
 
@@ -384,9 +403,7 @@ draw_diff (GimvCompareView *cv, GtkSnapshot *snap, const graphene_rect_t *pane)
                  pane->origin.x + pane->size.width / 2.0,
                  pane->origin.y + pane->size.height / 2.0, TRUE);
    else if (cv->tex[0])
-      draw_text (cv, snap, cv->failed[1] ? _("Cannot read the image") : _("Loading..."),
-                 pane->origin.x + pane->size.width / 2.0,
-                 pane->origin.y + pane->size.height / 2.0, TRUE);
+      draw_status (cv, snap, 1, pane);
 }
 
 
@@ -628,6 +645,43 @@ drop_diff (GimvCompareView *cv)
    g_clear_pointer (&cv->mask, g_bytes_unref);
    g_clear_object (&cv->diff_tex);
    cv->mask_busy = FALSE;
+}
+
+
+gint
+gimv_compare_view_which_at (GimvCompareView *cv, gdouble x, gdouble y)
+{
+   graphene_rect_t r[2];
+   graphene_point_t p = GRAPHENE_POINT_INIT (x, y);
+
+   g_return_val_if_fail (GIMV_IS_COMPARE_VIEW (cv), 0);
+
+   if (panes (cv, r) == 2)
+      return graphene_rect_contains_point (&r[1], &p) ? 1 : 0;
+   return x < gtk_widget_get_width (GTK_WIDGET (cv)) / 2.0 ? 0 : 1;
+}
+
+
+void
+gimv_compare_view_set_empty_text (GimvCompareView *cv, gint which, const gchar *text)
+{
+   g_return_if_fail (GIMV_IS_COMPARE_VIEW (cv) && (which == 0 || which == 1));
+
+   g_free (cv->empty_text[which]);
+   cv->empty_text[which] = g_strdup (text);
+   gtk_widget_queue_draw (GTK_WIDGET (cv));
+}
+
+
+gboolean
+gimv_compare_view_get_pixels (GimvCompareView *cv, gint which, gint *width, gint *height)
+{
+   g_return_val_if_fail (GIMV_IS_COMPARE_VIEW (cv) && (which == 0 || which == 1), FALSE);
+
+   if (!cv->pixbuf[which]) return FALSE;
+   if (width)  *width  = gdk_pixbuf_get_width (cv->pixbuf[which]);
+   if (height) *height = gdk_pixbuf_get_height (cv->pixbuf[which]);
+   return TRUE;
 }
 
 
@@ -1077,6 +1131,8 @@ gimv_compare_view_finalize (GObject *object)
 
    g_free (cv->path[0]);
    g_free (cv->path[1]);
+   g_free (cv->empty_text[0]);
+   g_free (cv->empty_text[1]);
    G_OBJECT_CLASS (gimv_compare_view_parent_class)->finalize (object);
 }
 

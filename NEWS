@@ -242,6 +242,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Tools: Compare Images.  The compare window of the duplicates on its
+	  own: images dropped on A or B or chosen with Open A... and Open B...
+	  (the images selected put in at first).
 	* Preferences: Drawing (Automatic, cairo, GL), how GTK draws, from the
 	  next start.  Some environments leave a part of a text changed
 	  until it is drawn again, more with GL than with cairo; the label of

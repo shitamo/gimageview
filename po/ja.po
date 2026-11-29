@@ -8829,3 +8829,51 @@ msgstr "自動: GTK が選びます (X11 では GL)。変わった文字の一�
 #: src/prefs_ui/prefs_ui_common.c
 msgid "Used from the next start (GSK_RENDERER comes first)."
 msgstr "次の起動から反映されます (GSK_RENDERER の指定が優先)。"
+
+#: src/gimv_thumb_win.c
+msgid "/Too_ls/C_ompare Images..."
+msgstr "/ツール(_L)/画像を比較(_O)..."
+
+#: src/gimv_dupl_compare.c
+msgid "Open A..."
+msgstr "A を開く..."
+
+#: src/gimv_dupl_compare.c
+msgid "Open B..."
+msgstr "B を開く..."
+
+#: src/gimv_dupl_compare.c
+msgid "Choose the image of A (or drop it on the left)"
+msgstr "A の画像を選びます (左にドロップしても入ります)"
+
+#: src/gimv_dupl_compare.c
+msgid "Choose the image of B (or drop it on the right)"
+msgstr "B の画像を選びます (右にドロップしても入ります)"
+
+#: src/gimv_dupl_compare.c
+msgid "Compare Images"
+msgstr "画像を比較"
+
+#: src/gimv_dupl_compare.c
+msgid "The Image of A"
+msgstr "A の画像"
+
+#: src/gimv_dupl_compare.c
+msgid "The Image of B"
+msgstr "B の画像"
+
+#: src/gimv_dupl_compare.c
+msgid "Drop the image of A here, or [Open A...]"
+msgstr "ここに A の画像をドロップするか、[A を開く...] で選んでください"
+
+#: src/gimv_dupl_compare.c
+msgid "Drop the image of B here, or [Open B...]"
+msgstr "ここに B の画像をドロップするか、[B を開く...] で選んでください"
+
+#: src/gimv_dupl_compare.c
+msgid "Images"
+msgstr "画像"
+
+#: src/gimv_dupl_compare.c
+msgid "All Files"
+msgstr "すべてのファイル"

@@ -62,6 +62,7 @@
 #include "gimv_index_missing.h"
 #include "gimv_index_search.h"
 #include "gimv_dupl_win.h"
+#include "gimv_dupl_compare.h"
 #endif
 
 
@@ -265,6 +266,9 @@ static void cb_names_utf8           (GimvThumbWin  *tw,
 static void cb_file_operate         (GimvThumbWin  *tw,
                                      guint          action,
                                      GimvMenuItem     *menuitem);
+static void cb_compare_images       (GimvThumbWin  *tw,
+                                     guint          action,
+                                     GimvMenuItem  *widget);
 static void cb_find_similar         (GimvThumbWin  *tw,
                                      guint          action,
                                      GimvMenuItem  *widget);
@@ -525,6 +529,7 @@ GimvMenuEntry gimv_thumb_win_menu_items[] =
 #ifdef ENABLE_INDEX
    {N_("/Too_ls/Find Duplicates in the _Index..."), NULL, cb_find_dupl_index, 0,       NULL},
 #endif
+   {N_("/Too_ls/C_ompare Images..."),   NULL,         cb_compare_images, 0,              NULL},
    {N_("/Too_ls/---"),                  NULL,         NULL,              0,              "<Separator>"},
    {N_("/Too_ls/Set as _Wallpaper"),   NULL,         NULL,              0,               "<Branch>"},
 
@@ -3238,6 +3243,31 @@ cb_file_operate (GimvThumbWin *tw, guint action, GimvMenuItem *menuitem)
    default:
       break;
    }
+}
+
+
+/* the window comparing two images, A and B put in by a drop or [Open...]
+   (the images selected, two at most, put in at first) */
+static void
+cb_compare_images (GimvThumbWin *tw, guint action, GimvMenuItem *widget)
+{
+   GimvThumbView *tv;
+   GList *sel = NULL, *node, *paths = NULL;
+   gint n = 0;
+
+   g_return_if_fail (tw);
+
+   tv = gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE);
+   if (tv) sel = gimv_thumb_view_get_selection_list (tv);
+   for (node = sel; node && n < 2; node = node->next) {
+      GimvImageInfo *info = GIMV_THUMB (node->data)->info;
+      if (!info || gimv_image_info_is_in_archive (info)) continue;
+      paths = g_list_append (paths, (gpointer) gimv_image_info_get_path (info));
+      n++;
+   }
+   gimv_dupl_compare_open_files (GTK_WINDOW (tw), paths);
+   g_list_free (paths);
+   g_list_free (sel);
 }
 
 

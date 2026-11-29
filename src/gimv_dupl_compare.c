@@ -2,7 +2,7 @@
 
 /*
  * GImageView: the window comparing two images of a group of the duplicate
- * images.  See gimv_dupl_compare.h.
+ * images, or any two put in it.  See gimv_dupl_compare.h.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -14,9 +14,12 @@
 
 #include <math.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
 
 #include "gimageview.h"
 #include "gimv_compare_view.h"
+#include "gimv_dupl_classify.h"
 
 /* the rows of the facts: name, pixels, file, date, folder, how */
 enum { ROW_NAME, ROW_PIXELS, ROW_FILE, ROW_DATE, ROW_DIR, ROW_NOTE, N_ROWS };
@@ -43,9 +46,17 @@ typedef struct {
    GtkWidget                 *keep[2], *del[2];
    GtkWidget                 *prev, *next, *pos_label;
    gboolean                   updating;
+
+   /* on its own (gimv_dupl_compare_open_files ()): A and B put in */
+   gboolean                   free_mode;
+   GtkWidget                 *open[2];
+   GtkWidget                 *fact_name[2][N_ROWS];
+   gchar                     *last_dir;      /* of [Open...] */
 } Compare;
 
 #define COMPARE_KEY "gimv-dupl-compare"
+
+static void cb_open_clicked (GtkButton *button, Compare *c);
 
 
 void
@@ -149,7 +160,9 @@ update_facts (Compare *c)
       gtk_widget_set_sensitive (c->next, c->items && c->items->len > 2);
    }
 
-   if (it[0] && it[1]) {
+   if (c->free_mode && (!it[0] || !it[1])) {
+      gtk_window_set_title (GTK_WINDOW (c->window), _("Compare Images"));
+   } else if (it[0] && it[1]) {
       gchar *na = g_filename_display_basename (it[0]->path);
       gchar *nb = g_filename_display_basename (it[1]->path);
       gchar *title = g_strdup_printf (_("Compare: %s ⇔ %s"), na, nb);
@@ -279,7 +292,21 @@ update_bar (Compare *c)
 static void
 cb_view_changed (GimvCompareView *cv, Compare *c)
 {
+   gint k;
+
    update_bar (c);
+
+   /* put in: the pixels known once the picture is read */
+   if (!c->free_mode) return;
+   for (k = 0; k < 2; k++) {
+      GimvDuplCompareItem *it = item_of (c, k);
+      gint w, h;
+      if (it && it->width <= 0 && gimv_compare_view_get_pixels (cv, k, &w, &h)) {
+         it->width = w;
+         it->height = h;
+         update_facts (c);
+      }
+   }
 }
 
 
@@ -400,6 +427,171 @@ add_key (GtkShortcutController *sc, const gchar *keys, const gchar *what)
 
 
 /******************************************************************************
+ *   on its own: A and B put in
+ ******************************************************************************/
+
+static gchar *
+mtime_text (time_t t)
+{
+   struct tm tm;
+   gchar buf[32];
+
+   if (!localtime_r (&t, &tm) || strftime (buf, sizeof buf, "%Y/%m/%d %H:%M", &tm) == 0)
+      return g_strdup ("");
+   return g_strdup (buf);
+}
+
+
+/* the image of A (0) or B (1) put in: shown and told (its pixels when it
+   is read) */
+static void
+put_in (Compare *c, gint which, const gchar *path)
+{
+   GimvDuplCompareItem *it;
+   struct stat st;
+   guint i = which == 0 ? c->a : c->b;
+
+   if (!path || stat (path, &st) < 0 || !S_ISREG (st.st_mode)) return;
+
+   it = g_new0 (GimvDuplCompareItem, 1);
+   it->path = g_strdup (path);
+   it->size = st.st_size;
+   it->date = mtime_text (st.st_mtime);
+   it->quality = gimv_dupl_jpeg_quality (path);   /* the header only */
+   if (it->quality == 0) it->quality = -1;
+   gimv_dupl_compare_item_free (g_ptr_array_index (c->items, i));
+   g_ptr_array_index (c->items, i) = it;
+
+   g_free (c->last_dir);
+   c->last_dir = g_path_get_dirname (path);
+
+   show_item (c, which);
+   gimv_compare_view_fit (GIMV_COMPARE_VIEW (c->view));
+   update_facts (c);
+   gtk_widget_grab_focus (c->view);
+}
+
+
+static void
+cb_open_done (GObject *source, GAsyncResult *res, gpointer data)
+{
+   GtkWidget *button = data;
+   Compare *c = g_object_get_data (G_OBJECT (button), "gimv-compare");
+   GFile *file = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), res, NULL);
+
+   if (file && c) {
+      gchar *path = g_file_get_path (file);
+      put_in (c, GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "gimv-which")), path);
+      g_free (path);
+   }
+   g_clear_object (&file);
+   g_object_unref (button);
+}
+
+
+static void
+cb_open_clicked (GtkButton *button, Compare *c)
+{
+   gint k = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "gimv-which"));
+   GtkFileDialog *dialog = gtk_file_dialog_new ();
+   GListStore *filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
+   GtkFileFilter *filter;
+   GimvDuplCompareItem *it = item_of (c, k), *other = item_of (c, 1 - k);
+   const gchar *dir = NULL;
+   gchar *d = NULL;
+
+   gtk_file_dialog_set_title (dialog, k == 0 ? _("The Image of A") : _("The Image of B"));
+   filter = gtk_file_filter_new ();
+   gtk_file_filter_set_name (filter, _("Images"));
+   gtk_file_filter_add_pixbuf_formats (filter);
+   g_list_store_append (filters, filter);
+   g_object_unref (filter);
+   filter = gtk_file_filter_new ();
+   gtk_file_filter_set_name (filter, _("All Files"));
+   gtk_file_filter_add_pattern (filter, "*");
+   g_list_store_append (filters, filter);
+   g_object_unref (filter);
+   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
+   g_object_unref (filters);
+
+   /* in the folder of this side, of the other, or the last one */
+   if (it || other) dir = d = g_path_get_dirname ((it ? it : other)->path);
+   else dir = c->last_dir;
+   if (dir) {
+      GFile *f = g_file_new_for_path (dir);
+      gtk_file_dialog_set_initial_folder (dialog, f);
+      g_object_unref (f);
+   }
+   g_free (d);
+
+   g_object_set_data (G_OBJECT (button), "gimv-compare", c);
+   gtk_file_dialog_open (dialog, GTK_WINDOW (c->window), NULL, cb_open_done,
+                         g_object_ref (button));
+   g_object_unref (dialog);
+}
+
+
+/* files dropped: two or more, A and B; one, the side it was dropped on */
+static gboolean
+drop_files (Compare *c, GdkFileList *list, gint which)
+{
+   GSList *files = list ? gdk_file_list_get_files (list) : NULL;   /* the list ours */
+   GSList *node;
+   gchar *paths[2] = { NULL, NULL };
+   gint n = 0;
+
+   for (node = files; node && n < 2; node = node->next) {
+      gchar *path = g_file_get_path (node->data);
+      struct stat st;
+      if (path && stat (path, &st) == 0 && S_ISREG (st.st_mode))
+         paths[n++] = path;
+      else
+         g_free (path);
+   }
+   g_slist_free (files);
+   if (n == 0) return FALSE;
+   if (n == 2) {
+      put_in (c, 0, paths[0]);
+      put_in (c, 1, paths[1]);
+   } else {
+      put_in (c, which, paths[0]);
+   }
+   g_free (paths[0]);
+   g_free (paths[1]);
+   return TRUE;
+}
+
+
+static gboolean
+cb_drop_view (GtkDropTarget *target, const GValue *value, gdouble x, gdouble y, Compare *c)
+{
+   GtkWidget *w = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (target));
+   GdkFileList *list = g_value_get_boxed (value);
+
+   return drop_files (c, list, gimv_compare_view_which_at (GIMV_COMPARE_VIEW (w), x, y));
+}
+
+
+static gboolean
+cb_drop_column (GtkDropTarget *target, const GValue *value, gdouble x, gdouble y, Compare *c)
+{
+   GtkWidget *w = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (target));
+   GdkFileList *list = g_value_get_boxed (value);
+
+   return drop_files (c, list, GPOINTER_TO_INT (g_object_get_data (G_OBJECT (w), "gimv-which")));
+}
+
+
+static void
+add_drop (GtkWidget *widget, GCallback cb, Compare *c)
+{
+   GtkDropTarget *target = gtk_drop_target_new (GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);
+   g_signal_connect (target, "drop", cb, c);
+   gtk_widget_add_controller (widget, GTK_EVENT_CONTROLLER (target));
+}
+
+
+/******************************************************************************
  *   the window
  ******************************************************************************/
 
@@ -439,6 +631,15 @@ facts_column (Compare *c, gint k)
    gtk_box_append (GTK_BOX (hbox), c->del[k]);
    gtk_box_append (GTK_BOX (head), hbox);
 
+   /* on its own: the image of A or B chosen (shown then) */
+   c->open[k] = bar_button (gtk_button_new_with_label (k == 0 ? _("Open A...") : _("Open B...")));
+   gtk_widget_set_tooltip_text (c->open[k], k == 0 ? _("Choose the image of A (or drop it on the left)")
+                                                   : _("Choose the image of B (or drop it on the right)"));
+   g_object_set_data (G_OBJECT (c->open[k]), "gimv-which", GINT_TO_POINTER (k));
+   g_signal_connect (c->open[k], "clicked", G_CALLBACK (cb_open_clicked), c);
+   gtk_widget_set_visible (c->open[k], FALSE);
+   gtk_box_append (GTK_BOX (head), c->open[k]);
+
    if (k == 1) {
       c->prev = bar_button (gtk_button_new_from_icon_name ("go-previous-symbolic"));
       gtk_widget_set_tooltip_text (c->prev, _("The previous image of the group as B (Left)"));
@@ -465,9 +666,12 @@ facts_column (Compare *c, gint k)
       gtk_label_set_xalign (GTK_LABEL (name), 0.0);
       gtk_widget_add_css_class (name, "dim-label");
       gtk_grid_attach (GTK_GRID (grid), name, 0, row, 1, 1);
+      c->fact_name[k][row] = name;
       label = gtk_label_new (NULL);
       gtk_label_set_xalign (GTK_LABEL (label), 0.0);
       gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_MIDDLE);
+      gtk_label_set_width_chars (GTK_LABEL (label), 10);
+      gtk_label_set_max_width_chars (GTK_LABEL (label), 10);
       gtk_label_set_selectable (GTK_LABEL (label), FALSE);
       gtk_widget_set_hexpand (label, TRUE);
       gtk_grid_attach (GTK_GRID (grid), label, 1, row, 1, 1);
@@ -498,6 +702,7 @@ compare_free (gpointer p)
 {
    Compare *c = p;
    if (c->items) g_ptr_array_unref (c->items);
+   g_free (c->last_dir);
    g_free (c);
 }
 
@@ -507,6 +712,7 @@ gimv_dupl_compare_new (GtkWindow *parent, const GimvDuplCompareHost *host, gpoin
 {
    Compare *c = g_new0 (Compare, 1);
    GtkWidget *window, *vbox, *bar, *box, *w, *facts, *sep;
+   GtkSizeGroup *size_group;
    GtkEventController *sc;
 
    c->host = *host;
@@ -618,13 +824,24 @@ gimv_dupl_compare_new (GtkWindow *parent, const GimvDuplCompareHost *host, gpoin
    gtk_widget_set_margin_end (facts, 10);
    gtk_widget_set_margin_top (facts, 8);
    gtk_widget_set_margin_bottom (facts, 8);
-   gtk_box_append (GTK_BOX (facts), facts_column (c, 0));
+   /* A and B as wide (the buttons in between stay in place) */
+   size_group = gtk_size_group_new (GTK_SIZE_GROUP_HORIZONTAL);
+   w = facts_column (c, 0);
+   gtk_size_group_add_widget (size_group, w);
+   g_object_set_data (G_OBJECT (w), "gimv-which", GINT_TO_POINTER (0));
+   g_object_set_data (G_OBJECT (window), "gimv-compare-column-a", w);
+   gtk_box_append (GTK_BOX (facts), w);
    sep = bar_button (gtk_button_new_with_label ("⇄"));
    gtk_widget_set_valign (sep, GTK_ALIGN_START);
    gtk_widget_set_tooltip_text (sep, _("Swap A and B: A becomes B and B becomes A (X)"));
    g_signal_connect (sep, "clicked", G_CALLBACK (cb_swap), c);
    gtk_box_append (GTK_BOX (facts), sep);
-   gtk_box_append (GTK_BOX (facts), facts_column (c, 1));
+   w = facts_column (c, 1);
+   gtk_size_group_add_widget (size_group, w);
+   g_object_unref (size_group);
+   g_object_set_data (G_OBJECT (w), "gimv-which", GINT_TO_POINTER (1));
+   g_object_set_data (G_OBJECT (window), "gimv-compare-column-b", w);
+   gtk_box_append (GTK_BOX (facts), w);
    /* done comparing */
    w = bar_button (gtk_button_new_with_mnemonic (_("_Close")));
    gtk_widget_set_valign (w, GTK_ALIGN_END);
@@ -683,4 +900,50 @@ gimv_dupl_compare_marks_changed (GtkWidget *window)
    Compare *c = g_object_get_data (G_OBJECT (window), COMPARE_KEY);
 
    if (c) update_marks (c);
+}
+
+
+GtkWidget *
+gimv_dupl_compare_open_files (GtkWindow *parent, GList *paths)
+{
+   static const GimvDuplCompareHost none = { NULL, NULL, NULL };
+   GtkWidget *window = gimv_dupl_compare_new (parent, &none, NULL);
+   Compare *c = g_object_get_data (G_OBJECT (window), COMPARE_KEY);
+   GList *node;
+   gint k, n;
+
+   c->free_mode = TRUE;
+   c->items = g_ptr_array_new_with_free_func (gimv_dupl_compare_item_free);
+   g_ptr_array_add (c->items, NULL);
+   g_ptr_array_add (c->items, NULL);
+   c->a = 0;
+   c->b = 1;
+   if (parent) gtk_window_set_destroy_with_parent (GTK_WINDOW (window), FALSE);
+
+   /* no group, no marks, nothing "how" */
+   for (k = 0; k < 2; k++) {
+      gtk_widget_set_visible (gtk_widget_get_parent (c->keep[k]), FALSE);
+      gtk_widget_set_visible (c->open[k], TRUE);
+      gtk_widget_set_visible (c->fact_name[k][ROW_NOTE], FALSE);
+      gtk_widget_set_visible (c->facts[k][ROW_NOTE], FALSE);
+   }
+   gtk_widget_set_visible (c->prev, FALSE);
+   gtk_widget_set_visible (c->next, FALSE);
+   gtk_widget_set_visible (c->pos_label, FALSE);
+
+   add_drop (c->view, G_CALLBACK (cb_drop_view), c);
+   gimv_compare_view_set_empty_text (GIMV_COMPARE_VIEW (c->view), 0,
+                                     _("Drop the image of A here, or [Open A...]"));
+   gimv_compare_view_set_empty_text (GIMV_COMPARE_VIEW (c->view), 1,
+                                     _("Drop the image of B here, or [Open B...]"));
+   add_drop (g_object_get_data (G_OBJECT (window), "gimv-compare-column-a"),
+             G_CALLBACK (cb_drop_column), c);
+   add_drop (g_object_get_data (G_OBJECT (window), "gimv-compare-column-b"),
+             G_CALLBACK (cb_drop_column), c);
+
+   for (node = paths, n = 0; node && n < 2; node = node->next)
+      if (node->data) put_in (c, n++, node->data);
+   update_facts (c);
+   gtk_window_present (GTK_WINDOW (window));
+   return window;
 }
