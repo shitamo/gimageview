@@ -129,6 +129,44 @@ read_tags (const gchar *img_path)
 }
 
 
+/* the tags put on an image (the names of people "person/NAME" too) */
+GPtrArray *
+gimv_index_tags_read (const gchar *path)
+{
+   g_return_val_if_fail (path, NULL);
+   return read_tags (path);
+}
+
+
+/* the tags of an image written (as the dialog does: the comment file, then
+   the index asked to read it again); FALSE: too many (a line of 4096
+   bytes) or the file not known */
+gboolean
+gimv_index_tags_write (const gchar *path, GPtrArray *tags)
+{
+   GimvImageInfo *info;
+   gchar *value;
+
+   g_return_val_if_fail (path && tags, FALSE);
+
+   value = join_tags (tags);
+   if (strlen (GIMV_INDEX_TAGS_KEY) + 2 + strlen (value) + 1 >= LINE_MAX_BYTES) {
+      g_free (value);
+      return FALSE;
+   }
+   info = gimv_image_info_get (path);
+   if (!info) {
+      g_free (value);
+      return FALSE;
+   }
+   gimv_comment_set_value (info, GIMV_INDEX_TAGS_KEY, value);
+   gimv_index_tags_changed (path);
+   gimv_image_info_unref (info);
+   g_free (value);
+   return TRUE;
+}
+
+
 /* the tags of the image from added to those of the image to (a copy of it
  * deleted); TRUE: to has new tags */
 gboolean

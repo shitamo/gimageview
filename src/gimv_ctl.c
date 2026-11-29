@@ -12,9 +12,14 @@
  *   version
  *   rename [--dry-run] PATH NEW-NAME
  *   rename-list [--yes] [--dry-run] LIST|-
- *   undo                         the last renaming of gimv-ctl given back
+ *   move [--yes] [--dry-run] PATH... DIR
+ *   trash [--yes] [--dry-run] PATH...
+ *   undo                         the last renaming or moving given back
  *   find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME]
  *        [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]
+ *   tags PATH...  /  tag-add --tag TAG... PATH...  /  tag-remove --tag TAG... PATH...
+ *   comment PATH  /  comment-set PATH TEXT|-
+ *   bookmarks  /  bookmark-add PATH...  /  bookmark-remove PATH...
  *
  * The lines written for scripts: a word, then the paths, by tabs
  * ("renamed<TAB>old<TAB>new", "exists<TAB>old<TAB>new<TAB>line", ...).
@@ -30,17 +35,23 @@
 
 #include <errno.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "gimageview.h"
+#include "gimv_bookmark.h"
+#include "gimv_comment.h"
 #include "gimv_ctl_list.h"
+#include "gimv_image_info.h"
 #include "gimv_list_view.h"
 #include "gimv_rename_files.h"
 #include "gimv_thumb_view.h"
 #include "prefs.h"
 
 #ifdef ENABLE_INDEX
+#  include "gimv_index.h"
 #  include "gimv_index_db.h"
 #  include "gimv_index_search.h"
+#  include "gimv_index_tags.h"
 #endif
 
 static const gchar introspection_xml[] =
@@ -62,6 +73,10 @@ static GDBusNodeInfo *introspection = NULL;
 /* the last renaming: given back by "undo" (the paths after, the paths
    before) */
 static GPtrArray *last_to = NULL, *last_from = NULL;
+static gboolean last_moved = FALSE;      /* moved (otherwise renamed) */
+
+/* what is done to the rows */
+typedef enum { KIND_RENAME, KIND_MOVE, KIND_TRASH } Kind;
 
 typedef struct {
    GDBusMethodInvocation *inv;
@@ -269,17 +284,42 @@ cb_one_done (guint i, gint error, gpointer data)
 /* from[i] to to[i] (all wanted); the number renamed; what was done kept
    for undo */
 static guint
-run_paths (const gchar **from, const gchar **to, guint n, GString *out)
+run_paths (const gchar **from, const gchar **to, guint n, gboolean move, GString *out)
 {
    gboolean *wanted = g_new (gboolean, n), *done = g_new0 (gboolean, n);
    RunData d = { from, to, out,
                  g_ptr_array_new_with_free_func (g_free),
                  g_ptr_array_new_with_free_func (g_free),
                  g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL) };
-   guint i, count;
+   guint i, count = 0;
 
-   for (i = 0; i < n; i++) wanted[i] = TRUE;
-   count = gimv_rename_plan_run (from, to, n, wanted, done, cb_one_done, &d);
+   if (move) {
+      /* to another folder (another file system too: copied then deleted);
+         nothing overwritten */
+      for (i = 0; i < n; i++) {
+         GFile *src = g_file_new_for_path (from[i]), *dst = g_file_new_for_path (to[i]);
+         GError *error = NULL;
+
+         if (g_file_move (src, dst, G_FILE_COPY_NOFOLLOW_SYMLINKS | G_FILE_COPY_ALL_METADATA,
+                          NULL, NULL, NULL, &error)) {
+            gimv_thumb_view_rename_extras_path (from[i], to[i]);
+            g_string_append_printf (out, "moved\t%s\t%s\n", from[i], to[i]);
+            g_ptr_array_add (d.done_from, g_strdup (from[i]));
+            g_ptr_array_add (d.done_to, g_strdup (to[i]));
+            g_hash_table_add (d.dirs, g_path_get_dirname (from[i]));
+            g_hash_table_add (d.dirs, g_path_get_dirname (to[i]));
+            count++;
+         } else {
+            g_string_append_printf (out, "error\t%s\t%s\t%s\n", from[i], to[i], error->message);
+            g_error_free (error);
+         }
+         g_object_unref (src);
+         g_object_unref (dst);
+      }
+   } else {
+      for (i = 0; i < n; i++) wanted[i] = TRUE;
+      count = gimv_rename_plan_run (from, to, n, wanted, done, cb_one_done, &d);
+   }
    refresh_dirs (d.dirs);
    g_hash_table_destroy (d.dirs);
 
@@ -288,6 +328,7 @@ run_paths (const gchar **from, const gchar **to, guint n, GString *out)
       if (last_to) g_ptr_array_unref (last_to);
       last_from = d.done_from;
       last_to = d.done_to;
+      last_moved = move;
    } else {
       g_ptr_array_unref (d.done_from);
       g_ptr_array_unref (d.done_to);
@@ -298,9 +339,37 @@ run_paths (const gchar **from, const gchar **to, guint n, GString *out)
 }
 
 
-/* the rows that are OK renamed; the status */
+/* the rows to the trash: the comment and the bookmark stay (they come
+   back with the file from the trash) */
+static guint
+trash_paths (const gchar **paths, guint n, GString *out)
+{
+   GHashTable *dirs = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+   guint i, count = 0;
+
+   for (i = 0; i < n; i++) {
+      GFile *file = g_file_new_for_path (paths[i]);
+      GError *error = NULL;
+
+      if (g_file_trash (file, NULL, &error)) {
+         g_string_append_printf (out, "trashed\t%s\n", paths[i]);
+         g_hash_table_add (dirs, g_path_get_dirname (paths[i]));
+         count++;
+      } else {
+         g_string_append_printf (out, "error\t%s\t\t%s\n", paths[i], error->message);
+         g_error_free (error);
+      }
+      g_object_unref (file);
+   }
+   refresh_dirs (dirs);
+   g_hash_table_destroy (dirs);
+   return count;
+}
+
+
+/* the rows that are OK done; the status */
 static gint
-run_rows (Req *r, GPtrArray *rows)
+run_rows (Req *r, GPtrArray *rows, Kind kind)
 {
    GPtrArray *from = g_ptr_array_new (), *to = g_ptr_array_new ();
    guint i, problems = 0, count;
@@ -313,16 +382,25 @@ run_rows (Req *r, GPtrArray *rows)
       }
    }
    problems = write_rows (r->out, rows, FALSE);
-   count = from->len ? run_paths ((const gchar **) from->pdata, (const gchar **) to->pdata,
-                                  from->len, r->out)
-                     : 0;
+   if (!from->len)
+      count = 0;
+   else if (kind == KIND_TRASH)
+      count = trash_paths ((const gchar **) from->pdata, from->len, r->out);
+   else
+      count = run_paths ((const gchar **) from->pdata, (const gchar **) to->pdata,
+                         from->len, kind == KIND_MOVE, r->out);
    if (count < from->len) problems += from->len - count;
    if (count)
-      g_string_append_printf (r->err, ngettext ("%u file renamed.\n",
-                                                "%u files renamed.\n", count), count);
+      g_string_append_printf (r->err,
+                              kind == KIND_MOVE ? ngettext ("%u file moved.\n",
+                                                            "%u files moved.\n", count)
+                            : kind == KIND_TRASH ? ngettext ("%u file moved to the trash.\n",
+                                                             "%u files moved to the trash.\n", count)
+                            : ngettext ("%u file renamed.\n", "%u files renamed.\n", count),
+                              count);
    if (problems)
-      g_string_append_printf (r->err, ngettext ("%u file could not be renamed.\n",
-                                                "%u files could not be renamed.\n",
+      g_string_append_printf (r->err, ngettext ("%u file could not be done.\n",
+                                                "%u files could not be done.\n",
                                                 problems), problems);
    g_ptr_array_free (from, TRUE);
    g_ptr_array_free (to, TRUE);
@@ -339,16 +417,19 @@ enum { COL_STATE, COL_NAME, COL_NEW, COL_DIR, N_COLS };
 typedef struct {
    Req       *req;
    GPtrArray *rows;
+   Kind       kind;
    GtkWidget *window;
    gboolean   decided;
 } Confirm;
 
 
 static const gchar *
-state_text (GimvCtlRowState state)
+state_text (GimvCtlRowState state, Kind kind)
 {
    switch (state) {
-   case GIMV_CTL_ROW_OK:        return _("To be renamed");
+   case GIMV_CTL_ROW_OK:        return kind == KIND_MOVE ? _("To be moved")
+                                     : kind == KIND_TRASH ? _("To the trash")
+                                     : _("To be renamed");
    case GIMV_CTL_ROW_SAME:      return _("No change");
    case GIMV_CTL_ROW_NO_NAME:   return _("No new name");
    case GIMV_CTL_ROW_MISSING:   return _("Not found");
@@ -368,10 +449,10 @@ confirm_decide (Confirm *c, gboolean rename)
    if (c->decided) return;
    c->decided = TRUE;
    if (rename) {
-      req_finish (c->req, run_rows (c->req, c->rows));
+      req_finish (c->req, run_rows (c->req, c->rows, c->kind));
    } else {
       write_rows (c->req->out, c->rows, FALSE);
-      g_string_append (c->req->err, _("Cancelled in gimv: nothing renamed.\n"));
+      g_string_append (c->req->err, _("Cancelled in gimv: nothing done.\n"));
       req_finish (c->req, GIMV_CTL_CANCELLED);
    }
    c->req = NULL;
@@ -406,7 +487,7 @@ confirm_free (gpointer p)
 
 
 static void
-confirm_show (Req *r, GPtrArray *rows)
+confirm_show (Req *r, GPtrArray *rows, Kind kind)
 {
    Confirm *c = g_new0 (Confirm, 1);
    GtkWidget *window, *vbox, *label, *scroll, *view, *bbox, *cancel, *rename;
@@ -417,6 +498,7 @@ confirm_show (Req *r, GPtrArray *rows)
 
    c->req = r;
    c->rows = g_ptr_array_ref (rows);
+   c->kind = kind;
 
    for (i = 0; i < rows->len; i++) {
       GimvCtlRow *row = g_ptr_array_index (rows, i);
@@ -427,14 +509,20 @@ confirm_show (Req *r, GPtrArray *rows)
       else if (is_problem (row)) n_problems++;
       if (row->state == GIMV_CTL_ROW_SAME) continue;
       name = g_filename_display_basename (row->path);
-      new_name = row->new_path ? g_filename_display_basename (row->new_path) : g_strdup ("");
+      if (kind == KIND_MOVE && row->new_path) {
+         gchar *d = g_path_get_dirname (row->new_path);
+         new_name = g_filename_display_name (d);
+         g_free (d);
+      } else {
+         new_name = row->new_path ? g_filename_display_basename (row->new_path) : g_strdup ("");
+      }
       {
          gchar *d = g_path_get_dirname (row->path);
          dir = g_filename_display_name (d);
          g_free (d);
       }
       gr = gimv_row_new (N_COLS, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING);
-      gimv_row_set (gr, COL_STATE, state_text (row->state), COL_NAME, name,
+      gimv_row_set (gr, COL_STATE, state_text (row->state, kind), COL_NAME, name,
                     COL_NEW, new_name, COL_DIR, dir, -1);
       g_list_store_append (store, gr);
       g_object_unref (gr);
@@ -446,7 +534,10 @@ confirm_show (Req *r, GPtrArray *rows)
    window = gtk_window_new ();
    c->window = window;
    g_object_set_data_full (G_OBJECT (window), "gimv-ctl-confirm", c, confirm_free);
-   gtk_window_set_title (GTK_WINDOW (window), _("Rename from a List (gimv-ctl)"));
+   gtk_window_set_title (GTK_WINDOW (window),
+                         kind == KIND_MOVE ? _("Move Files (gimv-ctl)")
+                       : kind == KIND_TRASH ? _("Move Files to the Trash (gimv-ctl)")
+                       : _("Rename from a List (gimv-ctl)"));
    gtk_window_set_default_size (GTK_WINDOW (window), 820, 520);
 
    vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
@@ -456,20 +547,36 @@ confirm_show (Req *r, GPtrArray *rows)
    gtk_widget_set_margin_bottom (vbox, 12);
    gtk_window_set_child (GTK_WINDOW (window), vbox);
 
-   if (n_problems)
-      text = g_strdup_printf (_("A script asks to rename %u files.  %u of them cannot be "
-                                "renamed (shown why); the others can."), n_ok + n_problems,
-                              n_problems);
+   if (kind == KIND_MOVE)
+      text = g_strdup_printf (ngettext ("A script asks to move %u file.",
+                                        "A script asks to move %u files.", n_ok + n_problems),
+                              n_ok + n_problems);
+   else if (kind == KIND_TRASH)
+      text = g_strdup_printf (ngettext ("A script asks to move %u file to the trash.",
+                                        "A script asks to move %u files to the trash.",
+                                        n_ok + n_problems), n_ok + n_problems);
    else
       text = g_strdup_printf (ngettext ("A script asks to rename %u file.",
-                                        "A script asks to rename %u files.", n_ok), n_ok);
+                                        "A script asks to rename %u files.", n_ok + n_problems),
+                              n_ok + n_problems);
+   if (n_problems) {
+      gchar *t = g_strdup_printf (ngettext ("%s  %u of them cannot be done (shown why); the "
+                                            "others can.",
+                                            "%s  %u of them cannot be done (shown why); the "
+                                            "others can.", n_problems), text, n_problems);
+      g_free (text);
+      text = t;
+   }
    label = gtk_label_new (text);
    g_free (text);
    gtk_label_set_wrap (GTK_LABEL (label), TRUE);
    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
    gtk_box_append (GTK_BOX (vbox), label);
-   label = gtk_label_new (_("The tags given by hand, the notes, the bookmarks and the "
-                            "thumbnails go with the files.  No file is overwritten."));
+   label = gtk_label_new (kind == KIND_TRASH
+                          ? _("The files can be taken back from the trash; their tags, notes "
+                              "and bookmarks are kept for them.")
+                          : _("The tags given by hand, the notes, the bookmarks and the "
+                              "thumbnails go with the files.  No file is overwritten."));
    gtk_label_set_wrap (GTK_LABEL (label), TRUE);
    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
    gtk_widget_add_css_class (label, "dim-label");
@@ -478,7 +585,10 @@ confirm_show (Req *r, GPtrArray *rows)
    view = gimv_column_view_new (G_LIST_MODEL (g_object_ref (store)), GTK_SELECTION_NONE);
    gtk_column_view_column_set_resizable (gimv_column_view_append_text (GTK_COLUMN_VIEW (view), _("State"), COL_STATE), TRUE);
    gtk_column_view_column_set_resizable (gimv_column_view_append_text (GTK_COLUMN_VIEW (view), _("Name Now"), COL_NAME), TRUE);
-   gtk_column_view_column_set_resizable (gimv_column_view_append_text (GTK_COLUMN_VIEW (view), _("New Name"), COL_NEW), TRUE);
+   if (kind != KIND_TRASH)
+      gtk_column_view_column_set_resizable (gimv_column_view_append_text (GTK_COLUMN_VIEW (view),
+                                               kind == KIND_MOVE ? _("Move To") : _("New Name"),
+                                               COL_NEW), TRUE);
    gtk_column_view_column_set_resizable (gimv_column_view_append_text (GTK_COLUMN_VIEW (view), _("Folder"), COL_DIR), TRUE);
    scroll = gtk_scrolled_window_new ();
    gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), view);
@@ -489,10 +599,16 @@ confirm_show (Req *r, GPtrArray *rows)
    gtk_widget_set_halign (bbox, GTK_ALIGN_END);
    cancel = gtk_button_new_with_mnemonic (_("_Cancel"));
    g_signal_connect (cancel, "clicked", G_CALLBACK (cb_confirm_cancel), c);
-   text = g_strdup_printf (ngettext ("_Rename %u File", "_Rename %u Files", n_ok), n_ok);
+   if (kind == KIND_MOVE)
+      text = g_strdup_printf (ngettext ("_Move %u File", "_Move %u Files", n_ok), n_ok);
+   else if (kind == KIND_TRASH)
+      text = g_strdup_printf (ngettext ("_Move %u File to the Trash",
+                                        "_Move %u Files to the Trash", n_ok), n_ok);
+   else
+      text = g_strdup_printf (ngettext ("_Rename %u File", "_Rename %u Files", n_ok), n_ok);
    rename = gtk_button_new_with_mnemonic (text);
    g_free (text);
-   gtk_widget_add_css_class (rename, "suggested-action");
+   gtk_widget_add_css_class (rename, kind == KIND_TRASH ? "destructive-action" : "suggested-action");
    gtk_widget_set_sensitive (rename, n_ok > 0);
    g_signal_connect (rename, "clicked", G_CALLBACK (cb_confirm_rename), c);
    gtk_box_append (GTK_BOX (bbox), cancel);
@@ -540,7 +656,7 @@ cmd_rename (Req *r, gchar **argv)
       gint problems = write_rows (r->out, rows, TRUE);
       req_finish (r, problems ? GIMV_CTL_FAILED : GIMV_CTL_OK);
    } else {
-      req_finish (r, run_rows (r, rows));
+      req_finish (r, run_rows (r, rows, KIND_RENAME));
    }
    g_ptr_array_unref (rows);
    args_free (a);
@@ -598,9 +714,9 @@ cmd_rename_list (Req *r, gchar **argv)
       g_string_append (r->err, _("Nothing to rename.\n"));
       req_finish (r, problems ? GIMV_CTL_FAILED : GIMV_CTL_OK);
    } else if (g_hash_table_contains (a->flags, "--yes")) {
-      req_finish (r, run_rows (r, rows));
+      req_finish (r, run_rows (r, rows, KIND_RENAME));
    } else {
-      confirm_show (r, rows);   /* answered there */
+      confirm_show (r, rows, KIND_RENAME);   /* answered there */
    }
    g_ptr_array_unref (rows);
    args_free (a);
@@ -629,13 +745,346 @@ cmd_undo (Req *r, gchar **argv)
    to = last_from;
    last_to = last_from = NULL;
    n = from->len;
-   count = run_paths ((const gchar **) from->pdata, (const gchar **) to->pdata, n, r->out);
-   g_string_append_printf (r->err, ngettext ("%u file given its name back.\n",
-                                             "%u files given their names back.\n", count),
+   count = run_paths ((const gchar **) from->pdata, (const gchar **) to->pdata, n,
+                      last_moved, r->out);
+   g_string_append_printf (r->err, ngettext ("%u file given back.\n",
+                                             "%u files given back.\n", count),
                            count);
    g_ptr_array_unref (from);
    g_ptr_array_unref (to);
    req_finish (r, count == n ? GIMV_CTL_OK : GIMV_CTL_FAILED);
+}
+
+
+
+/* the files (the last argument of move: the folder) */
+static GPtrArray *
+file_rows (Req *r, GPtrArray *rest, guint n, const gchar *dir)
+{
+   GPtrArray *rows = g_ptr_array_new_with_free_func (gimv_ctl_row_free);
+   GHashTable *seen = g_hash_table_new (g_str_hash, g_str_equal);
+   guint i;
+
+   for (i = 0; i < n; i++) {
+      GimvCtlRow *row = g_new0 (GimvCtlRow, 1);
+      struct stat st;
+
+      row->path = g_canonicalize_filename (g_ptr_array_index (rest, i), r->cwd);
+      if (dir) {
+         gchar *base = g_path_get_basename (row->path);
+         row->new_path = g_build_filename (dir, base, NULL);
+         g_free (base);
+      }
+      if (lstat (row->path, &st) < 0)
+         row->state = GIMV_CTL_ROW_MISSING;
+      else if (dir && !strcmp (row->path, row->new_path))
+         row->state = GIMV_CTL_ROW_SAME;
+      else if (dir && lstat (row->new_path, &st) == 0)
+         row->state = GIMV_CTL_ROW_EXISTS;
+      else if (dir && g_hash_table_contains (seen, row->new_path))
+         row->state = GIMV_CTL_ROW_TWICE;
+      if (row->new_path) g_hash_table_add (seen, row->new_path);
+      g_ptr_array_add (rows, row);
+   }
+   g_hash_table_destroy (seen);
+   return rows;
+}
+
+
+static guint
+count_ok (GPtrArray *rows)
+{
+   guint i, n = 0;
+
+   for (i = 0; i < rows->len; i++)
+      if (((GimvCtlRow *) g_ptr_array_index (rows, i))->state == GIMV_CTL_ROW_OK) n++;
+   return n;
+}
+
+
+/* move and trash: checked, shown in gimv unless --yes (move: one file is
+   moved without asking) */
+static void
+cmd_files (Req *r, gchar **argv, Kind kind)
+{
+   static const gchar *flags[] = { "--yes", "--dry-run", NULL };
+   Args *a = args_parse (argv, NULL, flags, r->err);
+   GPtrArray *rows;
+   gchar *dir = NULL;
+   guint n_ok;
+
+   if (!a) {
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   if (a->rest->len < (kind == KIND_MOVE ? 2u : 1u)) {
+      g_string_append (r->err, kind == KIND_MOVE
+                       ? _("Usage: gimv-ctl move [--yes] [--dry-run] PATH... FOLDER\n")
+                       : _("Usage: gimv-ctl trash [--yes] [--dry-run] PATH...\n"));
+      args_free (a);
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   if (kind == KIND_MOVE) {
+      dir = g_canonicalize_filename (g_ptr_array_index (a->rest, a->rest->len - 1), r->cwd);
+      if (!g_file_test (dir, G_FILE_TEST_IS_DIR)) {
+         g_string_append_printf (r->err, _("Not a folder: %s\n"), dir);
+         g_free (dir);
+         args_free (a);
+         req_finish (r, GIMV_CTL_USAGE);
+         return;
+      }
+   }
+   rows = file_rows (r, a->rest, kind == KIND_MOVE ? a->rest->len - 1 : a->rest->len, dir);
+   n_ok = count_ok (rows);
+
+   if (g_hash_table_contains (a->flags, "--dry-run")) {
+      gint problems = write_rows (r->out, rows, TRUE);
+      req_finish (r, problems ? GIMV_CTL_FAILED : GIMV_CTL_OK);
+   } else if (!n_ok) {
+      gint problems = write_rows (r->out, rows, FALSE);
+      g_string_append (r->err, _("Nothing to do.\n"));
+      req_finish (r, problems ? GIMV_CTL_FAILED : GIMV_CTL_OK);
+   } else if (g_hash_table_contains (a->flags, "--yes")
+              || (kind == KIND_MOVE && rows->len == 1)) {
+      req_finish (r, run_rows (r, rows, kind));
+   } else {
+      confirm_show (r, rows, kind);   /* answered there */
+   }
+   g_ptr_array_unref (rows);
+   g_free (dir);
+   args_free (a);
+}
+
+
+/* the paths of the rest, absolute; a missing one said (FALSE) */
+static gboolean
+path_ok (Req *r, const gchar *arg, gchar **path)
+{
+   *path = g_canonicalize_filename (arg, r->cwd);
+   if (!g_file_test (*path, G_FILE_TEST_IS_REGULAR)) {
+      g_string_append_printf (r->out, "missing\t%s\n", *path);
+      g_free (*path);
+      *path = NULL;
+      return FALSE;
+   }
+   return TRUE;
+}
+
+
+static void
+cmd_tags (Req *r, gchar **argv, gint how)   /* 0: show, 1: add, -1: remove */
+{
+#ifdef ENABLE_INDEX
+   static const gchar *with_value[] = { "--tag", NULL };
+   Args *a = args_parse (argv, how ? with_value : NULL, NULL, r->err);
+   GPtrArray *want;
+   guint i, j, bad = 0;
+
+   if (!a) {
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   want = g_ptr_array_new ();
+   for (i = 1; i < a->values->len; i += 2)
+      g_ptr_array_add (want, g_ptr_array_index (a->values, i));
+   if (!a->rest->len || (how && !want->len)) {
+      g_string_append (r->err, how > 0 ? _("Usage: gimv-ctl tag-add --tag TAG... PATH...\n")
+                             : how < 0 ? _("Usage: gimv-ctl tag-remove --tag TAG... PATH...\n")
+                             : _("Usage: gimv-ctl tags PATH...\n"));
+      g_ptr_array_free (want, TRUE);
+      args_free (a);
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   /* the names of people come from the faces named */
+   for (j = 0; j < want->len; j++) {
+      const gchar *t = g_ptr_array_index (want, j);
+      if (!*t || strchr (t, ',') || g_str_has_prefix (t, "person/")) {
+         g_string_append_printf (r->err, _("Not a tag to put by hand: %s (the names of people "
+                                           "are given to the faces; no commas)\n"), t);
+         g_ptr_array_free (want, TRUE);
+         args_free (a);
+         req_finish (r, GIMV_CTL_USAGE);
+         return;
+      }
+   }
+
+   for (i = 0; i < a->rest->len; i++) {
+      gchar *path;
+      GPtrArray *tags;
+      gboolean changed = FALSE;
+
+      if (!path_ok (r, g_ptr_array_index (a->rest, i), &path)) {
+         bad++;
+         continue;
+      }
+      tags = gimv_index_tags_read (path);
+      if (!how) {
+         g_string_append (r->out, path);
+         for (j = 0; j < tags->len; j++)
+            g_string_append_printf (r->out, "\t%s", (gchar *) g_ptr_array_index (tags, j));
+         g_string_append_c (r->out, '\n');
+      } else {
+         for (j = 0; j < want->len; j++) {
+            const gchar *t = g_ptr_array_index (want, j);
+            guint at;
+            gboolean has = g_ptr_array_find_with_equal_func (tags, t, g_str_equal, &at);
+            if (how > 0 && !has) {
+               g_ptr_array_add (tags, g_strdup (t));
+               changed = TRUE;
+            } else if (how < 0 && has) {
+               g_ptr_array_remove_index (tags, at);
+               changed = TRUE;
+            }
+         }
+         if (!changed) {
+            g_string_append_printf (r->out, "same\t%s\n", path);
+         } else if (gimv_index_tags_write (path, tags)) {
+            g_string_append_printf (r->out, "tagged\t%s\n", path);
+         } else {
+            g_string_append_printf (r->out, "error\t%s\t\t%s\n", path,
+                                    _("too many tags (a line holds 4096 bytes)"));
+            bad++;
+         }
+      }
+      g_ptr_array_unref (tags);
+      g_free (path);
+   }
+   g_ptr_array_free (want, TRUE);
+   args_free (a);
+   req_finish (r, bad ? GIMV_CTL_FAILED : GIMV_CTL_OK);
+#else
+   g_string_append (r->err, _("This gimv is built without the index.\n"));
+   req_finish (r, GIMV_CTL_FAILED);
+#endif
+}
+
+
+static void
+cmd_comment (Req *r, gchar **argv, gboolean set)
+{
+   gchar *path;
+   GimvImageInfo *info;
+   GimvComment *comment;
+
+   if (!argv[1] || (set ? !argv[2] || argv[3] : argv[2] != NULL)) {
+      g_string_append (r->err, set ? _("Usage: gimv-ctl comment-set PATH TEXT|-\n")
+                                   : _("Usage: gimv-ctl comment PATH\n"));
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   if (!path_ok (r, argv[1], &path)) {
+      req_finish (r, GIMV_CTL_FAILED);
+      return;
+   }
+   info = gimv_image_info_get (path);
+   if (!info) {
+      g_free (path);
+      req_finish (r, GIMV_CTL_FAILED);
+      return;
+   }
+
+   if (!set) {
+      gchar *cfile = gimv_comment_find_file (path);
+      if (cfile) {
+         comment = gimv_comment_get_from_image_info (info);
+         if (comment && comment->note) g_string_append (r->out, comment->note);
+         if (comment) gimv_comment_unref (comment);
+         g_free (cfile);
+      }
+      if (r->out->len && r->out->str[r->out->len - 1] != '\n')
+         g_string_append_c (r->out, '\n');
+   } else {
+      const gchar *text = !strcmp (argv[2], "-") ? (r->input ? r->input : "") : argv[2];
+      gchar *cfile = gimv_comment_find_file (path);
+
+      /* nothing to clear: no comment file made for it */
+      if (*text || cfile) {
+         gchar *note = g_strdup (text);
+         gsize len = strlen (note);
+
+         /* the newline at the end of the standard input */
+         while (len && note[len - 1] == '\n') note[--len] = '\0';
+         comment = gimv_comment_get_from_image_info (info);
+         if (comment) {
+            if (*note) {
+               gimv_comment_update_note (comment, note);
+            } else {
+               g_free (comment->note);
+               comment->note = NULL;
+            }
+            gimv_comment_save_file (comment);
+            gimv_comment_unref (comment);
+#ifdef ENABLE_INDEX
+            gimv_index_tags_changed (path);
+#endif
+         }
+         g_free (note);
+      }
+      g_free (cfile);
+      g_string_append_printf (r->out, "commented\t%s\n", path);
+   }
+   gimv_image_info_unref (info);
+   g_free (path);
+   req_finish (r, GIMV_CTL_OK);
+}
+
+
+static void
+cmd_bookmarks (Req *r, gchar **argv, gint how)   /* 0: list, 1: add, -1: remove */
+{
+   guint i, bad = 0;
+
+   if (!how) {
+      GPtrArray *list;
+
+      if (argv[1]) {
+         g_string_append (r->err, _("Usage: gimv-ctl bookmarks\n"));
+         req_finish (r, GIMV_CTL_USAGE);
+         return;
+      }
+      list = gimv_bookmark_list ();
+      for (i = 0; list && i < list->len; i++) {
+         GimvBookmark *bm = g_ptr_array_index (list, i);
+         g_string_append_printf (r->out, "%s\t%s\n", bm->path, bm->note ? bm->note : "");
+      }
+      if (list) g_ptr_array_unref (list);
+      req_finish (r, GIMV_CTL_OK);
+      return;
+   }
+   if (!argv[1]) {
+      g_string_append (r->err, how > 0 ? _("Usage: gimv-ctl bookmark-add PATH...\n")
+                                       : _("Usage: gimv-ctl bookmark-remove PATH...\n"));
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   for (i = 1; argv[i]; i++) {
+      gchar *path = g_canonicalize_filename (argv[i], r->cwd);
+
+      if (how > 0) {
+         if (!g_file_test (path, G_FILE_TEST_EXISTS)) {
+            g_string_append_printf (r->out, "missing\t%s\n", path);
+            bad++;
+         } else if (gimv_bookmark_has (path)) {
+            g_string_append_printf (r->out, "same\t%s\n", path);
+         } else if (gimv_bookmark_add (path)) {
+            g_string_append_printf (r->out, "bookmarked\t%s\n", path);
+         } else {
+            g_string_append_printf (r->out, "error\t%s\n", path);
+            bad++;
+         }
+      } else {
+         if (!gimv_bookmark_has (path)) {
+            g_string_append_printf (r->out, "same\t%s\n", path);
+         } else {
+            gimv_bookmark_remove (path);
+            g_string_append_printf (r->out, "unbookmarked\t%s\n", path);
+         }
+      }
+      g_free (path);
+   }
+   req_finish (r, bad ? GIMV_CTL_FAILED : GIMV_CTL_OK);
 }
 
 
@@ -830,6 +1279,26 @@ cb_method_call (GDBusConnection *conn, const gchar *sender, const gchar *path,
       cmd_rename (r, argv);
    } else if (!strcmp (argv[0], "rename-list")) {
       cmd_rename_list (r, argv);
+   } else if (!strcmp (argv[0], "move")) {
+      cmd_files (r, argv, KIND_MOVE);
+   } else if (!strcmp (argv[0], "trash")) {
+      cmd_files (r, argv, KIND_TRASH);
+   } else if (!strcmp (argv[0], "tags")) {
+      cmd_tags (r, argv, 0);
+   } else if (!strcmp (argv[0], "tag-add")) {
+      cmd_tags (r, argv, 1);
+   } else if (!strcmp (argv[0], "tag-remove")) {
+      cmd_tags (r, argv, -1);
+   } else if (!strcmp (argv[0], "comment")) {
+      cmd_comment (r, argv, FALSE);
+   } else if (!strcmp (argv[0], "comment-set")) {
+      cmd_comment (r, argv, TRUE);
+   } else if (!strcmp (argv[0], "bookmarks")) {
+      cmd_bookmarks (r, argv, 0);
+   } else if (!strcmp (argv[0], "bookmark-add")) {
+      cmd_bookmarks (r, argv, 1);
+   } else if (!strcmp (argv[0], "bookmark-remove")) {
+      cmd_bookmarks (r, argv, -1);
    } else if (!strcmp (argv[0], "undo")) {
       cmd_undo (r, argv);
    } else if (!strcmp (argv[0], "find")) {

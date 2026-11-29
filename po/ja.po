@@ -8620,10 +8620,6 @@ msgstr[0] "%u 個のファイルを元の名前に戻しました。\n"
 msgid "The index is not made."
 msgstr "索引がまだ作られていません。"
 
-#: src/gimv_ctl.c
-msgid "Usage: gimv-ctl COMMAND [OPTION...] [ARGUMENT...]\n\nAsks the gimv running to do something, as gimv does it: the tags given by\nhand, the notes, the bookmarks and the thumbnails go with a file renamed,\nthe index follows, no file is overwritten.  gimv must be running.\n\nCommands:\n  rename [--dry-run] PATH NEW-NAME\n      Renames a file (in its folder).\n  rename-list [--yes] [--dry-run] LIST|-\n      Renames the files of a list: a line a file, the path and the new name\n      separated by a tab (more columns are left alone; lines starting with\n      \"#\" and lines whose new name is the name now are left out).  The list\n      is shown in gimv to be confirmed; --yes renames without asking.\n  undo\n      Gives back the names of the last renaming of gimv-ctl.\n  find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME]\n       [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]\n      Prints the paths of the images of the index that match all the\n      conditions (DATE: 2026, 2026-11, 2026-11-29 ...).\n  version\n      Prints the version of the gimv running.\n\n  --dry-run  shows what would be done, does nothing.\n\nOutput: a line a file, a word and the paths separated by tabs:\n  renamed OLD NEW, error OLD NEW REASON, and what keeps a file from being\n  renamed: exists, twice, round, missing, bad-name, other-folder, no-name\n  (with the line of the list).\n\nExit status: 0 done, 1 some could not be done, 2 wrong usage,\n3 gimv is not running, 4 cancelled in gimv.\n"
-msgstr "使い方: gimv-ctl コマンド [オプション...] [引数...]\n\n起動している gimv に、gimv の機能で仕事を頼みます。名前を変えたファイルには\n手動で付けたタグ・コメント・ブックマーク・サムネイルがついていき、索引も\nその変更を追います。ファイルを上書きすることはありません。gimv が起動して\nいる必要があります。\n\nコマンド:\n  rename [--dry-run] パス 新しい名前\n      ファイルの名前を変えます (同じフォルダの中で)。\n  rename-list [--yes] [--dry-run] 一覧ファイル|-\n      一覧のファイルの名前をまとめて変えます。一覧は 1 行に 1 ファイルで、\n      パスと新しい名前をタブで区切ります (3 列目からは見ません。「#」で始まる\n      行と、新しい名前が今の名前と同じ行は飛ばします)。gimv が一覧を表示する\n      ので、確かめてから変えます。--yes を付けると確かめずに変えます。\n  undo\n      gimv-ctl で最後に名前を変えたファイルを元の名前に戻します。\n  find [--name パターン] [--tag タグ] [--not-tag タグ] [--person 名前]\n       [--auto-tag タグ] [--dir フォルダ] [--from 日付] [--to 日付]\n      索引から、すべての条件に合う画像のパスを出します\n      (日付: 2026、2026-11、2026-11-29 など)。\n  version\n      起動している gimv の版を出します。\n\n  --dry-run  何が起きるかを出すだけで、何もしません。\n\n出力: 1 行に 1 ファイル、言葉とパスをタブで区切ります:\n  renamed 元 新、error 元 新 理由、変えられないもの: exists、twice、round、\n  missing、bad-name、other-folder、no-name (一覧の行番号付き)。\n\n終了コード: 0 すべてできた、1 一部できなかった、2 使い方の誤り、\n3 gimv が起動していない、4 gimv でキャンセルした。\n"
-
 #: src/fileload.c
 #, c-format
 msgid "Reading the folder: %s"
@@ -8638,3 +8634,147 @@ msgstr "このフォルダには画像がないのでタブを開きませんで
 #, c-format
 msgid "%s (reading...)"
 msgstr "%s (読み込み中...)"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "%u file moved.\n"
+msgid_plural "%u files moved.\n"
+msgstr[0] "%u 個のファイルを移動しました。\n"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "%u file moved to the trash.\n"
+msgid_plural "%u files moved to the trash.\n"
+msgstr[0] "%u 個のファイルをゴミ箱へ移しました。\n"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "%u file could not be done.\n"
+msgid_plural "%u files could not be done.\n"
+msgstr[0] "%u 個のファイルはできませんでした。\n"
+
+#: src/gimv_ctl.c
+msgid "To be moved"
+msgstr "移動する"
+
+#: src/gimv_ctl.c
+msgid "To the trash"
+msgstr "ゴミ箱へ"
+
+#: src/gimv_ctl.c
+msgid "Cancelled in gimv: nothing done.\n"
+msgstr "gimv でキャンセルしました。何もしていません。\n"
+
+#: src/gimv_ctl.c
+msgid "Move Files (gimv-ctl)"
+msgstr "ファイルの移動 (gimv-ctl)"
+
+#: src/gimv_ctl.c
+msgid "Move Files to the Trash (gimv-ctl)"
+msgstr "ファイルをゴミ箱へ (gimv-ctl)"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "A script asks to move %u file."
+msgid_plural "A script asks to move %u files."
+msgstr[0] "スクリプトから %u 個のファイルを移動するように頼まれました。"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "A script asks to move %u file to the trash."
+msgid_plural "A script asks to move %u files to the trash."
+msgstr[0] "スクリプトから %u 個のファイルをゴミ箱へ移すように頼まれました。"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "%s  %u of them cannot be done (shown why); the others can."
+msgid_plural "%s  %u of them cannot be done (shown why); the others can."
+msgstr[0] "%s そのうち %u 個はできません (理由を表示しています)。残りはできます。"
+
+#: src/gimv_ctl.c
+msgid "The files can be taken back from the trash; their tags, notes and bookmarks are kept for them."
+msgstr "ゴミ箱から元に戻せます。タグ・コメント・ブックマークは、戻したときのために残します。"
+
+#: src/gimv_ctl.c
+msgid "Move To"
+msgstr "移動先"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "_Move %u File"
+msgid_plural "_Move %u Files"
+msgstr[0] "%u 個のファイルを移動(_M)"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "_Move %u File to the Trash"
+msgid_plural "_Move %u Files to the Trash"
+msgstr[0] "%u 個のファイルをゴミ箱へ(_M)"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "%u file given back.\n"
+msgid_plural "%u files given back.\n"
+msgstr[0] "%u 個のファイルを元に戻しました。\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl move [--yes] [--dry-run] PATH... FOLDER\n"
+msgstr "使い方: gimv-ctl move [--yes] [--dry-run] パス... フォルダ\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl trash [--yes] [--dry-run] PATH...\n"
+msgstr "使い方: gimv-ctl trash [--yes] [--dry-run] パス...\n"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "Not a folder: %s\n"
+msgstr "フォルダではありません: %s\n"
+
+#: src/gimv_ctl.c
+msgid "Nothing to do.\n"
+msgstr "することがありません。\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl tag-add --tag TAG... PATH...\n"
+msgstr "使い方: gimv-ctl tag-add --tag タグ... パス...\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl tag-remove --tag TAG... PATH...\n"
+msgstr "使い方: gimv-ctl tag-remove --tag タグ... パス...\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl tags PATH...\n"
+msgstr "使い方: gimv-ctl tags パス...\n"
+
+#: src/gimv_ctl.c
+#, c-format
+msgid "Not a tag to put by hand: %s (the names of people are given to the faces; no commas)\n"
+msgstr "手動で付けるタグにできません: %s (人物の名前は顔に付けます。「,」は使えません)\n"
+
+#: src/gimv_ctl.c
+msgid "too many tags (a line holds 4096 bytes)"
+msgstr "タグが多すぎます (1 行 4096 バイトまで)"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl comment-set PATH TEXT|-\n"
+msgstr "使い方: gimv-ctl comment-set パス 文|-\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl comment PATH\n"
+msgstr "使い方: gimv-ctl comment パス\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl bookmarks\n"
+msgstr "使い方: gimv-ctl bookmarks\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl bookmark-add PATH...\n"
+msgstr "使い方: gimv-ctl bookmark-add パス...\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl bookmark-remove PATH...\n"
+msgstr "使い方: gimv-ctl bookmark-remove パス...\n"
+
+#: src/gimv_ctl.c
+msgid "Usage: gimv-ctl COMMAND [OPTION...] [ARGUMENT...]\n\nAsks the gimv running to do something, as gimv does it: the tags given by\nhand, the notes, the bookmarks and the thumbnails go with a file renamed,\nthe index follows, no file is overwritten.  gimv must be running.\n\nCommands:\n  rename [--dry-run] PATH NEW-NAME\n      Renames a file (in its folder).\n  rename-list [--yes] [--dry-run] LIST|-\n      Renames the files of a list: a line a file, the path and the new name\n      separated by a tab (more columns are left alone; lines starting with\n      \"#\" and lines whose new name is the name now are left out).  The list\n      is shown in gimv to be confirmed; --yes renames without asking.\n  move [--yes] [--dry-run] PATH... FOLDER\n      Moves files into a folder (more than one: confirmed in gimv unless\n      --yes).\n  trash [--yes] [--dry-run] PATH...\n      Moves files to the trash (confirmed in gimv unless --yes).\n  undo\n      Gives back the last renaming or moving of gimv-ctl.\n  find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME]\n       [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]\n      Prints the paths of the images of the index that match all the\n      conditions (DATE: 2026, 2026-11, 2026-11-29 ...).\n  tags PATH...\n      Prints the tags of each image (a line: the path and the tags).\n  tag-add --tag TAG [--tag TAG]... PATH...\n  tag-remove --tag TAG [--tag TAG]... PATH...\n      Puts tags on images or takes them away.\n  comment PATH\n  comment-set PATH TEXT|-\n      Prints or sets the note of an image (\"\": none; -: the standard input).\n  bookmarks\n  bookmark-add PATH...\n  bookmark-remove PATH...\n      Prints the bookmarks (the path and the note), adds or removes them.\n  version\n      Prints the version of the gimv running.\n\n  --dry-run  shows what would be done, does nothing.\n\nOutput: a line a file, a word and the paths separated by tabs:\n  renamed OLD NEW, moved OLD NEW, trashed PATH, tagged PATH, bookmarked PATH,\n  same PATH (nothing to change), error OLD NEW REASON, and what keeps a file\n  from being done: exists, twice, round, missing, bad-name, other-folder,\n  no-name (with the line of the list).\n\nExit status: 0 done, 1 some could not be done, 2 wrong usage,\n3 gimv is not running, 4 cancelled in gimv.\n"
+msgstr "使い方: gimv-ctl コマンド [オプション...] [引数...]\n\n起動している gimv に、gimv の機能で仕事を頼みます。名前を変えたり移動したり\nしたファイルには手動で付けたタグ・コメント・ブックマーク・サムネイルが\nついていき、索引もその変更を追います。ファイルを上書きすることはありません。\ngimv が起動している必要があります。\n\nコマンド:\n  rename [--dry-run] パス 新しい名前\n      ファイルの名前を変えます (同じフォルダの中で)。\n  rename-list [--yes] [--dry-run] 一覧ファイル|-\n      一覧のファイルの名前をまとめて変えます。一覧は 1 行に 1 ファイルで、\n      パスと新しい名前をタブで区切ります (3 列目からは見ません。「#」で始まる\n      行と、新しい名前が今の名前と同じ行は飛ばします)。gimv が一覧を表示する\n      ので、確かめてから変えます。--yes を付けると確かめずに変えます。\n  move [--yes] [--dry-run] パス... フォルダ\n      ファイルをフォルダへ移動します (2 つ以上は、--yes がなければ gimv で\n      確かめてから)。\n  trash [--yes] [--dry-run] パス...\n      ファイルをゴミ箱へ移します (--yes がなければ gimv で確かめてから)。\n  undo\n      gimv-ctl で最後に名前を変えた (移動した) ファイルを元に戻します。\n  find [--name パターン] [--tag タグ] [--not-tag タグ] [--person 名前]\n       [--auto-tag タグ] [--dir フォルダ] [--from 日付] [--to 日付]\n      索引から、すべての条件に合う画像のパスを出します\n      (日付: 2026、2026-11、2026-11-29 など)。\n  tags パス...\n      画像のタグを出します (1 行に、パスとタグ)。\n  tag-add --tag タグ [--tag タグ]... パス...\n  tag-remove --tag タグ [--tag タグ]... パス...\n      画像にタグを付けます / 外します。\n  comment パス\n  comment-set パス 文|-\n      画像のコメントを出します / 書きます (\"\": 消す、-: 標準入力から)。\n  bookmarks\n  bookmark-add パス...\n  bookmark-remove パス...\n      ブックマークを出します (パスとメモ) / 加えます / 外します。\n  version\n      起動している gimv の版を出します。\n\n  --dry-run  何が起きるかを出すだけで、何もしません。\n\n出力: 1 行に 1 ファイル、言葉とパスをタブで区切ります:\n  renamed 元 新、moved 元 新、trashed パス、tagged パス、bookmarked パス、\n  same パス (変える必要なし)、error 元 新 理由、できないもの: exists、\n  twice、round、missing、bad-name、other-folder、no-name (一覧の行番号付き)。\n\n終了コード: 0 すべてできた、1 一部できなかった、2 使い方の誤り、\n3 gimv が起動していない、4 gimv でキャンセルした。\n"

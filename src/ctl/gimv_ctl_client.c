@@ -42,21 +42,39 @@ usage (FILE *fp)
             "      separated by a tab (more columns are left alone; lines starting with\n"
             "      \"#\" and lines whose new name is the name now are left out).  The list\n"
             "      is shown in gimv to be confirmed; --yes renames without asking.\n"
+            "  move [--yes] [--dry-run] PATH... FOLDER\n"
+            "      Moves files into a folder (more than one: confirmed in gimv unless\n"
+            "      --yes).\n"
+            "  trash [--yes] [--dry-run] PATH...\n"
+            "      Moves files to the trash (confirmed in gimv unless --yes).\n"
             "  undo\n"
-            "      Gives back the names of the last renaming of gimv-ctl.\n"
+            "      Gives back the last renaming or moving of gimv-ctl.\n"
             "  find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME]\n"
             "       [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]\n"
             "      Prints the paths of the images of the index that match all the\n"
             "      conditions (DATE: 2026, 2026-11, 2026-11-29 ...).\n"
+            "  tags PATH...\n"
+            "      Prints the tags of each image (a line: the path and the tags).\n"
+            "  tag-add --tag TAG [--tag TAG]... PATH...\n"
+            "  tag-remove --tag TAG [--tag TAG]... PATH...\n"
+            "      Puts tags on images or takes them away.\n"
+            "  comment PATH\n"
+            "  comment-set PATH TEXT|-\n"
+            "      Prints or sets the note of an image (\"\": none; -: the standard input).\n"
+            "  bookmarks\n"
+            "  bookmark-add PATH...\n"
+            "  bookmark-remove PATH...\n"
+            "      Prints the bookmarks (the path and the note), adds or removes them.\n"
             "  version\n"
             "      Prints the version of the gimv running.\n"
             "\n"
             "  --dry-run  shows what would be done, does nothing.\n"
             "\n"
             "Output: a line a file, a word and the paths separated by tabs:\n"
-            "  renamed OLD NEW, error OLD NEW REASON, and what keeps a file from being\n"
-            "  renamed: exists, twice, round, missing, bad-name, other-folder, no-name\n"
-            "  (with the line of the list).\n"
+            "  renamed OLD NEW, moved OLD NEW, trashed PATH, tagged PATH, bookmarked PATH,\n"
+            "  same PATH (nothing to change), error OLD NEW REASON, and what keeps a file\n"
+            "  from being done: exists, twice, round, missing, bad-name, other-folder,\n"
+            "  no-name (with the line of the list).\n"
             "\n"
             "Exit status: 0 done, 1 some could not be done, 2 wrong usage,\n"
             "3 gimv is not running, 4 cancelled in gimv.\n"), fp);
@@ -115,8 +133,8 @@ main (gint argc, gchar *argv[])
       return not_running ();
    }
 
-   /* "rename-list -": the list from the standard input */
-   if (!strcmp (argv[1], "rename-list"))
+   /* "rename-list -", "comment-set PATH -": from the standard input */
+   if (!strcmp (argv[1], "rename-list") || !strcmp (argv[1], "comment-set"))
       for (i = 2; i < argc; i++)
          if (!strcmp (argv[i], "-")) {
             input = read_stdin ();

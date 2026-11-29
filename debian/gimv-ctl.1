@@ -25,12 +25,31 @@ reads the list from the standard input.  The list is shown in gimv to be
 confirmed; \fB\-\-yes\fR renames without asking.  What cannot be renamed is
 reported, the others are renamed.
 .TP
+\fBmove\fR [\fB\-\-yes\fR] [\fB\-\-dry\-run\fR] \fIPATH\fR... \fIFOLDER\fR
+Moves files into a folder; their tags, notes, bookmarks and thumbnails go
+with them.  More than one is confirmed in gimv unless \fB\-\-yes\fR.
+.TP
+\fBtrash\fR [\fB\-\-yes\fR] [\fB\-\-dry\-run\fR] \fIPATH\fR...
+Moves files to the trash, confirmed in gimv unless \fB\-\-yes\fR.
+.TP
 .B undo
-Gives back the names of the last renaming of gimv\-ctl.
+Gives back the last renaming or moving of gimv\-ctl.
 .TP
 \fBfind\fR [\fB\-\-name\fR \fIGLOB\fR] [\fB\-\-tag\fR \fITAG\fR] [\fB\-\-not\-tag\fR \fITAG\fR] [\fB\-\-person\fR \fINAME\fR] [\fB\-\-auto\-tag\fR \fITAG\fR] [\fB\-\-dir\fR \fIDIR\fR] [\fB\-\-from\fR \fIDATE\fR] [\fB\-\-to\fR \fIDATE\fR]
 Prints the paths of the images of the index that match all the conditions.
 A date is 2026, 2026\-11 or 2026\-11\-29.
+.TP
+\fBtags\fR \fIPATH\fR...
+Prints the tags of the images (the path and the tags a line).
+.TP
+\fBtag\-add\fR|\fBtag\-remove\fR \fB\-\-tag\fR \fITAG\fR... \fIPATH\fR...
+Puts tags on images or takes them away.
+.TP
+\fBcomment\fR \fIPATH\fR, \fBcomment\-set\fR \fIPATH\fR \fITEXT\fR|\fB\-\fR
+Prints or writes the note of an image.
+.TP
+\fBbookmarks\fR, \fBbookmark\-add\fR \fIPATH\fR..., \fBbookmark\-remove\fR \fIPATH\fR...
+Prints, adds or removes bookmarks.
 .TP
 .B version
 Prints the version of the gimv running.
@@ -39,7 +58,8 @@ Prints the version of the gimv running.
 Shows the usage (gimv need not be running).
 .SH OUTPUT
 A line a file: a word and the paths separated by tabs.  \fBrenamed\fR
-\fIOLD NEW\fR, \fBerror\fR \fIOLD NEW REASON\fR, and what keeps a file from
+\fIOLD NEW\fR, \fBmoved\fR \fIOLD NEW\fR, \fBtrashed\fR, \fBtagged\fR,
+\fBbookmarked\fR, \fBsame\fR (nothing to change), \fBerror\fR \fIOLD NEW REASON\fR, and what keeps a file from
 being renamed: \fBexists\fR, \fBtwice\fR, \fBround\fR, \fBmissing\fR,
 \fBbad\-name\fR, \fBother\-folder\fR, \fBno\-name\fR (with the line of the
 list).  \fB\-\-dry\-run\fR prints \fBok\fR and \fBsame\fR lines too and does

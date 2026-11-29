@@ -804,9 +804,40 @@ gimv-ctl rename-list [--yes] [--dry-run] LIST
     going round, the file not found, ...) is shown with why, and the others
     are renamed. --yes renames without asking.
 
+gimv-ctl move [--yes] [--dry-run] PATH... FOLDER
+    Moves files into a folder (to another file system: copied, then the files
+    deleted); their tags, notes, bookmarks and thumbnails go with them. A file
+    whose name is in the folder is not moved. More than one: shown in gimv to
+    be confirmed unless --yes.
+
+gimv-ctl trash [--yes] [--dry-run] PATH...
+    Moves files to the trash, confirmed in gimv (even one) unless --yes. Their
+    tags, notes and bookmarks are kept for them, should they be taken back.
+
 gimv-ctl undo
-    Gives back the names of the last renaming of gimv-ctl (run again, renames
-    them again).
+    Gives back the last renaming or moving of gimv-ctl (run again, does it
+    again). Files moved to the trash are taken back from the trash.
+
+gimv-ctl tags PATH...
+    Prints the tags of the images, a line each: the path and the tags by tabs
+    ("person/NAME" too).
+
+gimv-ctl tag-add --tag TAG [--tag TAG]... PATH...
+gimv-ctl tag-remove --tag TAG [--tag TAG]... PATH...
+    Puts tags on images or takes them away, as Edit Tags does (in the comment
+    files, read again by the index). The names of people are given to the
+    faces, not here.
+
+gimv-ctl comment PATH
+gimv-ctl comment-set PATH TEXT|-
+    Prints or writes the note of an image ("-": from the standard input; "":
+    none).
+
+gimv-ctl bookmarks
+gimv-ctl bookmark-add PATH...
+gimv-ctl bookmark-remove PATH...
+    Prints the bookmarks (the path and the note a line), adds or removes them
+    (folders and archives too).
 
 gimv-ctl find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME] [-
 -auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]
@@ -820,11 +851,12 @@ gimv-ctl version
     Prints the version of the gimv running.
 
 --dry-run shows what would be done and does nothing. The output is a line a
-file, a word and the paths separated by tabs ("renamed OLD NEW", "error OLD
-NEW REASON"; what cannot be renamed: "exists", "twice", "round", "missing",
-"bad-name", "other-folder", "no-name" with the line of the list). The exit
-status: 0 all done, 1 some (or all) could not be done, 2 wrong usage, 3 gimv
-not running, 4 "Cancel" in gimv.
+file, a word and the paths separated by tabs ("renamed OLD NEW", "moved OLD
+NEW", "trashed PATH", "tagged PATH", "bookmarked PATH", "same PATH" with
+nothing to change, "error OLD NEW REASON"; what cannot be done: "exists",
+"twice", "round", "missing", "bad-name", "other-folder", "no-name" with the
+line of the list). The exit status: 0 all done, 1 some (or all) could not be
+done, 2 wrong usage, 3 gimv not running, 4 "Cancel" in gimv.
 
 An example: the images whose names did not get their numbers listed, the
 numbers written in, renamed.
@@ -4358,6 +4390,9 @@ How duplicates are found
     known (a hard disk kept them waiting).
 
  ・ The thumbnail chosen stays on the screen when the view is sorted again.
+
+ ・ gimv-ctl moves files, moves them to the trash, puts tags, notes and
+    bookmarks.
 
  ・ Sort by name puts the numbers in names in the order of their value:
     0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg

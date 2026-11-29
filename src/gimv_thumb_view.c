@@ -3827,6 +3827,12 @@ gimv_thumb_view_rename_extras_path (const gchar *src_path, const gchar *dest_pat
       if (!type || !gimv_thumb_cache_exists (src_path, type)) continue;
       src_cache = gimv_thumb_cache_get_path (src_path, type);
       dest_cache = gimv_thumb_cache_get_path (dest_path, type);
+      if (dest_cache) {
+         /* moved to another folder: its folder of caches may not be there */
+         gchar *dir = g_path_get_dirname (dest_cache);
+         g_mkdir_with_parents (dir, 0700);
+         g_free (dir);
+      }
       if (src_cache && dest_cache && strcmp (src_cache, dest_cache)
           && rename (src_cache, dest_cache) < 0)
          g_print (_("Failed to rename cache file: %s\n"), dest_path);
