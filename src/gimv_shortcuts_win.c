@@ -858,9 +858,9 @@ gimv_shortcuts_win_open (GtkWindow *parent)
    gtk_widget_set_margin_bottom (vbox, 12);
    gtk_window_set_child (GTK_WINDOW (sw.window), vbox);
 
-   label = gtk_label_new (_("Click a key to set another: press it in the window that opens, "
-                            "which tells what the key is now. A key changed works at once "
-                            "and is kept."));
+   label = gtk_label_new (_("Click the key button at the right of an item (its key now) and "
+                            "press the new key in the window that opens, which also tells how "
+                            "that key is used now. A key changed works at once and is kept."));
    gtk_label_set_wrap (GTK_LABEL (label), TRUE);
    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
    gtk_widget_add_css_class (label, "dim-label");

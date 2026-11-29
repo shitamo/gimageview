@@ -1151,9 +1151,10 @@ I want to read a comic two pages at a time
     See Two Pages.
 
 I want to change the keyboard shortcuts
-    [Edit | Keyboard Shortcuts...]: click the key of a row, press the new key
-    in the window that opens and [OK]. The entry at the top narrows the list
-    by name or key.
+    [Edit | Keyboard Shortcuts...]: find the item in the list and click the
+    key button at its right end (the button showing its key now), press the
+    new key in the window that opens and [OK]. The entry at the top narrows
+    the list by name or key.
 
     See Keyboard Shortcuts....
 
@@ -1428,19 +1429,20 @@ Keyboard Shortcuts...
     Shows the keys of the menu items of the thumbnail window (with the
     preview) and the image window, and the other keys (the right button menu,
     completing a path, the navigator, the display modes of the thumbnail
-    window), to change them. Click the key of a row: a window opens to press
-    the new key in (any key, Escape and Backspace too; press another to change
+    window), to change them. Click the key button at the right end of an item
+    (the button showing its key now, or "None"): a window opens to press the
+    new key in (any key, Escape and Backspace too; press another to change
     it). Under the key it tells what the key is now: the key of another item
     (of the same window or another one), a key gimv itself uses (the arrows
     and Page Up/Down on the image, ...), or not used, so pressing keys there
     shows which are free. [OK] takes it, [No Key] leaves the item without a
     key, [Cancel] leaves it as it was. When the key is the key of another item
     of the same window, you are asked whether to take it away from that item.
-    The undo button of a row, or "Reset All to Defaults...", brings back the
-    default. A key changed works at once (the keys of the display modes from
-    the next start) and is written in ~/.gimv/keyaccelrc or ~/.gimv/keyconf.
-    The entry at the top narrows the rows by a part of the name or of the key
-    ("ctrl+t").
+    The undo button of an item (at the right of its key button), or "Reset All
+    to Defaults...", brings back the default. A key changed works at once (the
+    keys of the display modes from the next start) and is written in ~/.gimv/
+    keyaccelrc or ~/.gimv/keyconf. The entry at the top narrows the rows by a
+    part of the name or of the key ("ctrl+t").
 
 4.3. View
 
@@ -3583,10 +3585,12 @@ I want to start the GImageView thumbnail window alone
 9.2. Operation and Settings
 
 I want to change the defined key bindings
-    Use [Edit | Keyboard Shortcuts...]. Click the key of a row: a window
-    opens; press the new key and [OK]. It tells there what the key is now (the
+    Use [Edit | Keyboard Shortcuts...]. Find the item in the list (the entry
+    at the top narrows it by name or key) and click the key button at its
+    right end (the button showing its key now, or "None"). Press the new key
+    in the window that opens and [OK]. It tells there what the key is now (the
     key of another item, a key gimv itself uses, or not used), so you can look
-    for a free one. [No Key] takes the key away, the undo button of the row
+    for a free one. [No Key] takes the key away, the undo button of the item
     brings back the default. A key changed works at once and is kept (4).
 
     The files can also be edited. ~/.gimv/keyconf has the keys of the right

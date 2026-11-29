@@ -7966,8 +7966,8 @@ msgid "Click to set the key"
 msgstr "クリックしてキーを設定"
 
 #: src/gimv_shortcuts_win.c
-msgid "Click a key to set another: press it in the window that opens, which tells what the key is now. A key changed works at once and is kept."
-msgstr "キーをクリックすると開くウィンドウで新しいキーを押します (そのキーが今どう使われているかも表示)。変えたキーはすぐに使え、保存されます。"
+msgid "Click the key button at the right of an item (its key now) and press the new key in the window that opens, which also tells how that key is used now. A key changed works at once and is kept."
+msgstr "項目の右端のキー割り当てボタン (今のキー) をクリックし、開いたウィンドウで新しいキーを押します (そのキーが今どう使われているかも表示)。変えたキーはすぐに使え、保存されます。"
 
 #: src/gimv_shortcuts_win.c
 msgid "Set a Key"
