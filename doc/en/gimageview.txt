@@ -1151,8 +1151,9 @@ I want to read a comic two pages at a time
     See Two Pages.
 
 I want to change the keyboard shortcuts
-    [Edit | Keyboard Shortcuts...]: click the key of a row and press the new
-    key. The entry at the top narrows the list by name or key.
+    [Edit | Keyboard Shortcuts...]: click the key of a row, press the new key
+    in the window that opens and [OK]. The entry at the top narrows the list
+    by name or key.
 
     See Keyboard Shortcuts....
 
@@ -3582,8 +3583,11 @@ I want to start the GImageView thumbnail window alone
 9.2. Operation and Settings
 
 I want to change the defined key bindings
-    Use [Edit | Keyboard Shortcuts...]. Click the key of a row and press the
-    new key: it works at once and is kept (4).
+    Use [Edit | Keyboard Shortcuts...]. Click the key of a row: a window
+    opens; press the new key and [OK]. It tells there what the key is now (the
+    key of another item, a key gimv itself uses, or not used), so you can look
+    for a free one. [No Key] takes the key away, the undo button of the row
+    brings back the default. A key changed works at once and is kept (4).
 
     The files can also be edited. ~/.gimv/keyconf has the keys of the right
     button menu, completion, the navigator and the display modes; it takes
