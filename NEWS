@@ -242,6 +242,10 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Directory view: a folder clicked again while it is being read (before
+	  its tab is made) is not opened in a second tab; the status bar says
+	  the folder is being read, and that no tab was opened for a folder
+	  without images.
 	* gimv-ctl: scripts ask the gimv running to do things, as gimv does them
 	  (on the session bus): rename, rename-list (a list of paths and new
 	  names by tabs, confirmed in gimv unless --yes), undo, find (the index

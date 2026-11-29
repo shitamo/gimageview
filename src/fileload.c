@@ -59,6 +59,28 @@ static void filebrowser_open_file              (const gchar     *filename,
 GList *files_loader_list = NULL;
 gboolean loading_stop = FALSE;
 
+/* the folders open_dir_images () is opening (dirname with "/") */
+static GHashTable *dirs_opening = NULL;
+
+typedef struct {
+   GimvThumbWin *tw;     /* weak */
+   gchar        *text;
+} NoImagesNote;
+
+static gboolean
+idle_no_images_note (gpointer data)
+{
+   NoImagesNote *note = data;
+
+   if (note->tw) {
+      gimv_thumb_win_show_note (note->tw, note->text);
+      g_clear_weak_pointer (&note->tw);
+   }
+   g_free (note->text);
+   g_free (note);
+   return G_SOURCE_REMOVE;
+}
+
 
 FilesLoader *
 files_loader_new (void)
@@ -411,7 +433,7 @@ open_dir_images (const gchar   *dir,
    GimvThumbView *tv;
    gint retval = FALSE, flags;
    gchar *dirname;
-   gboolean open_in_one_tab = FALSE;
+   gboolean open_in_one_tab = FALSE, no_images = FALSE;
 
    g_return_val_if_fail (dir && *dir, THUMB_LOAD_DONE);
 
@@ -457,6 +479,24 @@ open_dir_images (const gchar   *dir,
       }
    }
 
+   /* being opened already (the folder is read while the events go on: a
+      click again on it in the directory view came here before its tab
+      was made): not a second tab */
+   if (!dirs_opening)
+      dirs_opening = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+   if (g_hash_table_contains (dirs_opening, dirname)) {
+      g_free (dirname);
+      return THUMB_LOAD_DONE;
+   }
+   g_hash_table_add (dirs_opening, g_strdup (dirname));
+   if (tw && !tv_org) {
+      gchar *name = g_filename_display_name (dirname);
+      gchar *text = g_strdup_printf (_("Reading the folder: %s"), name);
+      gimv_thumb_win_show_note (tw, text);
+      g_free (text);
+      g_free (name);
+   }
+
    /* allocate FilesLoader structure for this direcory */
    files = files_loader_new ();
    files->dirname = dirname;
@@ -487,6 +527,8 @@ open_dir_images (const gchar   *dir,
    if (!conf.thumbwin_force_open_tab && g_list_length(files->filelist) < 1) {
       if (conf.disp_filename_stdout)
          g_print (_("No image files in this directory: %s\n"), dirname);
+      /* said where it is seen too (below): nothing seemed to happen */
+      no_images = TRUE;
       goto OPEN_SUB_DIR;
    }
 
@@ -528,8 +570,20 @@ OPEN_SUB_DIR:
    }
 
 FUNC_END:
+   g_hash_table_remove (dirs_opening, dirname);
+
    /* free files (allocated at head of this function) */
    files_loader_delete (files);
+
+   if (no_images && tw && !tv_org) {
+      gchar *name = g_filename_display_name (dirname);
+      NoImagesNote *note = g_new0 (NoImagesNote, 1);
+      note->text = g_strdup_printf (_("No images in the folder (no tab opened): %s"), name);
+      g_set_weak_pointer (&note->tw, tw);
+      /* after the status bar is set by the click (the file in focus) */
+      g_idle_add_full (G_PRIORITY_LOW, idle_no_images_note, note, NULL);
+      g_free (name);
+   }
 
    g_free (dirname);
 

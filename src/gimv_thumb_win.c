@@ -4721,6 +4721,16 @@ show_file_info (GimvThumbWin *tw, GimvThumbView *tv, GimvThumb *focus)
 }
 
 
+/* a note in the place of the path of the file in focus, till that is
+   shown again (another file or tab) */
+void
+gimv_thumb_win_show_note (GimvThumbWin *tw, const gchar *text)
+{
+   g_return_if_fail (tw);
+   gimv_statusbar_push (tw->status_bar1, STATUS_FILE_PATH, text);
+}
+
+
 void
 gimv_thumb_win_show_file_path (GimvThumbWin *tw, GimvThumbView *tv)
 {
