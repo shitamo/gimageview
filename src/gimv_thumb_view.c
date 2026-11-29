@@ -84,6 +84,10 @@ typedef enum
 struct GimvThumbViewPriv_Tag
 {
    gchar               *dirname;   /* store dir name if mode is dirmode */
+
+   /* the thumbnails whose stat is read later (info -> thumb): a folder
+      listed in a thread, the names first */
+   GHashTable          *stat_later;
    FRArchive           *archive;
 
    /* list of relation to other object */
@@ -2462,6 +2466,11 @@ window_idle_load_real (GimvThumbView *tv, GimvThumbView **watched)
       }
       priv->win_step++;
 
+      /* its date not known yet: the cache cannot be checked (looked at
+         again when the stats come, gimv_thumb_view_set_stats ()) */
+      if (thumb && GIMV_IMAGE_INFO_STAT_LATER (thumb->info))
+         continue;
+
       if (!thumb || (gimv_thumb_is_loaded (thumb) && !again)) {
          if (thumb) window_mark_loaded (tv, thumb);
          continue;
@@ -2596,13 +2605,20 @@ gimv_thumb_view_insert_thumb_frames_known (GimvThumbView *tv, GList *filelist,
       const struct stat *st = known_stats ? g_hash_table_lookup (known_stats, filename) : NULL;
 
       if (st || file_exists (node->data)) {
-         GimvImageInfo *info = st ? gimv_image_info_get_with_stat (filename, st)
+         GimvImageInfo *info = st == &gimv_image_info_stat_later
+                                  ? gimv_image_info_get_stat_later (filename)
+                             : st ? gimv_image_info_get_with_stat (filename, st)
                                   : gimv_image_info_get (filename);
          if (!info) continue;
 
          thumb = gimv_thumb_new (info);
          gimv_image_info_unref (info);
          gimv_thumb_set_parent_thumbview (thumb, tv);
+         if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) {
+            if (!tv->priv->stat_later)
+               tv->priv->stat_later = g_hash_table_new (g_direct_hash, g_direct_equal);
+            g_hash_table_insert (tv->priv->stat_later, thumb->info, thumb);
+         }
 
          new_thumbs = g_list_prepend (new_thumbs, thumb);
 
@@ -4566,6 +4582,66 @@ gimv_thumb_view_append_thumbnail (GimvThumbView *tv, FilesLoader *files,
 }
 
 
+static void gimv_thumb_view_redraw (GimvThumbView *tv, const gchar *mode,
+                                    GtkWidget *scroll_win);
+
+/* the stats of files shown before them (gimv_image_info_get_stat_later ()):
+   paths[i] has sts[i]; their rows show the size and the dates, their
+   thumbnails are loaded; all known, sorted again if by them */
+void
+gimv_thumb_view_set_stats (GimvThumbView *tv, const gchar * const *paths,
+                           const struct stat *sts, guint n)
+{
+   GimvThumbViewPriv *priv;
+   guint i;
+
+   g_return_if_fail (GIMV_IS_THUMB_VIEW (tv));
+   priv = tv->priv;
+   if (!priv || !priv->stat_later) return;
+
+   for (i = 0; i < n; i++) {
+      GimvImageInfo *info = gimv_image_info_get_stat_later (paths[i]);
+      GimvThumb *thumb;
+
+      if (!info) continue;
+      thumb = g_hash_table_lookup (priv->stat_later, info);
+      if (thumb) {
+         g_hash_table_remove (priv->stat_later, info);
+         if (gimv_image_info_set_stat (info, &sts[i])) {
+            tv->filesize += sts[i].st_size;
+            if (tv->tw) tv->tw->filesize += sts[i].st_size;
+         }
+         if (tv->vfuncs && tv->vfuncs->update_thumb)
+            tv->vfuncs->update_thumb (tv, thumb, tv->summary_mode);
+      }
+      gimv_image_info_unref (info);
+   }
+
+   if (priv->windowed) window_request (tv, 0);
+
+   if (!g_hash_table_size (priv->stat_later)) {
+      GimvSortFlag flags = 0;
+      GimvSortItem item = tv->tw ? gimv_thumb_win_get_sort_type (tv->tw, &flags) : GIMV_SORT_NAME;
+
+      g_clear_pointer (&priv->stat_later, g_hash_table_unref);
+      if (item == GIMV_SORT_SIZE || item == GIMV_SORT_ATIME || item == GIMV_SORT_MTIME
+          || item == GIMV_SORT_CTIME || item == GIMV_SORT_DATE)
+         gimv_thumb_view_redraw (tv, tv->summary_mode, tv->container);
+      if (tv->tw)
+         gimv_thumb_win_set_statusbar_page_info (tv->tw, GIMV_THUMB_WIN_CURRENT_PAGE);
+   }
+}
+
+
+/* the stats of all the files shown not read: none of them was there */
+void
+gimv_thumb_view_stats_given_up (GimvThumbView *tv)
+{
+   g_return_if_fail (GIMV_IS_THUMB_VIEW (tv));
+   if (tv->priv) g_clear_pointer (&tv->priv->stat_later, g_hash_table_unref);
+}
+
+
 void
 gimv_thumb_view_clear (GimvThumbView *tv)
 {
@@ -4603,6 +4679,7 @@ gimv_thumb_view_clear (GimvThumbView *tv)
       g_object_unref (G_OBJECT (thumb));
    }
    tv->priv->clearing = FALSE;
+   g_clear_pointer (&tv->priv->stat_later, g_hash_table_unref);
    g_list_free (tv->thumblist);
    tv->thumblist = NULL;
    thumblist_changed (tv);
@@ -5578,6 +5655,7 @@ gimv_thumb_view_destroy (GimvObject *object)
       tv->priv->dirname = NULL;
       g_clear_pointer (&tv->priv->anchor, g_free);
       g_clear_pointer (&tv->priv->resumed, g_free);
+      g_clear_pointer (&tv->priv->stat_later, g_hash_table_unref);
 
       /* remove archive */
       if (tv->mode == GIMV_THUMB_VIEW_MODE_ARCHIVE && tv->priv->archive) {

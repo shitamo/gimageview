@@ -150,19 +150,6 @@ get_dir (const gchar *dirname, GetDirFlags flags,
 }
 
 
-/* as get_dir () in a thread: no events flushed (GETDIR_ENABLE_CANCEL is
-   left out), stopped by cancel; the types of the files are known by their
-   extensions (gimv_mime_types_get_type_from_ext () made its tables in the
-   main thread before) */
-void
-get_dir_cancellable (const gchar *dirname, GetDirFlags flags, GCancellable *cancel,
-                     GList **filelist_ret, GList **dirlist_ret)
-{
-   get_dir_real (dirname, flags & ~GETDIR_ENABLE_CANCEL, cancel,
-                 filelist_ret, dirlist_ret);
-}
-
-
 static void
 get_dir_real (const gchar *dirname, GetDirFlags flags, GCancellable *cancel,
               GList **filelist_ret, GList **dirlist_ret)

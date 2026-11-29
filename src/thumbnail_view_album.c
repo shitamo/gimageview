@@ -974,6 +974,8 @@ label_size (GimvThumb *thumb)
    gchar *size_str, buf[BUF_SIZE];
 
    g_return_val_if_fail (GIMV_IS_THUMB (thumb), NULL);
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    size_str = fileutil_size2str (thumb->info->st.st_size, FALSE);
    if (show_data_title)
@@ -992,6 +994,8 @@ label_mtime (GimvThumb *thumb)
    gchar *time_str, *str;
 
    g_return_val_if_fail (GIMV_IS_THUMB (thumb), NULL);
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    time_str = fileutil_time2str (thumb->info->st.st_mtime);
    if (show_data_title)

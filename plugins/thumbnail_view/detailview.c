@@ -128,21 +128,21 @@ DetailViewColumn detailview_columns [] =
 {
    {NULL,                    0,   FALSE, NULL,                  GTK_JUSTIFY_CENTER, FALSE},
    {N_("Name"),              100, TRUE,  column_data_filename,  GTK_JUSTIFY_LEFT,   FALSE},
-   {N_("Size (byte)"),       100, TRUE,  column_data_size,      GTK_JUSTIFY_RIGHT,  FALSE},
+   {N_("Size (byte)"),       100, TRUE,  column_data_size,      GTK_JUSTIFY_RIGHT,  TRUE },
    {N_("Type"),              100, TRUE,  column_data_type,      GTK_JUSTIFY_LEFT,   FALSE},
    {N_("Cache type"),        100, FALSE, column_data_cache,     GTK_JUSTIFY_LEFT,   TRUE},
-   {N_("Access time"),       150, TRUE,  column_data_atime,     GTK_JUSTIFY_LEFT,   FALSE},
-   {N_("Modification time"), 150, TRUE,  column_data_mtime,     GTK_JUSTIFY_LEFT,   FALSE},
-   {N_("Change time"),       150, TRUE,  column_data_ctime,     GTK_JUSTIFY_LEFT,   FALSE},
-   {N_("User"),              40,  TRUE,  column_data_uid,       GTK_JUSTIFY_LEFT,   FALSE},
-   {N_("Group"),             40,  TRUE,  column_data_gid,       GTK_JUSTIFY_LEFT,   FALSE},
-   {N_("Mode"),              100, TRUE,  column_data_mode,      GTK_JUSTIFY_LEFT,   FALSE},
+   {N_("Access time"),       150, TRUE,  column_data_atime,     GTK_JUSTIFY_LEFT,   TRUE },
+   {N_("Modification time"), 150, TRUE,  column_data_mtime,     GTK_JUSTIFY_LEFT,   TRUE },
+   {N_("Change time"),       150, TRUE,  column_data_ctime,     GTK_JUSTIFY_LEFT,   TRUE },
+   {N_("User"),              40,  TRUE,  column_data_uid,       GTK_JUSTIFY_LEFT,   TRUE },
+   {N_("Group"),             40,  TRUE,  column_data_gid,       GTK_JUSTIFY_LEFT,   TRUE },
+   {N_("Mode"),              100, TRUE,  column_data_mode,      GTK_JUSTIFY_LEFT,   TRUE },
    {N_("Image size"),        100, TRUE,  column_data_image_size,GTK_JUSTIFY_CENTER, TRUE},
    /* GTK4 port: comments (TODO "display comments on thumbnail view") */
    {N_("Subject"),           150, TRUE,  column_data_subject,   GTK_JUSTIFY_LEFT,   TRUE},
    {N_("Comment"),           200, TRUE,  column_data_comment,   GTK_JUSTIFY_LEFT,   TRUE},
    /* as the index dates it (the comment, EXIF, the name), else mtime */
-   {N_("Date taken"),        150, TRUE,  column_data_date_taken,GTK_JUSTIFY_LEFT,   FALSE},
+   {N_("Date taken"),        150, TRUE,  column_data_date_taken,GTK_JUSTIFY_LEFT,   TRUE },
    /* a star when bookmarked (its title is a star, see detailview2.c) */
    {N_("Bookmark"),          28,  TRUE,  column_data_bookmark,  GTK_JUSTIFY_CENTER, TRUE},
 };
@@ -545,6 +545,8 @@ static gchar *
 column_data_size (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_size2str (thumb->info->st.st_size, FALSE);
 }
@@ -563,6 +565,8 @@ static gchar *
 column_data_atime (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_time2str (thumb->info->st.st_atime);
 }
@@ -572,6 +576,8 @@ static gchar *
 column_data_mtime (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_time2str (thumb->info->st.st_mtime);
 }
@@ -584,6 +590,7 @@ column_data_date_taken (GimvThumb *thumb)
    const gchar *d;
 
    if (!thumb || !thumb->info) return NULL;
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
    d = gimv_image_info_get_date_taken (thumb->info, buf);
    if (!d || strlen (d) < 16) return g_strdup ("");
    /* "YYYY-MM-DD HH:MM:SS" -> "YYYY/MM/DD HH:MM" */
@@ -603,6 +610,8 @@ static gchar *
 column_data_ctime (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_time2str (thumb->info->st.st_ctime);
 }
@@ -612,6 +621,8 @@ static gchar *
 column_data_uid (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_uid2str (thumb->info->st.st_uid);
 }
@@ -621,6 +632,8 @@ static gchar *
 column_data_gid (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_gid2str (thumb->info->st.st_gid);
 }
@@ -630,6 +643,8 @@ static gchar *
 column_data_mode (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
+   /* not read yet (a folder listed in a thread) */
+   if (GIMV_IMAGE_INFO_STAT_LATER (thumb->info)) return g_strdup ("");
 
    return fileutil_mode2str (thumb->info->st.st_mode);
 }

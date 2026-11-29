@@ -242,6 +242,11 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Directory view: the names of a folder are shown first, read from the
+	  folder alone, to be chosen at once; the size and dates of each file
+	  (slow on a hard disk) are read in the thread after them and fill in
+	  their columns, the top of the view first, and the thumbnails are
+	  loaded as their dates are known.  The listing has a thread of its own.
 	* Directory view: the files of a folder opened from it are listed in a
 	  thread; a tab "NAME (reading...)" is shown when it takes a while
 	  (closing it stops the reading).  The list is made faster (prepended,

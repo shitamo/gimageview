@@ -41,7 +41,9 @@ typedef enum
    GIMV_IMAGE_INFO_VECTOR_FLAG               = 1 << 6,
    GIMV_IMAGE_INFO_MOVIE_FLAG                = 1 << 7,
    GIMV_IMAGE_INFO_URL_FLAG                  = 1 << 8,
-   GIMV_IMAGE_INFO_MRL_FLAG                  = 1 << 9    /* used by xine */
+   GIMV_IMAGE_INFO_MRL_FLAG                  = 1 << 9,   /* used by xine */
+   /* the size and the dates (st) not read yet (gimv_image_info_get_stat_later ()) */
+   GIMV_IMAGE_INFO_STAT_LATER_FLAG           = 1 << 10
 } GimvImageInfoFlags;
 
 
@@ -64,6 +66,9 @@ struct GimvImageInfo_Tag
 };
 
 
+#define GIMV_IMAGE_INFO_STAT_LATER(info) \
+   (info ? (info->flags & GIMV_IMAGE_INFO_STAT_LATER_FLAG) != 0 : FALSE)
+
 #define GIMV_IMAGE_INFO_IS_SYNCED(info) \
    (info ? (info->flags & GIMV_IMAGE_INFO_SYNCED_FLAG) : FALSE)
 
@@ -75,7 +80,16 @@ struct GimvImageInfo_Tag
  */
 GimvImageInfo  *gimv_image_info_get                  (const gchar   *filename);
 GimvImageInfo  *gimv_image_info_get_with_stat        (const gchar   *filename,
-                                                      const struct stat *st); 
+                                                      const struct stat *st);
+/* a file whose name is known first (a folder listed in a thread): its stat
+   is put by gimv_image_info_set_stat () when read; an info already known
+   is given as it is */
+GimvImageInfo  *gimv_image_info_get_stat_later      (const gchar   *filename);
+/* the stat read; TRUE if it was not known (GIMV_IMAGE_INFO_STAT_LATER) */
+gboolean        gimv_image_info_set_stat            (GimvImageInfo *info,
+                                                     const struct stat *st);
+/* for the known stats of insert_thumb_frames_known (): "read later" */
+extern const struct stat gimv_image_info_stat_later; 
 GimvImageInfo  *gimv_image_info_get_url              (const gchar   *url);
 
 /*

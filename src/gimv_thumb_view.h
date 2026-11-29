@@ -327,6 +327,11 @@ void           gimv_thumb_view_rename_extras      (GimvThumb        *thumb,
 void           gimv_thumb_view_rename_extras_from (GimvThumb        *thumb,
                                                    const gchar      *src_path,
                                                    const gchar      *dest_path);
+void           gimv_thumb_view_set_stats          (GimvThumbView    *tv,
+                                                   const gchar * const *paths,
+                                                   const struct stat *sts,
+                                                   guint             n);
+void           gimv_thumb_view_stats_given_up     (GimvThumbView    *tv);
 void           gimv_thumb_view_rename_extras_path (const gchar      *src_path,
                                                    const gchar      *dest_path);
 void           gimv_thumb_view_names_to_utf8      (GimvThumbView    *tv);

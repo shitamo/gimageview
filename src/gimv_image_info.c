@@ -98,7 +98,10 @@ gimv_image_info_get_with_stat (const gchar *filename, const struct stat *st)
 
    info = g_hash_table_lookup (gimv_image_info_table, filename);
    if (info) {
-      if (info->st.st_size != st->st_size || info->st.st_mtime != st->st_mtime) {
+      if (info->flags & GIMV_IMAGE_INFO_STAT_LATER_FLAG) {
+         info->st = *st;
+         info->flags &= ~GIMV_IMAGE_INFO_STAT_LATER_FLAG;
+      } else if (info->st.st_size != st->st_size || info->st.st_mtime != st->st_mtime) {
          info->st.st_size  = st->st_size;
          info->st.st_mtime = st->st_mtime;
          info->width = -1;
@@ -113,6 +116,43 @@ gimv_image_info_get_with_stat (const gchar *filename, const struct stat *st)
    info->st = *st;
    g_hash_table_insert (gimv_image_info_table, info->filename, info);
    return info;
+}
+
+
+const struct stat gimv_image_info_stat_later = { .st_mode = S_IFREG | 0644 };
+
+
+GimvImageInfo *
+gimv_image_info_get_stat_later (const gchar *filename)
+{
+   GimvImageInfo *info;
+
+   g_return_val_if_fail (filename, NULL);
+
+   if (!gimv_image_info_table)
+      gimv_image_info_table = g_hash_table_new (g_str_hash, g_str_equal);
+
+   info = g_hash_table_lookup (gimv_image_info_table, filename);
+   if (info) return gimv_image_info_ref (info);
+
+   info = gimv_image_info_new (filename);
+   if (!info) return NULL;
+   info->st = gimv_image_info_stat_later;
+   info->flags |= GIMV_IMAGE_INFO_STAT_LATER_FLAG;
+   g_hash_table_insert (gimv_image_info_table, info->filename, info);
+   return info;
+}
+
+
+gboolean
+gimv_image_info_set_stat (GimvImageInfo *info, const struct stat *st)
+{
+   g_return_val_if_fail (info && st, FALSE);
+
+   if (!(info->flags & GIMV_IMAGE_INFO_STAT_LATER_FLAG)) return FALSE;
+   info->st = *st;
+   info->flags &= ~GIMV_IMAGE_INFO_STAT_LATER_FLAG;
+   return TRUE;
 }
 
 
@@ -137,7 +177,10 @@ gimv_image_info_get (const gchar *filename)
       g_hash_table_insert (gimv_image_info_table, info->filename, info);
    } else {
       if (stat (filename, &st)) return NULL;
-      if (info->st.st_size != st.st_size
+      if (info->flags & GIMV_IMAGE_INFO_STAT_LATER_FLAG) {
+         info->st = st;
+         info->flags &= ~GIMV_IMAGE_INFO_STAT_LATER_FLAG;
+      } else if (info->st.st_size != st.st_size
           || info->st.st_mtime != st.st_mtime
           || info->st.st_ctime != st.st_ctime)
       {
