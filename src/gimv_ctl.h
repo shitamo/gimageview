@@ -31,4 +31,8 @@ enum {
 /* gimv answers gimv-ctl from now (one gimv: the first one) */
 void gimv_ctl_init (void);
 
+/* gives "open ARGUMENT..." to the gimv running (a second gimv started):
+   its exit status, or -1 when no gimv (that knows "open") answers */
+int  gimv_ctl_forward (char **argv);
+
 #endif /* __GIMV_CTL_H__ */

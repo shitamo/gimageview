@@ -509,6 +509,31 @@ main (gint argc, gchar *argv[])
    /* override config by argument while start up*/
    arg_parse (argc, argv, &remaining);
 
+   /* one gimv: the one running opens the files (-N: another one) */
+   if (!args_val.new_instance && !args_val.start_only) {
+      GPtrArray *fw = g_ptr_array_new_with_free_func (g_free);
+      gint i, status;
+
+      g_ptr_array_add (fw, g_strdup ("open"));
+      if (args_val.read_dir)           g_ptr_array_add (fw, g_strdup ("--dir"));
+      if (args_val.read_dir_recursive) g_ptr_array_add (fw, g_strdup ("--recursive"));
+      if (args_val.read_dot)           g_ptr_array_add (fw, g_strdup ("--dot"));
+      if (args_val.ignore_ext)         g_ptr_array_add (fw, g_strdup ("--ignore-ext"));
+      if (args_val.open_in == 1)       g_ptr_array_add (fw, g_strdup ("--image"));
+      if (args_val.open_in == 2)       g_ptr_array_add (fw, g_strdup ("--thumbnail"));
+      if (args_val.open_imagewin)      g_ptr_array_add (fw, g_strdup ("--imagewin"));
+      if (args_val.open_thumbwin)      g_ptr_array_add (fw, g_strdup ("--thumbwin"));
+      g_ptr_array_add (fw, g_strdup ("--"));
+      for (i = remaining; i < argc; i++)
+         g_ptr_array_add (fw, g_strdup (argv[i]));
+      g_ptr_array_add (fw, NULL);
+
+      status = gimv_ctl_forward ((gchar **) fw->pdata);
+      g_ptr_array_unref (fw);
+      if (status >= 0)
+         exit (status);
+   }
+
 #ifdef ENABLE_SPLASH
    if (conf.startup_show_splash)
       show_splash ();

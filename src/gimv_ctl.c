@@ -20,6 +20,10 @@
  *   tags PATH...  /  tag-add --tag TAG... PATH...  /  tag-remove --tag TAG... PATH...
  *   comment PATH  /  comment-set PATH TEXT|-
  *   bookmarks  /  bookmark-add PATH...  /  bookmark-remove PATH...
+ *   open [--dir] [--recursive] [--dot] [--ignore-ext] [--image|--thumbnail]
+ *        [--imagewin] [--thumbwin] [PATH...]
+ *                                the files opened as "gimv PATH..." does it
+ *                                (a second gimv gives its files to this one)
  *
  * The lines written for scripts: a word, then the paths, by tabs
  * ("renamed<TAB>old<TAB>new", "exists<TAB>old<TAB>new<TAB>line", ...).
@@ -38,13 +42,20 @@
 #include <sys/stat.h>
 
 #include "gimageview.h"
+#include "dirview.h"
+#include "fileload.h"
+#include "fileutil.h"
+#include "fr-archive.h"
 #include "gimv_bookmark.h"
 #include "gimv_comment.h"
 #include "gimv_ctl_list.h"
+#include "gimv_image.h"
 #include "gimv_image_info.h"
+#include "gimv_image_win.h"
 #include "gimv_list_view.h"
 #include "gimv_rename_files.h"
 #include "gimv_thumb_view.h"
+#include "gimv_thumb_win.h"
 #include "prefs.h"
 
 #ifdef ENABLE_INDEX
@@ -1247,6 +1258,166 @@ cmd_find (Req *r, gchar **argv)
 }
 
 
+/******************************************************************************
+ *   opening (a second gimv gives its files to this one)
+ ******************************************************************************/
+
+typedef struct {
+   GList    *files, *dirs;       /* absolute paths */
+   gboolean  read_dir, recursive, dot, ignore_ext;
+   gint      open_in;            /* 0: as set, 1: the image window, 2: thumbnails */
+   gboolean  imagewin, thumbwin;
+} Open;
+
+
+static void
+open_free (Open *o)
+{
+   g_list_free_full (o->files, g_free);
+   g_list_free_full (o->dirs, g_free);
+   g_free (o);
+}
+
+
+static GimvThumbWin *
+open_thumb_win (void)
+{
+   GList *node = g_list_last (gimv_thumb_win_get_list ());
+   return node ? node->data : gimv_thumb_win_open_window ();
+}
+
+
+/* after the answer: the windows opened as "gimv PATH..." opens them.  The
+   settings that the options of gimv change at its start are changed for
+   this opening only. */
+static gboolean
+idle_open (gpointer data)
+{
+   Open *o = data;
+   gint file_win = conf.default_file_open_window;
+   gboolean dot = conf.read_dotfile, by_ext = conf.detect_filetype_by_ext;
+   gboolean had_files = o->files != NULL;
+   GtkWindow *shown = NULL;       /* a weak pointer: brought to the front */
+   GList *node;
+
+   if (o->open_in == 1) conf.default_file_open_window = IMAGE_VIEW_WINDOW;
+   if (o->open_in == 2) conf.default_file_open_window = THUMBNAIL_WINDOW;
+   if (o->dot)        conf.read_dotfile = TRUE;
+   if (o->ignore_ext) conf.detect_filetype_by_ext = FALSE;
+
+   if (o->thumbwin)
+      g_set_weak_pointer (&shown, GTK_WINDOW (open_thumb_win ()));
+   if (o->imagewin) {
+      node = g_list_last (gimv_image_win_get_list ());
+      g_set_weak_pointer (&shown, GTK_WINDOW (node ? node->data
+                                              : gimv_image_win_open_window (NULL)));
+   }
+
+   if (o->files) {
+      FilesLoader *files = files_loader_new ();
+      files->filelist = o->files;
+      o->files = NULL;
+      if (conf.default_file_open_window == THUMBNAIL_WINDOW)
+         g_set_weak_pointer (&shown, GTK_WINDOW (open_thumb_win ()));
+      open_image_files (files);
+      if (conf.default_file_open_window != THUMBNAIL_WINDOW) {
+         node = g_list_last (gimv_image_win_get_list ());
+         if (node) g_set_weak_pointer (&shown, GTK_WINDOW (node->data));
+      }
+      files_loader_delete (files);    /* the list too */
+   }
+
+   if (o->read_dir) {
+      for (node = o->dirs; node; node = g_list_next (node)) {
+         if (o->recursive || conf.default_dir_open_window != THUMBNAIL_WINDOW) {
+            open_dir_images (node->data, NULL, NULL, LOAD_CACHE,
+                             o->recursive ? SCAN_SUB_DIR : SCAN_SUB_DIR_NONE);
+         } else {
+            /* the window shown at once, the folder read by a thread */
+            GimvThumbWin *tw = open_thumb_win ();
+            g_set_weak_pointer (&shown, GTK_WINDOW (tw));
+            open_dir_images_async (node->data, tw, SCAN_SUB_DIR_NONE);
+         }
+      }
+   } else if (o->dirs) {
+      /* as at the start: the folder shown in the directory view */
+      GimvThumbWin *tw = open_thumb_win ();
+      dirview_change_root (tw->dv, g_list_last (o->dirs)->data);
+      g_set_weak_pointer (&shown, GTK_WINDOW (tw));
+   }
+
+   /* nothing to open ("gimv" alone): the thumbnail window */
+   if (!shown && !had_files && !o->dirs)
+      g_set_weak_pointer (&shown, GTK_WINDOW (open_thumb_win ()));
+   if (shown)
+      gtk_window_present (shown);
+   g_clear_weak_pointer (&shown);
+
+   conf.default_file_open_window = file_win;
+   conf.read_dotfile = dot;
+   conf.detect_filetype_by_ext = by_ext;
+   open_free (o);
+   return G_SOURCE_REMOVE;
+}
+
+
+static void
+cmd_open (Req *r, gchar **argv)
+{
+   static const gchar *flags[] = { "--dir", "--recursive", "--dot", "--ignore-ext",
+                                   "--image", "--thumbnail", "--imagewin", "--thumbwin",
+                                   NULL };
+   Args *a = args_parse (argv, NULL, flags, r->err);
+   Open *o;
+   guint i, bad = 0;
+
+   if (!a) {
+      req_finish (r, GIMV_CTL_USAGE);
+      return;
+   }
+   o = g_new0 (Open, 1);
+   o->read_dir   = g_hash_table_contains (a->flags, "--dir")
+                   || g_hash_table_contains (a->flags, "--recursive");
+   o->recursive  = g_hash_table_contains (a->flags, "--recursive");
+   o->dot        = g_hash_table_contains (a->flags, "--dot");
+   o->ignore_ext = g_hash_table_contains (a->flags, "--ignore-ext");
+   o->imagewin   = g_hash_table_contains (a->flags, "--imagewin");
+   o->thumbwin   = g_hash_table_contains (a->flags, "--thumbwin");
+   if (g_hash_table_contains (a->flags, "--image"))     o->open_in = 1;
+   if (g_hash_table_contains (a->flags, "--thumbnail")) o->open_in = 2;
+
+   /* as gimv takes its arguments: folders, and images by their names */
+   for (i = 0; i < a->rest->len; i++) {
+      gchar *path = g_canonicalize_filename (g_ptr_array_index (a->rest, i), r->cwd);
+
+      if (isdir (path)) {
+         o->dirs = g_list_append (o->dirs, path);
+         g_string_append_printf (r->out, "opened\t%s\n", path);
+      } else if (!file_exists (path)) {
+         g_string_append_printf (r->out, "missing\t%s\n", path);
+         g_string_append_printf (r->err, _("No such file: %s\n"), path);
+         g_free (path);
+         bad++;
+      } else if (o->ignore_ext
+                 || gimv_image_detect_type_by_ext (path)
+                 || fr_archive_utils_get_file_name_ext (path)) {
+         o->files = g_list_append (o->files, path);
+         g_string_append_printf (r->out, "opened\t%s\n", path);
+      } else {
+         g_string_append_printf (r->out, "not-image\t%s\n", path);
+         g_string_append_printf (r->err, _("Not an image (by its name): %s\n"), path);
+         g_free (path);
+         bad++;
+      }
+   }
+   args_free (a);
+
+   /* answered first: the other gimv ends at once */
+   g_idle_add (idle_open, o);
+   req_finish (r, bad ? GIMV_CTL_FAILED : GIMV_CTL_OK);
+}
+
+
 static void
 cb_method_call (GDBusConnection *conn, const gchar *sender, const gchar *path,
                 const gchar *iface, const gchar *method, GVariant *params,
@@ -1303,6 +1474,8 @@ cb_method_call (GDBusConnection *conn, const gchar *sender, const gchar *path,
       cmd_undo (r, argv);
    } else if (!strcmp (argv[0], "find")) {
       cmd_find (r, argv);
+   } else if (!strcmp (argv[0], "open")) {
+      cmd_open (r, argv);
    } else {
       g_string_append_printf (r->err, _("Unknown command: %s.  See gimv-ctl --help.\n"),
                               argv[0]);
@@ -1343,4 +1516,53 @@ gimv_ctl_init (void)
    introspection = g_dbus_node_info_new_for_xml (introspection_xml, NULL);
    g_bus_own_name (G_BUS_TYPE_SESSION, GIMV_CTL_BUS_NAME, G_BUS_NAME_OWNER_FLAGS_NONE,
                    cb_bus_acquired, NULL, cb_name_lost, NULL, NULL);
+}
+
+
+int
+gimv_ctl_forward (char **argv)
+{
+   GDBusConnection *conn;
+   GError *error = NULL;
+   GVariant *ret;
+   gchar *cwd;
+   const gchar *out, *err;
+   gint status = -1;
+
+   conn = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &error);
+   if (!conn) {
+      g_clear_error (&error);
+      return -1;
+   }
+   cwd = g_get_current_dir ();
+   /* the one running answers at once (the files open after) */
+   ret = g_dbus_connection_call_sync (conn, GIMV_CTL_BUS_NAME, GIMV_CTL_PATH,
+                                      GIMV_CTL_INTERFACE, "Run",
+                                      g_variant_new ("(^as@s@s)", argv,
+                                                     g_variant_new_string (cwd),
+                                                     g_variant_new_string ("")),
+                                      G_VARIANT_TYPE ("(iss)"),
+                                      G_DBUS_CALL_FLAGS_NO_AUTO_START, 10000,
+                                      NULL, &error);
+   g_free (cwd);
+   if (!ret) {
+      /* none running (or not answering): this one starts */
+      if (!g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN)
+          && !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER)
+          && !g_error_matches (error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT))
+         g_printerr (_("gimv: the gimv running did not answer (%s); starting another one.\n"),
+                     error->message);
+      g_error_free (error);
+      g_object_unref (conn);
+      return -1;
+   }
+   g_variant_get (ret, "(i&s&s)", &status, &out, &err);
+   if (status == GIMV_CTL_USAGE) {
+      status = -1;      /* an older gimv, without "open" */
+   } else {
+      fputs (err, stderr);
+   }
+   g_variant_unref (ret);
+   g_object_unref (conn);
+   return status;
 }

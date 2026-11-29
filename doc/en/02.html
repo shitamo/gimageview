@@ -79,9 +79,13 @@ Usage: gimv [OPTION...] [Image Files...]
   -t, --thumbview          Open all images in the thumbnail window
   -S, --slideshow          Open the image files in a slideshow
   -W, --wait=TIME          Slideshow interval (use with &quot;-S&quot;) [sec]
+  -N, --new-instance       Start another gimv even if one is running
   -v, --version            Print version information
   -h, --help               Show this message
 </pre>
+<p class="para">
+When gimv is running already, <b>gimv FILE...</b> starts no other gimv: the gimv running opens the files and directories and comes to the front (&quot;-d&quot;, &quot;-R&quot;, &quot;-D&quot;, &quot;-e&quot;, &quot;-i&quot;, &quot;-t&quot;, &quot;-I&quot; and &quot;-w&quot; go with them; without arguments its thumbnail window comes to the front).  So two gimv do not write over each other's preferences, and the index is not left to one of them.  &quot;-s&quot;, &quot;-b&quot;, &quot;-M&quot;, &quot;-T&quot;, &quot;-S&quot; and &quot;-W&quot; are for a start only: with them, and with &quot;-N&quot;, another gimv is started.
+</p>
 <p class="para">
 To open a directory from the GUI, double-click it in the directory view, or type its path in the directory entry of the thumbnail window toolbar and press Enter (a new tab is opened only if the directory has images). You can also select directories in the file open dialog and press "Thumbnails of the selected files".  From the directory view, the files of a folder are listed in a thread: the window goes on with a folder of many files.  The names come first, from the folder alone, to be chosen at once; the size and the dates of each file are read after them and fill in their columns, and the thumbnails come as their dates are known (the top of the view first).  When even the names take a while, a tab "NAME (reading...)" comes first (closing the tab stops the reading).  When no tab is opened for a folder without images, the status bar says so.
 </p>
@@ -328,6 +332,8 @@ When gimv is not running, it does nothing: it says "gimv is not running.  Start 
 <dd><p class="para">Prints the bookmarks (the path and the note a line), adds or removes them (folders and archives too).</p></dd>
 <dt><span class="term">gimv-ctl find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME] [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]</span></dt>
 <dd><p class="para">Prints the paths of the images of the index that match all the conditions, a line each.  --name is a pattern such as "IMG_*.jpg", --tag a tag given by hand (and the tags below it), --person the name of a person, --auto-tag a tag of a rule, --dir the folder and the folders in it; a date is "2026", "2026-11" or "2026-11-29".  The index must be turned on.</p></dd>
+<dt><span class="term">gimv-ctl open [--dir] [--recursive] [--dot] [--ignore-ext] [--image|--thumbnail] [--imagewin] [--thumbwin] [PATH...]</span></dt>
+<dd><p class="para">Opens files and folders in the gimv running as <b>gimv PATH...</b> does (the options are those of gimv -d -R -D -e -i -t -I -w).  Running gimv while one is running does the same.  Prints "opened PATH", "missing PATH" for what is not there, "not-image PATH" for a name that is not an image's.</p></dd>
 <dt><span class="term">gimv-ctl version</span></dt>
 <dd><p class="para">Prints the version of the gimv running.</p></dd>
 </dl></div>

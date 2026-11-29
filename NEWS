@@ -242,6 +242,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* One gimv: "gimv FILE..." while gimv is running opens the files in the
+	  one running and ends (-d -R -D -e -i -t -I -w go with them); -N
+	  (--new-instance) starts another one.  gimv-ctl open does the same.
 	* gimv-ctl: move (into a folder; more than one confirmed in gimv), trash
 	  (confirmed in gimv), undo of a move, tags / tag-add / tag-remove,
 	  comment / comment-set, bookmarks / bookmark-add / bookmark-remove.

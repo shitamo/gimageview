@@ -58,6 +58,7 @@ static struct arg_opt options[] =
    { "wait",      'W', "TIME",  N_("Slideshow interval (use with \"-S\") [sec]")         },
 
    /* etc */
+   { "new-instance", 'N', NULL, N_("Start another gimv even if one is running")       },
    { "version",   'v', NULL,    N_("Print version information")                              },
    { "help",      'h', NULL,    N_("Show this message")                                     },
    { NULL,         0,  NULL,    NULL,                                                       },
@@ -102,28 +103,38 @@ parse_opt (int key, char *arg)
       args_val.ignore_ext = TRUE;
       conf.detect_filetype_by_ext = FALSE;
       break;
+   case 'N':
+      args_val.new_instance = TRUE;
+      break;
    case 's':
+      args_val.start_only = TRUE;
       conf.imgview_scale = atoi(arg);
       conf.imgview_default_zoom = 0;
       break;
    case 'b':
+      args_val.start_only = TRUE;
       conf.imgview_buffer = value_bool;
       break;
    case 'M':
+      args_val.start_only = TRUE;
       conf.imgwin_show_menubar = TRUE;
       break;
    case 'T':
+      args_val.start_only = TRUE;
       conf.imgwin_show_toolbar = TRUE;
       break;
    case 'i':
+      args_val.open_in = 1;
       conf.default_file_open_window = IMAGE_VIEW_WINDOW;
       conf.default_dir_open_window = IMAGE_VIEW_WINDOW;
       break;
    case 't':
+      args_val.open_in = 2;
       conf.default_file_open_window = THUMBNAIL_WINDOW;
       conf.default_dir_open_window = THUMBNAIL_WINDOW;
       break;
    case 'S':
+      args_val.start_only = TRUE;
       args_val.exec_slideshow = TRUE;
       break;
    case 'W':
@@ -345,4 +356,7 @@ args_val_init (void)
    args_val.open_thumbwin      = conf.startup_open_thumbwin;
    args_val.exec_slideshow     = FALSE;
    args_val.slideshow_interval = conf.slideshow_interval;
+   args_val.new_instance       = FALSE;
+   args_val.start_only         = FALSE;
+   args_val.open_in            = 0;
 }

@@ -57,6 +57,11 @@ typedef struct ArgsVal_Tag
    gboolean open_thumbwin;
    gboolean exec_slideshow;
    gfloat   slideshow_interval;     /* [sec] */
+   /* a gimv running opens the files instead (gimv_ctl_forward ()) unless
+      new_instance, or options of this start only (the scale, ...) */
+   gboolean new_instance;
+   gboolean start_only;
+   gint     open_in;                /* -i: 1, -t: 2, else 0 */
 } ArgsVal;
 
 void arg_version   (void);
