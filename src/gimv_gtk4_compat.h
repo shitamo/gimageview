@@ -477,9 +477,6 @@ GdkPixbuf *gimv_widget_render_icon      (GtkWidget   *widget,
  *  status bar (GtkStatusbar replacement: a single line GtkLabel)
  ******************************************************************************/
 GtkWidget *gimv_statusbar_new           (void);
-/* a label of the status bar whose text changed drawn again whole (see
-   the .c: some environments left a part of the text before) */
-void       gimv_status_label_repaint    (GtkWidget *label);
 void       gimv_statusbar_set_text      (GtkWidget   *statusbar,
                                          const gchar *text);
 /* over the text: one per context, the highest shown; popped: the one below */
