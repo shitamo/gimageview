@@ -51,6 +51,22 @@ progressbar.gimv-status-progress > trough {
   box-shadow: none;
 }
 
+/* the pages shown side by side, in the status bar: the room above and
+   below the text as padding, and a background that changes with the text
+   (two all but clear colours, more than GTK takes for none) so that the
+   whole label is drawn again: in some environments only a part of the
+   letters was (see gimv_status_label_repaint ()) */
+label#SpreadStatus {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+label.gimv-repaint-a {
+  background-color: rgba(128, 128, 128, 0.004);
+}
+label.gimv-repaint-b {
+  background-color: rgba(128, 128, 128, 0.006);
+}
+
 /* where a click goes with pages side by side, over that side */
 label.gimv-spread-hint {
   padding: 6px 12px;

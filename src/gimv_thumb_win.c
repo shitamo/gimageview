@@ -831,8 +831,8 @@ gimv_thumb_win_init (GimvThumbWin *tw)
       height, so that a row made lower cuts their margins, not the text */
    gtk_widget_set_margin_start (tw->priv->spread_label, 6);
    gtk_widget_set_margin_end (tw->priv->spread_label, 6);
-   gtk_widget_set_margin_top (tw->priv->spread_label, 3);
-   gtk_widget_set_margin_bottom (tw->priv->spread_label, 3);
+   /* the room above and below the text: padding (gimv.css), in the box
+      drawn again with it (gimv_status_label_repaint ()) */
    gtk_label_set_single_line_mode (GTK_LABEL (tw->priv->spread_label), TRUE);
    /* next to the progress bar (of a fixed width): not moved by the texts
       of the index or its notices before it (moved, a little of the text
@@ -2785,7 +2785,10 @@ spread_label_update (GtkWidget *label, GimvImageView *iv)
    }
    gtk_widget_set_size_request (label, w, -1);
    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
-   gtk_label_set_text (GTK_LABEL (label), text ? text : "");
+   if (g_strcmp0 (gtk_label_get_text (GTK_LABEL (label)), text ? text : "")) {
+      gtk_label_set_text (GTK_LABEL (label), text ? text : "");
+      gimv_status_label_repaint (label);
+   }
    gtk_widget_set_visible (label, text != NULL);
    g_free (text);
 }
