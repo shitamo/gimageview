@@ -708,8 +708,8 @@ prefs_common_page (void)
                                             (gint *) &config_changed->renderer);
    gtk_widget_set_tooltip_text (option_menu,
                                 _("Automatic: as GTK chooses (GL on X11).  When a part of a "
-                                  "text changed is left (with GL in some environments), "
-                                  "cairo draws it right."));
+                                  "text changed is left (in some environments, more with GL), "
+                                  "try cairo."));
    gimv_box_pack_start (GTK_BOX (hbox), option_menu, FALSE, FALSE, 5);
 
    label = gtk_label_new (_("Used from the next start (GSK_RENDERER comes first)."));

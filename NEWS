@@ -243,8 +243,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
 	* Preferences: Drawing (Automatic, cairo, GL), how GTK draws, from the
-	  next start.  With GL, some environments leave a part of a text
-	  changed until it is drawn again; cairo draws it right.
+	  next start.  Some environments leave a part of a text changed
+	  until it is drawn again, more with GL than with cairo; the label of
+	  two pages in the status bar is drawn again whole when it changes.
 	* One gimv: "gimv FILE..." while gimv is running opens the files in the
 	  one running (-d -R -D -e -i -t -I -w go with them) and ends when the
 	  windows and tabs showing them are closed; a gimv on another display or

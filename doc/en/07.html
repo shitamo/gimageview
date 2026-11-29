@@ -124,7 +124,7 @@ How GTK draws the windows, one of the three below.  It is used from the next sta
 <li><p class="para">GL : drawn by the GPU with OpenGL.</p></li>
 </ul></div>
 <p class="para">
-In some environments (a GPU with its driver), drawn with GL, a part of a text changed (the tops of the letters) is left from the text before, or cut, until the pointer goes over it (seen in "Two pages" of the status bar).  Choose cairo then.  GImageView scales the images itself, so cairo is hardly slower; zooming in the compare window of duplicates, or the full screen on a large display, may be a little slower.  GSK_RENDERER given when gimv starts comes first.
+In some environments (a GPU with its driver), a part of a text changed (the tops of the letters) is left from the text before, or cut, until the pointer goes over it (seen in "Two pages" of the status bar): more with GL, sometimes with cairo too.  Try cairo then.  GImageView scales the images itself, so cairo is hardly slower; zooming in the compare window of duplicates, or the full screen on a large display, may be a little slower.  GSK_RENDERER given when gimv starts comes first.
 </p>
 </dd>
 <dt><span class="term"><a name="Open_thumbnail_window"></a>Open thumbnail window</span></dt>

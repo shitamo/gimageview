@@ -8823,8 +8823,8 @@ msgid "Drawing"
 msgstr "描画方式"
 
 #: src/prefs_ui/prefs_ui_common.c
-msgid "Automatic: as GTK chooses (GL on X11).  When a part of a text changed is left (with GL in some environments), cairo draws it right."
-msgstr "自動: GTK が選びます (X11 では GL)。GL で環境によって、変わった文字の一部が前の文字のまま残るときは、cairo なら正しく描かれます。"
+msgid "Automatic: as GTK chooses (GL on X11).  When a part of a text changed is left (in some environments, more with GL), try cairo."
+msgstr "自動: GTK が選びます (X11 では GL)。変わった文字の一部が前の文字のまま残るとき (環境によって。GL で起きやすい) は、cairo を試してください。"
 
 #: src/prefs_ui/prefs_ui_common.c
 msgid "Used from the next start (GSK_RENDERER comes first)."
