@@ -8633,3 +8633,8 @@ msgstr "フォルダを読み込んでいます: %s"
 #, c-format
 msgid "No images in the folder (no tab opened): %s"
 msgstr "このフォルダには画像がないのでタブを開きませんでした: %s"
+
+#: src/fileload.c
+#, c-format
+msgid "%s (reading...)"
+msgstr "%s (読み込み中...)"

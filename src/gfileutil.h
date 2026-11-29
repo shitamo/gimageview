@@ -65,6 +65,11 @@ void      get_dir               (const gchar     *dirname,
                                  GetDirFlags      flags,
                                  GList          **filelist,
                                  GList          **dirlist);
+void      get_dir_cancellable   (const gchar     *dirname,
+                                 GetDirFlags      flags,
+                                 GCancellable    *cancel,
+                                 GList          **filelist_ret,
+                                 GList          **dirlist_ret);
 void      get_dir_stop          (void);
 GList    *get_dir_all           (const gchar     *dirname);
 gchar    *relpath2abs           (const gchar     *path);

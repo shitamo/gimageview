@@ -139,9 +139,33 @@ remove_temp_dir (void)
  *  dirname  : Directory to scan.
  *  files    : Pointer to OpenFiles struct for store directory list.
  */
+static void get_dir_real (const gchar *dirname, GetDirFlags flags, GCancellable *cancel,
+                          GList **filelist_ret, GList **dirlist_ret);
+
 void
 get_dir (const gchar *dirname, GetDirFlags flags,
          GList **filelist_ret, GList **dirlist_ret)
+{
+   get_dir_real (dirname, flags, NULL, filelist_ret, dirlist_ret);
+}
+
+
+/* as get_dir () in a thread: no events flushed (GETDIR_ENABLE_CANCEL is
+   left out), stopped by cancel; the types of the files are known by their
+   extensions (gimv_mime_types_get_type_from_ext () made its tables in the
+   main thread before) */
+void
+get_dir_cancellable (const gchar *dirname, GetDirFlags flags, GCancellable *cancel,
+                     GList **filelist_ret, GList **dirlist_ret)
+{
+   get_dir_real (dirname, flags & ~GETDIR_ENABLE_CANCEL, cancel,
+                 filelist_ret, dirlist_ret);
+}
+
+
+static void
+get_dir_real (const gchar *dirname, GetDirFlags flags, GCancellable *cancel,
+              GList **filelist_ret, GList **dirlist_ret)
 {
    DIR *dp;
    struct dirent *entry;
@@ -150,7 +174,7 @@ get_dir (const gchar *dirname, GetDirFlags flags,
 
    g_return_if_fail (dirname && *dirname);
 
-   getting_dir = TRUE;
+   if (!cancel) getting_dir = TRUE;
 
    if (flags & GETDIR_DISP_STDERR)
       fprintf (stderr, _("scandir = %s\n"), dirname);
@@ -163,6 +187,7 @@ get_dir (const gchar *dirname, GetDirFlags flags,
             gimv_flush_events ();
             if (stop_getting_dir) break;
          }
+         if (cancel && g_cancellable_is_cancelled (cancel)) break;
 
          /* ignore dot file */
          if (!(flags & GETDIR_READ_DOT) && entry->d_name[0] == '.')
@@ -190,7 +215,8 @@ get_dir (const gchar *dirname, GetDirFlags flags,
                else if (flags & GETDIR_DISP_STDOUT)
                   fprintf (stdout, _("filename = %s\n"), path);
 
-               filelist = g_list_append (filelist, path);
+               /* prepended (appending is slow for many): sorted below */
+               filelist = g_list_prepend (filelist, path);
             }
 
          /* if path is dir */
@@ -205,7 +231,7 @@ get_dir (const gchar *dirname, GetDirFlags flags,
                else if (flags & GETDIR_DISP_STDOUT)
                   fprintf (stdout, _("dirname = %s\n"), path);
 
-               dirlist = g_list_append (dirlist, path);
+               dirlist = g_list_prepend (dirlist, path);
             }
          }
       }
@@ -230,8 +256,9 @@ get_dir (const gchar *dirname, GetDirFlags flags,
             gimv_flush_events ();
             if (stop_getting_dir) break;
          }
-         get_dir ((const gchar *) list->data, tmp_flags,
-                  &tmp_filelist, &tmp_dirlist);
+         if (cancel && g_cancellable_is_cancelled (cancel)) break;
+         get_dir_real ((const gchar *) list->data, tmp_flags, cancel,
+                       &tmp_filelist, &tmp_dirlist);
          filelist = g_list_concat (filelist, tmp_filelist);
          dirlist = g_list_concat (dirlist, tmp_dirlist);
          list = g_list_next (list);
@@ -245,7 +272,7 @@ get_dir (const gchar *dirname, GetDirFlags flags,
    if (dirlist_ret)
       *dirlist_ret = dirlist;
 
-   if (!(flags & GETDIR_RECURSIVE_IS_BRANCH)) {
+   if (!(flags & GETDIR_RECURSIVE_IS_BRANCH) && !cancel) {
       getting_dir = FALSE;
       stop_getting_dir = FALSE;
    }

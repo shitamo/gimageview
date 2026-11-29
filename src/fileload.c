@@ -43,6 +43,7 @@
 #include "gimv_icon_stock.h"
 #include "gimv_image_info.h"
 #include "gimv_image_win.h"
+#include "gimv_mime_types.h"
 #include "gimv_thumb_view.h"
 #include "gimv_thumb_win.h"
 
@@ -590,6 +591,219 @@ FUNC_END:
    return retval;
 }
 /* END FIXME!! */
+
+
+/******************************************************************************
+ *  a folder of the directory view read in a thread: the window goes on, a
+ *  tab "being read" is shown when it takes a while, and the thumbnails
+ *  come when the list of files is there
+ ******************************************************************************/
+
+#define ASYNC_TAB_DELAY 250   /* ms: a quick folder gets no tab "being read" */
+
+typedef struct {
+   gchar          *dirname;     /* with "/" */
+   GimvThumbWin   *tw;          /* weak */
+   GimvThumbView  *tv;          /* weak: the tab "being read" (or NULL) */
+   gboolean        tab_shown;   /* (closed since: tv NULL) */
+   guint           tab_timer;
+   GetDirFlags     flags;
+   GCancellable   *cancel;
+   GList          *filelist, *dirlist;
+} AsyncOpen;
+
+
+static void
+async_open_free (AsyncOpen *ao)
+{
+   if (ao->tab_timer) g_source_remove (ao->tab_timer);
+   g_clear_weak_pointer (&ao->tw);
+   g_clear_weak_pointer (&ao->tv);
+   g_list_free_full (ao->filelist, g_free);
+   g_list_free_full (ao->dirlist, g_free);
+   g_clear_object (&ao->cancel);
+   g_free (ao->dirname);
+   g_free (ao);
+}
+
+
+static void
+async_tab_closed (GtkWidget *container, AsyncOpen *ao)
+{
+   /* the tab "being read" closed: the reading is not wanted */
+   g_cancellable_cancel (ao->cancel);
+}
+
+
+static gboolean
+async_show_tab (gpointer data)
+{
+   AsyncOpen *ao = data;
+   GimvThumbView *tv;
+   gchar *name, *title;
+
+   ao->tab_timer = 0;
+   if (!ao->tw) return G_SOURCE_REMOVE;
+   tv = gimv_thumb_win_create_new_tab (ao->tw);
+   if (!tv) return G_SOURCE_REMOVE;
+   g_set_weak_pointer (&ao->tv, tv);
+   ao->tab_shown = TRUE;
+   {
+      gchar *plain = remove_slash (ao->dirname);
+      gchar *base = g_path_get_basename (plain);
+      name = g_filename_display_name (base);
+      g_free (base);
+      g_free (plain);
+   }
+   title = g_strdup_printf (_("%s (reading...)"), name);
+   gimv_thumb_win_set_tab_label_text (tv->container, title);
+   gimv_thumb_win_set_tab_label_state (tv->container, GIMV_TAB_STATE_LOADING);
+   g_signal_connect (tv->container, "destroy", G_CALLBACK (async_tab_closed), ao);
+   /* the folder in the bars, not those of an empty tab */
+   gimv_thumb_win_location_entry_set_text (ao->tw, ao->dirname);
+   g_free (title);
+   title = g_filename_display_name (ao->dirname);
+   g_free (name);
+   name = g_strdup_printf (_("Reading the folder: %s"), title);
+   gimv_thumb_win_show_note (ao->tw, name);
+   g_free (title);
+   g_free (name);
+   return G_SOURCE_REMOVE;
+}
+
+
+static void
+async_thread (GTask *task, gpointer source, gpointer data, GCancellable *cancel)
+{
+   AsyncOpen *ao = data;
+
+   get_dir_cancellable (ao->dirname, ao->flags, cancel, &ao->filelist, &ao->dirlist);
+   g_task_return_boolean (task, TRUE);
+}
+
+
+static void
+async_done (GObject *source, GAsyncResult *res, gpointer data)
+{
+   AsyncOpen *ao = g_task_get_task_data (G_TASK (res));
+   GimvThumbView *tv = ao->tv;
+   gboolean closed = ao->tab_shown && !tv;
+
+   g_hash_table_remove (dirs_opening, ao->dirname);
+   if (ao->tab_timer) {
+      g_source_remove (ao->tab_timer);
+      ao->tab_timer = 0;
+   }
+   if (tv) g_signal_handlers_disconnect_by_func (tv->container, async_tab_closed, ao);
+
+   if (closed || g_cancellable_is_cancelled (ao->cancel) || !ao->tw) {
+      if (tv && ao->tw)
+         gimv_thumb_win_close_tab (ao->tw, gtk_notebook_page_num (GTK_NOTEBOOK (ao->tw->notebook),
+                                                                  tv->container));
+      return;
+   }
+
+   if (!conf.thumbwin_force_open_tab && !ao->filelist) {
+      gchar *name = g_filename_display_name (ao->dirname);
+      gchar *text = g_strdup_printf (_("No images in the folder (no tab opened): %s"), name);
+
+      if (conf.disp_filename_stdout)
+         g_print (_("No image files in this directory: %s\n"), ao->dirname);
+      if (tv)
+         gimv_thumb_win_close_tab (ao->tw, gtk_notebook_page_num (GTK_NOTEBOOK (ao->tw->notebook),
+                                                                  tv->container));
+      gimv_thumb_win_show_note (ao->tw, text);
+      g_free (text);
+      g_free (name);
+      return;
+   }
+
+   {
+      FilesLoader *files = files_loader_new ();
+
+      files->dirname = ao->dirname;
+      files->thumb_load_type = LOAD_CACHE;
+      files->filelist = ao->filelist;
+      files->dirlist = ao->dirlist;
+      ao->filelist = ao->dirlist = NULL;
+
+      if (conf.thumbwin_raise_window)
+         gtk_window_present (GTK_WINDOW (ao->tw));
+      if (!tv) tv = gimv_thumb_win_create_new_tab (ao->tw);
+      gimv_thumb_view_reload (tv, files, GIMV_THUMB_VIEW_MODE_DIR);
+      files_loader_delete (files);
+   }
+}
+
+
+void
+open_dir_images_async (const gchar *dir, GimvThumbWin *tw, ScanSubDirType scan_subdir)
+{
+   AsyncOpen *ao;
+   GimvThumbView *tv;
+   GTask *task;
+   gchar *dirname;
+
+   g_return_if_fail (dir && *dir);
+
+   /* the others as they were: in the window, read and shown at once */
+   if (!tw || scan_subdir != SCAN_SUB_DIR_NONE || !g_list_find (gimv_thumb_win_get_list (), tw)) {
+      open_dir_images (dir, tw, NULL, LOAD_CACHE, scan_subdir);
+      return;
+   }
+
+   dirname = add_slash (dir);
+   if (access (dirname, R_OK)) {
+      g_free (dirname);
+      open_dir_images (dir, tw, NULL, LOAD_CACHE, scan_subdir);   /* says why */
+      return;
+   }
+
+   /* open: shown */
+   tv = gimv_thumb_view_find_opened_dir (dirname);
+   if (tv) {
+      gint pagenum = gtk_notebook_page_num (GTK_NOTEBOOK (tv->tw->notebook), tv->container);
+      gtk_window_present (GTK_WINDOW (tv->tw));
+      gtk_notebook_set_current_page (GTK_NOTEBOOK (tv->tw->notebook), pagenum);
+      g_free (dirname);
+      return;
+   }
+
+   if (!dirs_opening)
+      dirs_opening = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+   if (g_hash_table_contains (dirs_opening, dirname)) {
+      g_free (dirname);
+      return;
+   }
+   g_hash_table_add (dirs_opening, g_strdup (dirname));
+
+   {
+      gchar *name = g_filename_display_name (dirname);
+      gchar *text = g_strdup_printf (_("Reading the folder: %s"), name);
+      gimv_thumb_win_show_note (tw, text);
+      g_free (text);
+      g_free (name);
+   }
+
+   /* the tables of the types by extension, made here (not in the thread) */
+   gimv_mime_types_get_type_from_ext ("gimv-none");
+
+   ao = g_new0 (AsyncOpen, 1);
+   ao->dirname = dirname;
+   g_set_weak_pointer (&ao->tw, tw);
+   ao->cancel = g_cancellable_new ();
+   ao->flags = GETDIR_FOLLOW_SYMLINK;
+   if (conf.read_dotfile)          ao->flags |= GETDIR_READ_DOT;
+   if (conf.detect_filetype_by_ext) ao->flags |= GETDIR_DETECT_EXT;
+   if (conf.thumbview_show_archive) ao->flags |= GETDIR_GET_ARCHIVE;
+   if (conf.disp_filename_stdout)   ao->flags |= GETDIR_DISP_STDOUT;
+   ao->tab_timer = g_timeout_add (ASYNC_TAB_DELAY, async_show_tab, ao);
+
+   task = g_task_new (NULL, ao->cancel, async_done, NULL);
+   g_task_set_task_data (task, ao, (GDestroyNotify) async_open_free);
+   g_task_run_in_thread (task, async_thread);
+   g_object_unref (task);
+}
 
 
 

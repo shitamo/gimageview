@@ -105,6 +105,11 @@ gint         open_dir_images                    (const gchar     *dirname,
                                                  GimvThumbView   *tv,
                                                  ThumbLoadType    type,
                                                  ScanSubDirType   scan_subdir);
+/* a folder in a tab, read in a thread (only a folder alone in a thumbnail
+   window: the others by open_dir_images ()) */
+void         open_dir_images_async              (const gchar     *dirname,
+                                                 GimvThumbWin    *tw,
+                                                 ScanSubDirType   scan_subdir);
 gint         open_archive_images                (const gchar     *filename,
                                                  GimvThumbWin    *tw,
                                                  GimvThumbView   *tv,

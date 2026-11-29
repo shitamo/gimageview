@@ -509,8 +509,7 @@ cb_key_press (GtkWidget *widget, GimvEventKey *event, DirView *dv)
          if (!strcmp (label, ".") || !strcmp (label, "..")) {
             dirview_change_root (dv, path);
          } else {
-            open_dir_images (path, dv->tw, NULL,
-                             LOAD_CACHE, conf.scan_dir_recursive);
+            open_dir_images_async (path, dv->tw, conf.scan_dir_recursive);
          }
          retval = TRUE;
          break;
@@ -648,7 +647,7 @@ cb_open_thumbnail (DirView *dv, ScanSubDirType scan_subdir, GimvMenuItem *menuit
    path = dirview_get_selected_path (dv);
    if (!path) return;
 
-   open_dir_images (path, dv->tw, NULL, LOAD_CACHE, scan_subdir);
+   open_dir_images_async (path, dv->tw, scan_subdir);
 
    g_free (path);
 }
@@ -1902,7 +1901,7 @@ idle_dirview_button_action (gpointer data)
       if (!strcmp (label, ".") || !strcmp (label, "..")) {
          dirview_change_root (dv, path);
       } else {
-         open_dir_images (path, dv->tw, NULL, LOAD_CACHE, SCAN_SUB_DIR_NONE);
+         open_dir_images_async (path, dv->tw, SCAN_SUB_DIR_NONE);
       }
       break;
    case MouseActLoadThumbRecursive:
