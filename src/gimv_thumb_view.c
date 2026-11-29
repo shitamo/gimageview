@@ -5320,6 +5320,31 @@ gimv_thumb_view_new (void)
 }
 
 
+typedef struct {
+   GimvThumbView *tv;
+   GimvThumb     *thumb;
+} KeepShown;
+
+static gboolean
+idle_keep_shown (gpointer data)
+{
+   KeepShown *ks = data;
+
+   /* still in the view (not cleared or redrawn meanwhile) */
+   if (ks->tv->priv && ks->tv->vfuncs
+       && gimv_thumb_view_get_thumb_index (ks->tv, ks->thumb) >= 0)
+   {
+      gimv_thumb_view_set_focus (ks->tv, ks->thumb);
+      gimv_thumb_view_adjust (ks->tv, ks->thumb);
+      gimv_thumb_view_focus_changed (ks->tv);
+   }
+   g_object_unref (ks->thumb);
+   g_object_unref (ks->tv);
+   g_free (ks);
+   return G_SOURCE_REMOVE;
+}
+
+
 static void
 gimv_thumb_view_redraw (GimvThumbView *tv,
                         const gchar *mode,
@@ -5328,6 +5353,7 @@ gimv_thumb_view_redraw (GimvThumbView *tv,
    GList *node;
    GtkAdjustment *hadj, *vadj;
    GtkWidget *widget;
+   GimvThumb *keep = NULL;
 
    g_return_if_fail (GIMV_IS_THUMB_VIEW (tv));
 
@@ -5338,6 +5364,23 @@ gimv_thumb_view_redraw (GimvThumbView *tv,
       scroll_win = tv->container;
 
    gimv_thumb_view_remove_scrollbar_callback (tv);
+
+   /* the thumbnail chosen: on the screen again after (the one with the
+      focus if chosen, otherwise the first chosen) */
+   {
+      GimvThumb *focus = tv->vfuncs ? gimv_thumb_view_get_focus (tv) : NULL;
+
+      if (focus && focus->selected) {
+         keep = g_object_ref (focus);
+      } else {
+         GList *n;
+         for (n = tv->thumblist; n; n = g_list_next (n))
+            if (GIMV_THUMB (n->data)->selected) {
+               keep = g_object_ref (n->data);
+               break;
+            }
+      }
+   }
 
    hadj = gtk_scrolled_window_get_hadjustment (
                GTK_SCROLLED_WINDOW (tv->container));
@@ -5376,6 +5419,14 @@ gimv_thumb_view_redraw (GimvThumbView *tv,
 
    if (gimv_bin_get_child (GTK_WIDGET (tv->container)))
       gtk_widget_grab_focus (gimv_bin_get_child (GTK_WIDGET (tv->container)));
+
+   if (keep) {
+      KeepShown *ks = g_new0 (KeepShown, 1);
+      ks->tv = g_object_ref (tv);
+      ks->thumb = keep;
+      /* after the new view is laid out */
+      g_idle_add_full (G_PRIORITY_LOW, idle_keep_shown, ks, NULL);
+   }
 }
 
 

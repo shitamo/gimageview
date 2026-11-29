@@ -242,6 +242,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* A book read with pages side by side goes on from its last page when
 	  its tab is opened again (~/.gimv/books); the pages of the next turn
 	  are read beforehand in a thread.
+	* Thumbnail view: the thumbnail chosen stays on the screen (and keeps
+	  the focus) when the view is sorted again or its mode changed; it went
+	  back to the top.
 	* Directory view: the names of a folder are shown first, read from the
 	  folder alone, to be chosen at once; the size and dates of each file
 	  (slow on a hard disk) are read in the thread after them and fill in
