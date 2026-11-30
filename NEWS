@@ -245,6 +245,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Directory view: Left on a closed folder goes to its parent folder, as
+	  trees do (on an open one it closes it, as before); Backspace goes to
+	  the parent folder.
 	* Tools: Compare Images.  The compare window of the duplicates on its
 	  own: images dropped on A or B or chosen with Open A... and Open B...
 	  (the images selected put in at first).

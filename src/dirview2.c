@@ -320,6 +320,23 @@ dirview_row_is_expanded (DirView *dv, GimvRow *row)
 }
 
 
+/* the row is in a folder of the tree (not at its top) */
+static gboolean
+dirview_row_has_parent (DirView *dv, GimvRow *row)
+{
+   GtkTreeListRow *tree_row, *parent = NULL;
+
+   tree_row = gimv_tree_list_model_get_row_for (dirview_tree_model (dv), row, NULL);
+   if (tree_row) {
+      parent = gtk_tree_list_row_get_parent (tree_row);
+      g_object_unref (tree_row);
+   }
+   if (!parent) return FALSE;
+   g_object_unref (parent);
+   return TRUE;
+}
+
+
 /* read the subdirectories (once) and expand the row (and its parents) */
 static void
 dirview_expand_row (DirView *dv, GimvRow *row)
@@ -534,11 +551,21 @@ cb_key_press (GtkWidget *widget, GimvEventKey *event, DirView *dv)
          retval = TRUE;
          break;
       case GDK_KEY_Left:
+      case GDK_KEY_KP_Left:
          if (modval & GDK_CONTROL_MASK) {
             dirview_change_root_to_parent (dv);
-         } else {
+         } else if (dirview_row_is_expanded (dv, row)) {
             dirview_collapse_row (dv, row);
+         } else if (dirview_row_has_parent (dv, row)) {
+            /* as trees do: closed (or empty), to the folder above it */
+            dirview_go_parent (dv, row, FALSE);
          }
+         retval = TRUE;
+         break;
+      case GDK_KEY_BackSpace:
+         /* [Go Up to the Parent Folder] (at the top: the folder above it
+            becomes the top) */
+         dirview_go_parent (dv, row, FALSE);
          retval = TRUE;
          break;
       case GDK_KEY_Up:

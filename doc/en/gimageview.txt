@@ -2312,6 +2312,26 @@ with the icons at its top. Each has its own right button menu.
 Only one directory can be selected in the directory view, so the commands
 always apply to the directory under the mouse cursor.
 
+With the keyboard it works as trees do:
+
+ ・ Up, Down : to the folder above or below.
+
+ ・ Right : opens the folder.
+
+ ・ Left : closes an open folder; on a closed one, goes to its parent folder
+    (pressed again, the parent closes and the folders beside it are listed at
+    once).
+
+ ・ Backspace : goes to the parent folder (on the top folder, the folder above
+    it becomes the top).
+
+ ・ Space : opens or closes the folder.
+
+ ・ Enter : opens the images of the folder as thumbnails.
+
+ ・ Ctrl+Right, Ctrl+Down : makes the folder selected the top of the directory
+    view. Ctrl+Left, Ctrl+Up : makes the folder above the top the top.
+
 Load Thumbnails
     Reads the directory under the cursor and shows it in the thumbnail view.
     The first time, a new tab is created; when it was already read, its tab
@@ -4506,6 +4526,9 @@ How duplicates are found
 
  ・ Directory view: Go Up to the Parent Folder and Close the Parent Folder
     (the menu and the mouse buttons).
+
+ ・ Directory view: Left goes to the parent folder from a closed one,
+    Backspace to the parent folder.
 
  ・ [Tools | Compare Images...]: any two images, dropped on A and B or chosen,
     in the compare window of the duplicates.
