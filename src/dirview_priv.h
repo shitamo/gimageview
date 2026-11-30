@@ -53,7 +53,9 @@ typedef enum {
    MouseActLoadThumbRecursive,
    MouseActPopupMenu,
    MouseActChangeTop,
-   MouseActLoadThumbRecursiveInOneTab
+   MouseActLoadThumbRecursiveInOneTab,
+   MouseActGoParent,          /* the parent folder selected (shown) */
+   MouseActCloseParent        /* the parent folder closed and selected */
 } DirViewMouseAction;
 
 #endif /* __DIRVIEW_PRIV_H__ */

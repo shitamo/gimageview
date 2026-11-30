@@ -2337,6 +2337,20 @@ Find Duplicates with the Folders in It...
 Go Here
     Makes the directory under the cursor the top of the directory view.
 
+Go Up to the Parent Folder
+    Selects the parent folder of the folder under the cursor and shows it: to
+    go back up from among many folders. On the top folder, the top becomes the
+    folder above it.
+
+Close the Parent Folder
+    Closes the parent folder of the folder under the cursor and selects it.
+    The folders in it are hidden, so the folders next to the parent are in
+    sight at once. On the top folder, the same as Go Up to the Parent Folder.
+
+    Both can be given to a mouse button too (7.3.3.1): on the side button
+    "back" (button 8), for example, the button goes back to the parent
+    wherever on a row it is pressed.
+
 Bookmark...
     Bookmarks the directory under the cursor, with a field for a note. It is
     opened from "Folders and Archives" of the Bookmarks tab (2.5).
@@ -2888,9 +2902,11 @@ wheel up and down, double click of the left button, and the side buttons
 "back" (button 8) and "forward" (button 9)), choose on the tabs of the
 modifier keys (Normal, Shift, Control, Mod1 (Alt)) the function and whether it
 runs when the button is pressed or released. Buttons 8 and 9 do nothing by
-default. A click on the arrow left of a folder only expands or collapses it:
-no button selects or opens the folder there (the menu of the right button is
-shown).
+default. "Go to the parent folder" and "Close the parent folder" (6.3) go to
+the parent of the row under the pointer (or of the row selected, under none),
+wherever on the row the button is pressed: handy on the side button "back". A
+click on the arrow left of a folder only expands or collapses it: no button
+selects or opens the folder there (the menu of the right button is shown).
 
 7.3.4. Preview
 
@@ -4487,6 +4503,9 @@ How duplicates are found
     instead of starting a second gimv, and ends when they are closed (-N
     starts another one; a gimv on another display or with other settings is
     left alone).
+
+ ・ Directory view: Go Up to the Parent Folder and Close the Parent Folder
+    (the menu and the mouse buttons).
 
  ・ [Tools | Compare Images...]: any two images, dropped on A and B or chosen,
     in the compare window of the duplicates.

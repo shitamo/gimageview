@@ -196,6 +196,8 @@ static gboolean   dirview_button_action          (DirView        *dv,
 
 
 static void cb_bookmark (DirView *dv, guint action, GimvMenuItem *menuitem);
+static void cb_go_parent (DirView *dv, guint action, GimvMenuItem *menuitem);
+static void dirview_go_parent (DirView *dv, GimvRow *row, gboolean close);
 
 static GimvMenuEntry dirview_popup_items [] =
 {
@@ -209,6 +211,8 @@ static GimvMenuEntry dirview_popup_items [] =
 #endif
    {N_("/---"),                         NULL, NULL,                0,     "<Separator>"},
    {N_("/_Go Here"),                 NULL, cb_go_to_here,       0,     NULL},
+   {N_("/Go _Up to the Parent Folder"),   NULL, cb_go_parent,   FALSE, NULL},
+   {N_("/Close the Parent _Folder"),      NULL, cb_go_parent,   TRUE,  NULL},
    {N_("/Boo_kmark..."),             NULL, cb_bookmark,         0,     NULL},
    {N_("/_Refresh Tree"),               NULL, cb_refresh_dir_tree, 0,     NULL},
    {N_("/---"),                         NULL, NULL,                0,     "<Separator>"},
@@ -715,6 +719,17 @@ cb_go_to_here (DirView *dv, guint action, GimvMenuItem *menuitem)
    dirview_change_root (dv, path);
 
    g_free (path);
+}
+
+
+/* [Go Up to the Parent Folder] / [Close the Parent Folder] (action) */
+static void
+cb_go_parent (DirView *dv, guint action, GimvMenuItem *menuitem)
+{
+   GimvRow *row = dirview_get_selected_row (dv);
+
+   if (!row) return;
+   dirview_go_parent (dv, row, action);
 }
 
 
@@ -1593,6 +1608,45 @@ adjust_tree (DirView *dv, GimvRow *row)
 }
 
 
+/*
+ *  The parent folder of a row selected and shown (close: closed first, so
+ *  its subfolders, thousands maybe, are gone and it is in reach).  For the
+ *  top folder of the tree: the tree goes up one folder.  "." and "..": none.
+ */
+static void
+dirview_go_parent (DirView *dv, GimvRow *row, gboolean close)
+{
+   GtkTreeListRow *tree_row, *parent;
+   gchar *label = NULL;
+   guint position;
+
+   g_return_if_fail (dv && row);
+
+   tree_row = gimv_tree_list_model_get_row_for (dirview_tree_model (dv), row, NULL);
+   if (!tree_row) return;
+   parent = gtk_tree_list_row_get_parent (tree_row);
+   g_object_unref (tree_row);
+
+   if (!parent) {
+      gimv_row_get (row, COLUMN_LABEL, &label, COLUMN_TERMINATOR);
+      if (label && strcmp (label, ".") && strcmp (label, ".."))
+         dirview_change_root_to_parent (dv);
+      g_free (label);
+      return;
+   }
+
+   if (close)
+      gtk_tree_list_row_set_expanded (parent, FALSE);
+   position = gtk_tree_list_row_get_position (parent);
+   g_object_unref (parent);
+
+   gimv_list_view_select (dv->dirtree, position);
+   if (!is_in_view (dv, position))
+      gimv_list_view_scroll_to (dv->dirtree, position, FALSE, FALSE);
+   gtk_widget_grab_focus (dv->dirtree);
+}
+
+
 /* the row of the directory str (its parents are expanded) */
 static GimvRow *
 get_iter_from_path (DirView *dv, const gchar *str)
@@ -1940,6 +1994,16 @@ dirview_button_action (DirView *dv, GimvEventButton *event, gint num)
    guint position;
 
    row = dirview_row_at (dv, event->x, event->y, &position);
+
+   /* to the parent: of the row under the pointer, anywhere on it (or of
+      the row selected, under none) */
+   if (abs (num) == MouseActGoParent || abs (num) == MouseActCloseParent) {
+      if (!row) row = dirview_get_selected_row (dv);
+      if (!row) return FALSE;
+      dirview_go_parent (dv, row, abs (num) == MouseActCloseParent);
+      return TRUE;
+   }
+
    if (!row) return FALSE;
 
    /* the arrow (and the indentation before it) only expands and collapses

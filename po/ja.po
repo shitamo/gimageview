@@ -8877,3 +8877,19 @@ msgstr "画像"
 #: src/gimv_dupl_compare.c
 msgid "All Files"
 msgstr "すべてのファイル"
+
+#: src/dirview2.c
+msgid "/Go _Up to the Parent Folder"
+msgstr "/親フォルダへ(_U)"
+
+#: src/dirview2.c
+msgid "/Close the Parent _Folder"
+msgstr "/親フォルダを閉じる(_F)"
+
+#: src/prefs_ui/prefs_ui_thumbwin.c
+msgid "Go to the parent folder"
+msgstr "親フォルダへ"
+
+#: src/prefs_ui/prefs_ui_thumbwin.c
+msgid "Close the parent folder"
+msgstr "親フォルダを閉じる"

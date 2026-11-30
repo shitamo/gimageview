@@ -154,6 +154,8 @@ static const gchar *dirview_mouse_items[] = {
    N_("Popup menu"),
    N_("Change top directory"),
    N_("Load recursively in a tab"),
+   N_("Go to the parent folder"),
+   N_("Close the parent folder"),
    NULL
 };
 
