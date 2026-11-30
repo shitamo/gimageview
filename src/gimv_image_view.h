@@ -241,6 +241,9 @@ GtkWidget *gimv_image_view_create_movie_menu      (GtkWidget      *window,
                                                    GimvImageView  *iv,
                                                    const gchar    *path);
 /* two pages (a spread of a book), turned on by hand */
+GtkWidget *gimv_image_view_create_loupe_zoom_menu (GtkWidget     *window,
+                                                   GimvImageView *iv,
+                                                   const gchar   *path);
 GtkWidget *gimv_image_view_create_spread_menu (GtkWidget     *window,
                                               GimvImageView *iv,
                                               const gchar   *path);

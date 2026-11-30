@@ -312,7 +312,7 @@ GImageView は、タブごとに選択(非選択)状態を保持しています�
 <a name="04-03"></a>4.3. 表示</h3></div></div>
 <div class="figure"><img src="images/menu_view.png" width="469" height="505" alt="サムネイルウィンドウの [表示] メニュー">
 <p class="caption">サムネイルウィンドウの [表示] メニュー</p></div>
-<div class="figure"><img src="images/menu_i_view.png" width="429" height="686" alt="イメージウィンドウの [表示] メニュー">
+<div class="figure"><img src="images/menu_i_view.png" width="429" height="716" alt="イメージウィンドウの [表示] メニュー">
 <p class="caption">イメージウィンドウの [表示] メニュー</p></div>
 <div class="variablelist"><dl>
 <dt><span class="term"><a name="sort_file_list"></a>ファイルソート</span></dt>
@@ -421,7 +421,13 @@ GTK 4 版では、各構成は配置を表す絵のボタンで並べて表示�
 <dt><span class="term"><a name="loupe_follow"></a>ルーペ [Z]</span></dt>
 <dd>
 <p class="para">
-<span class="emphasis"><i>イメージウィンドウとプレビュー (画像の右クリックのメニュー)</i></span>。ON の間、ボタンを押さなくても画像の上のカーソルの位置にルーペ (画像を拡大した四角) を重ねて出し、カーソルに付いて動きます。カーソルが画像の外に出ると消えます。倍率は押している間のルーペと同じで、Ctrl と左ボタンを押したままホイールを回すと変わります (<a href="07.html#imagewin_loupe">7.2.2</a>)。GTK 4 版で追加した機能です。
+<span class="emphasis"><i>イメージウィンドウとプレビュー (画像の右クリックのメニュー)</i></span>。ON の間、ボタンを押さなくても画像の上のカーソルの位置にルーペ (画像を拡大した四角) を重ねて出し、カーソルに付いて動きます。カーソルが画像の外に出ると消えます。倍率は押している間のルーペと同じです。ルーペが出ている間に ＋・− キーを押すか、下の「ルーペの倍率」で変えられます (Ctrl と左ボタンを押したままホイールを回しても変わります。<a href="07.html#imagewin_loupe">7.2.2</a>)。GTK 4 版で追加した機能です。
+</p>
+</dd>
+<dt><span class="term"><a name="loupe_zoom"></a>ルーペの倍率</span></dt>
+<dd>
+<p class="para">
+<span class="emphasis"><i>イメージウィンドウとプレビュー (画像の右クリックのメニュー)</i></span>。ルーペの倍率を 100%・200%・400%・800%・1600% から選びます。今の倍率に印が付きます。ホイールのないマウスでも変えられます。選んだ倍率は覚えておき、押している間のルーペと Z のルーペの両方で使います (画像の表示より小さい倍率にはなりません)。ルーペが出ている間の ＋・− キーでも一段ずつ変わります。GTK 4 版で追加した機能です。
 </p>
 </dd>
 <dt><span class="term"><a name="directory_view"></a>ディレクトリビュー [Shift + D]</span></dt>

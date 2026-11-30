@@ -8893,3 +8893,7 @@ msgstr "親フォルダへ"
 #: src/prefs_ui/prefs_ui_thumbwin.c
 msgid "Close the parent folder"
 msgstr "親フォルダを閉じる"
+
+#: src/gimv_image_view.c
+msgid "/Loupe Mag_nification"
+msgstr "/ルーペの倍率(_N)"

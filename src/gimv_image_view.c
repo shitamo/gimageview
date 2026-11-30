@@ -258,6 +258,10 @@ static void gimv_image_view_image_changed (GimvImageView *iv);
 static void cb_alpha_checker               (GimvImageView   *iv,
                                             guint            action,
                                             GimvMenuItem    *widget);
+static void cb_loupe_zoom                  (GimvImageView   *iv,
+                                            guint            action,
+                                            GimvMenuItem    *widget);
+static void loupe_zoom_menu_update         (GimvImageView   *iv);
 static void cb_loupe_follow                (GimvImageView   *iv,
                                             guint            action,
                                             GimvMenuItem    *widget);
@@ -445,6 +449,7 @@ GimvMenuEntry gimv_image_view_popup_items [] =
    {N_("/Ignore Alp_ha Channel"), NULL,         cb_ignore_alpha,     0, "<ToggleItem>"},
    {N_("/_Checkerboard Behind Transparency"), NULL, cb_alpha_checker, 0, "<ToggleItem>"},
    {N_("/Lo_upe"),                "Z",          cb_loupe_follow,     0, "<ToggleItem>"},
+   {N_("/Loupe Mag_nification"),  NULL,         NULL,                0, "<Branch>"},
    {N_("/---"),                   NULL,         NULL,                0, "<Separator>"},
    {N_("/M_ovie"),                NULL,         NULL,                0, "<Branch>"},
    {N_("/---"),                   NULL,         NULL,                0, "<Separator>"},
@@ -466,6 +471,19 @@ GimvMenuEntry gimv_image_view_popup_items [] =
    {N_("/Memory _Buffer"),        "<control>B", cb_toggle_buffer,    0, "<ToggleItem>"},
    {N_("/---"),                   NULL,         NULL,                0, "<Separator>"},
    {N_("/Pr_int..."),             NULL,         cb_print,            0, NULL},
+   {NULL, NULL, NULL, 0, NULL},
+};
+
+
+/* for "Loupe Magnification" sub menu: how much the loupe magnifies (the
+   wheel or + and - while it is shown change it too) */
+GimvMenuEntry gimv_image_view_loupe_zoom_items [] =
+{
+   {N_("/100%"),  NULL, cb_loupe_zoom, 100,  "<ToggleItem>"},
+   {N_("/200%"),  NULL, cb_loupe_zoom, 200,  "<ToggleItem>"},
+   {N_("/400%"),  NULL, cb_loupe_zoom, 400,  "<ToggleItem>"},
+   {N_("/800%"),  NULL, cb_loupe_zoom, 800,  "<ToggleItem>"},
+   {N_("/1600%"), NULL, cb_loupe_zoom, 1600, "<ToggleItem>"},
    {NULL, NULL, NULL, 0, NULL},
 };
 
@@ -1656,6 +1674,24 @@ cb_image_key_press (GtkWidget *widget, GimvEventKey *event, GimvImageView *iv)
 
    keyval = event->keyval;
    modval = event->state;
+
+   /* the loupe shown: + and - change how much it magnifies (not the image) */
+   if ((iv->priv->loupe || (iv->priv->loupe_follow && iv->priv->loupe_hover))
+       && iv->priv->pixmap)
+   {
+      switch (keyval) {
+      case GDK_KEY_plus:
+      case GDK_KEY_KP_Add:
+         loupe_step (iv, 1);
+         return TRUE;
+      case GDK_KEY_minus:
+      case GDK_KEY_KP_Subtract:
+         loupe_step (iv, -1);
+         return TRUE;
+      default:
+         break;
+      }
+   }
 
    popup_key = 0;
    popup_mod = 0;
@@ -3407,6 +3443,41 @@ loupe_step (GimvImageView *iv, gint dir)
          if (loupe_zooms[i] < z) { z = loupe_zooms[i]; break; }
    }
    conf.imgview_loupe_zoom = z;
+   loupe_zoom_menu_update (iv);
+   if (iv->draw_area) gtk_widget_queue_draw (iv->draw_area);
+}
+
+
+#define LOUPE_ZOOM_MENU_KEY "gimv-loupe-zoom-menu"
+
+/* the magnification chosen, checked in the menu (the one kept: the loupe
+   shows at least a step more than the image is shown) */
+static void
+loupe_zoom_menu_update (GimvImageView *iv)
+{
+   GtkWidget *menu = g_object_get_data (G_OBJECT (iv), LOUPE_ZOOM_MENU_KEY);
+   guint i;
+
+   if (!menu) return;
+   g_object_set_data (G_OBJECT (iv), "gimv-loupe-zoom-updating", GINT_TO_POINTER (1));
+   for (i = 0; i < G_N_ELEMENTS (loupe_zooms); i++) {
+      gchar *path = g_strdup_printf ("/%d%%", loupe_zooms[i]);
+      menu_check_item_set_active (menu, path, loupe_zooms[i] == conf.imgview_loupe_zoom);
+      g_free (path);
+   }
+   g_object_set_data (G_OBJECT (iv), "gimv-loupe-zoom-updating", NULL);
+}
+
+
+/* [Loupe Magnification | N%] */
+static void
+cb_loupe_zoom (GimvImageView *iv, guint action, GimvMenuItem *widget)
+{
+   if (g_object_get_data (G_OBJECT (iv), "gimv-loupe-zoom-updating")) return;
+
+   /* chosen (or the one chosen again: kept checked) */
+   conf.imgview_loupe_zoom = action;
+   loupe_zoom_menu_update (iv);
    if (iv->draw_area) gtk_widget_queue_draw (iv->draw_area);
 }
 
@@ -4380,6 +4451,24 @@ gimv_image_view_create_movie_menu (GtkWidget *window,
 }
 
 
+/* [Loupe Magnification]: how much the loupe magnifies, the one kept checked */
+GtkWidget *
+gimv_image_view_create_loupe_zoom_menu (GtkWidget *window,
+                                        GimvImageView *iv,
+                                        const gchar *path)
+{
+   gchar *subpath = g_strconcat (path, "/LoupeMagnification", NULL);
+   GtkWidget *menu = menu_create_items (window, gimv_image_view_loupe_zoom_items,
+                                        G_N_ELEMENTS (gimv_image_view_loupe_zoom_items) - 1,
+                                        subpath, iv);
+
+   g_free (subpath);
+   g_object_set_data (G_OBJECT (iv), LOUPE_ZOOM_MENU_KEY, menu);
+   loupe_zoom_menu_update (iv);
+   return menu;
+}
+
+
 GtkWidget *
 gimv_image_view_create_spread_menu (GtkWidget *window,
                                     GimvImageView *iv,
@@ -4459,6 +4548,8 @@ gimv_image_view_create_popup_menu (GtkWidget *window,
                                iv->priv->show_scrollbar);
    menu_check_item_set_active (iv->imageview_popup, "/Loupe",
                                iv->priv->loupe_follow);
+   menu_set_submenu (iv->imageview_popup, "/Loupe Magnification",
+                     gimv_image_view_create_loupe_zoom_menu (window, iv, path));
    menu_check_item_set_active (iv->imageview_popup, "/Memory Buffer",
                                iv->priv->buffer);
 
@@ -4489,6 +4580,7 @@ gimv_image_view_popup_menu (GimvImageView *iv, GimvEventButton *event)
       y = event->y;
    }
 
+   loupe_zoom_menu_update (iv);
    if (iv->imageview_popup) {
       /* not in the menu an image window puts here */
       GimvMenuItem *item = gimv_menu_find_item (iv->imageview_popup, "/Create Thumbnail");

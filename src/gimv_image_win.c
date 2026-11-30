@@ -399,6 +399,7 @@ GimvMenuEntry gimv_image_win_view_items [] =
    {N_("/Ignore Alp_ha Channel"), NULL,cb_ignore_alpha,      0,  "<ToggleItem>"},
    {N_("/_Checkerboard Behind Transparency"), NULL, cb_alpha_checker, 0, "<ToggleItem>"},
    {N_("/Lo_upe"),        "Z",         cb_loupe_follow,      0,  "<ToggleItem>"},
+   {N_("/Loupe Mag_nification"), NULL, NULL,                 0,  "<Branch>"},
    {N_("/Edit Faces (_People)"), "P",  cb_edit_faces,        0,  NULL},
    /* also in the right button menu of the image (this menu) */
 #ifdef ENABLE_INDEX
@@ -865,6 +866,9 @@ create_imageview_menus (GimvImageWin *iw)
    menu_set_submenu (iw->view_menu, "/Rotate",     rotate_menu);
    menu_set_submenu (iw->menubar,   "/Movie",      movie_menu);
    menu_set_submenu (iw->view_menu, "/View Modes", vmode_menu);
+   menu_set_submenu (iw->view_menu, "/Loupe Magnification",
+                     gimv_image_view_create_loupe_zoom_menu (GTK_WIDGET (iw), iw->iv,
+                                                             "<ImageWinLoupeSubMenu>"));
    menu_set_submenu (iw->view_menu, "/Two Pages",
                      gimv_image_view_create_spread_menu (GTK_WIDGET (iw), iw->iv,
                                                          "<ImageWinTwoPagesSubMenu>"));
