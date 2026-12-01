@@ -54,7 +54,7 @@ typedef enum {
    KIND_TAG,
    KIND_GROUP,     /* the tags of a rule: "Folders", "Cameras", "Shape" */
    KIND_FACES,     /* people: a person, the guesses, a group of faces, ... */
-   KIND_HEADER,    /* people: "Unnamed groups" */
+   KIND_HEADER,    /* people: "Unnamed groups", "Maybe These People" */
    KIND_BOOKMARK,  /* bookmarks: "Today", "2026-10", "With a note", ... */
 } RowKind;
 
@@ -254,6 +254,8 @@ typedef struct {
    GtkWidget     *rename_entry;
    guint          rename_focus_id;
    gchar         *menu_key;    /* row of the right button menu */
+   GimvRow       *menu_row;    /* the same row: a key may be in two places
+                                * (a person under two tags) */
    gchar         *click_key;   /* row clicked with the left button */
    gchar         *shown_key;   /* what the result tab shows */
 
@@ -507,7 +509,8 @@ query_count (sqlite3 *db, const gchar *sql)
 }
 
 
-/* the named people (and the faces that look like them), the groups of
+/* the people with faces that may be them, the named people (and the faces
+ * that look like them), the groups of
  * unnamed faces that look alike (the biggest first), the rest */
 static void
 thread_count_people (GTask *task, gpointer source, gpointer data, GCancellable *cancel)
@@ -567,6 +570,29 @@ thread_count_people (GTask *task, gpointer source, gpointer data, GCancellable *
                             g_strdup_printf (_("Maybe (%'d)"), (pr)->guessed), \
                             g_strdup_printf (_("%s?"), (pr)->name)); \
       } G_STMT_END
+
+      /* first the people with faces that may be them, each one row for
+       * those faces: they are seen even with the groups below closed */
+      {
+         guint m = 0;
+         for (i = 0; i < people->len; i++)
+            if (g_array_index (people, Person, i).guessed) m++;
+         if (m) {
+            add_people_row (rows, 0, KIND_HEADER, g_strdup ("m:"),
+                            g_strdup_printf (ngettext ("Maybe These People (%'u person)",
+                                                       "Maybe These People (%'u people)", m),
+                                             m),
+                            NULL);
+            for (i = 0; i < people->len; i++) {
+               Person *pr = &g_array_index (people, Person, i);
+               if (!pr->guessed) continue;
+               add_people_row (rows, 1, KIND_FACES,
+                               g_strdup_printf ("g:%" G_GINT64_FORMAT, pr->id),
+                               g_strdup_printf (_("%s? (%'d)"), pr->name, pr->guessed),
+                               g_strdup_printf (_("%s?"), pr->name));
+            }
+         }
+      }
 
       /* the tags of people, a tree by "/": a tag, the people with it, then
        * the tags below it ("Family/Parents" below "Family"); a parent is
@@ -1071,7 +1097,8 @@ group_of (IndexView *iv, GimvRow *row)
 
    while (row && (parent = gimv_row_get_parent (row)) && parent != iv->root)
       row = parent;
-   return row && row != iv->root ? row : NULL;
+   /* not a row of the tree any more (filled again): none */
+   return row && gimv_row_get_parent (row) == iv->root ? row : NULL;
 }
 
 
@@ -1116,9 +1143,8 @@ cb_model_items_changed (GListModel *model, guint pos, guint removed, guint added
 /* [Close the Group]: the group of the row closed, the group selected (no
    scrolling back up to it) */
 static void
-close_group (IndexView *iv, const gchar *key)
+close_group (IndexView *iv, GimvRow *row)
 {
-   GimvRow *row = key ? find_key (iv->root, key) : NULL;
    GimvRow *group = group_of (iv, row);
 
    if (!group) return;
@@ -1961,6 +1987,11 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
 
    g_free (iv->menu_key);
    iv->menu_key = key;
+   {
+      GimvRow *row = NULL;
+      gimv_list_view_get_row_at (iv->tree, x, y, NULL, &row);
+      g_set_object (&iv->menu_row, row);
+   }
 
    if (button == GDK_BUTTON_MIDDLE) {
       open_key (iv, key, TRUE);
@@ -2007,7 +2038,7 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
       }
       {
          /* a row in no group (a person by itself at the top): nothing */
-         GimvRow *group = group_of (iv, find_key (iv->root, key));
+         GimvRow *group = group_of (iv, iv->menu_row);
          GAction *a = g_action_map_lookup_action (G_ACTION_MAP (iv->actions), "close-group");
          g_simple_action_set_enabled (G_SIMPLE_ACTION (a),
                                       group && gimv_row_get_children (group, FALSE));
@@ -2785,7 +2816,7 @@ static void
 cb_action_close_group (GSimpleAction *action, GVariant *param, gpointer data)
 {
    IndexView *iv = data;
-   close_group (iv, iv->menu_key);
+   close_group (iv, iv->menu_row);
 }
 
 
@@ -3085,6 +3116,7 @@ cb_destroy (GtkWidget *widget, IndexView *iv)
    g_clear_object (&iv->model);
    g_clear_object (&iv->store);
    g_free (iv->menu_key);
+   g_clear_object (&iv->menu_row);
    g_free (iv->click_key);
    g_free (iv->shown_key);
    g_free (iv->editing_key);

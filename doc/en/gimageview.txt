@@ -702,10 +702,11 @@ to get them: [Preferences | Index | Faces]; the preferences page shows them
 too).
 
 People tab
-    The people named (grouped by their tags), the guesses ("name?"), the
-    unnamed groups, the other faces and the ignored faces. A click opens the
-    images of the person; "Show the Faces..." of the right button menu opens
-    the faces window (the right button menu: 6.3.4).
+    At the top "Maybe These People" (the guesses, "name?", of every person who
+    has some), the people named (grouped by their tags, each with the guesses
+    below it too), the unnamed groups, the other faces and the ignored faces.
+    A click opens the images of the person; "Show the Faces..." of the right
+    button menu opens the faces window (the right button menu: 6.3.4).
 
 Faces window
     The people (also the unnamed groups and the guesses) are listed at the
@@ -2455,9 +2456,13 @@ Rename... (F2)
     Renames a tag of people (2.7); the names of the people are changed in the
     faces window.
 
-The people tab shows the rows of its top level with rows below them (the tags
-of people, the guesses...) open at first. A group closed is kept closed, at
-the next start too.
+The people tab shows the rows of its top level with rows below them ("Maybe
+These People", the tags of people...) open at first. A group closed is kept
+closed, at the next start too.
+
+The people who have faces that may be them are listed at the top in "Maybe
+These People", as "name? (count)": the guesses are seen even with the groups
+of the tags of people closed.
 
 6.3.5. The Bookmarks tab
 
@@ -4563,6 +4568,9 @@ How duplicates are found
 
  ・ Index tabs: Close the Group, Left to the row above; the people tab keeps
     its groups closed.
+
+ ・ People tab: "Maybe These People" at the top, the guesses of every person
+    who has some.
 
  ・ Sort File List: each tab its own order; an archive opens by name.
 

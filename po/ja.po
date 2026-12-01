@@ -8901,3 +8901,12 @@ msgstr "/ルーペの倍率(_N)"
 #: src/gimv_index_view.c
 msgid "Close the Group"
 msgstr "グループを閉じる"
+
+#: src/gimv_index_view.c
+msgid "Maybe These People (%'u person)"
+msgid_plural "Maybe These People (%'u people)"
+msgstr[0] "候補のある人物 (%'u 人)"
+
+#: src/gimv_index_view.c
+msgid "%s? (%'d)"
+msgstr "%s？ (%'d)"
