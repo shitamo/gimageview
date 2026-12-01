@@ -638,23 +638,27 @@ column_sort_item (gint idx)
 }
 
 
-/* a column the thumbnails can be sorted by: as wide as its title and the
-   arrow of the sort (GTK hides the arrow where the title fills the column:
-   "Size (byte)" at its 100 pixels) */
+/* the narrowest a column is, made or dragged: its title, and the arrow of
+   the sort for a column the thumbnails can be sorted by (GTK hides the
+   arrow where the title fills the column: "Size (byte)" at its 100
+   pixels); the stars: a star.  Narrower, the title is cut and GTK warns
+   that the cells need more. */
+#define COLUMN_MIN_KEY "gimv-column-min-width"
+
 static gint
-title_min_width (GtkColumnView *view, gint idx)
+title_min_width (GtkColumnView *view, gint idx, gboolean star)
 {
    PangoLayout *layout;
    gint w = 0;
 
-   if (column_sort_item (idx) == GIMV_SORT_NONE || !detailview_columns[idx].title)
-      return 0;
+   if (star || !detailview_columns[idx].title)
+      return 24;
    layout = gtk_widget_create_pango_layout (GTK_WIDGET (view),
                                             _(detailview_columns[idx].title));
    pango_layout_get_pixel_size (layout, &w, NULL);
    g_object_unref (layout);
-   /* the padding of the title, the arrow (16) and the space before it */
-   return w + 36;
+   /* the padding of the title; the arrow (16) and the space before it */
+   return w + (column_sort_item (idx) == GIMV_SORT_NONE ? 16 : 36);
 }
 
 
@@ -915,7 +919,13 @@ cb_column_width (GtkColumnViewColumn *col, GParamSpec *pspec, gpointer data)
 {
    gint idx = GPOINTER_TO_INT (data);
    gint width = gtk_column_view_column_get_fixed_width (col);
+   gint min = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (col), COLUMN_MIN_KEY));
 
+   /* not dragged narrower than its title (see title_min_width ()) */
+   if (width >= 0 && width < min) {
+      gtk_column_view_column_set_fixed_width (col, min);
+      return;
+   }
    if (width <= 0 || width == detailview_columns[idx].width) return;
    detailview_columns[idx].width = width;
    /* once the drag is over */
@@ -1001,8 +1011,11 @@ set_column_types (GimvThumbView *tv, DetailViewData *tv_data,
                                                             tc, g_free,
                                                             FALSE));
       g_object_set_data (G_OBJECT (col), "gimv-column-idx", GINT_TO_POINTER (idx));
-      gtk_column_view_column_set_fixed_width (col, MAX (detailview_columns[idx].width,
-                                                        tc->star ? 0 : title_min_width (view, idx)));
+      {
+         gint min = title_min_width (view, idx, tc->star);
+         g_object_set_data (G_OBJECT (col), COLUMN_MIN_KEY, GINT_TO_POINTER (min));
+         gtk_column_view_column_set_fixed_width (col, MAX (detailview_columns[idx].width, min));
+      }
       gtk_column_view_column_set_resizable (col, TRUE);
 
       /* the stars first in the order: left of the thumbnail (or icon) too */
