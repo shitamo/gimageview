@@ -85,6 +85,8 @@ typedef struct _Config {
    gint       index_notify_interval; /* seconds between two at least */
    gint       index_notify_timeout;  /* seconds shown, 0: the default */
    gchar     *index_notify_exclude;  /* ';' separated folders */
+   gchar     *index_people_closed;   /* groups of the "People" tab closed
+                                        (';' separated keys; open at first) */
    gint       index_log_keep;        /* logs of missing images kept */
    gboolean   index_auto_folder;     /* tags put by rules: the folder name, */
    gboolean   index_auto_camera;     /* the camera (EXIF) */

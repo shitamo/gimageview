@@ -312,7 +312,7 @@ Deletes the directory under the cursor after a confirmation dialog.
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-02"></a>6.3.2. The Date tab</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_index_date.png" width="133" height="60" alt="Right button menu of the Date tab">
+<div class="figure"><img class="popup" src="images/popup_index_date.png" width="141" height="98" alt="Right button menu of the Date tab">
 <p class="caption">Right button menu of the Date tab</p></div>
 <div class="variablelist"><dl>
 <dt><span class="term"><a name="mouse_index_open"></a>Open</span></dt>
@@ -323,15 +323,22 @@ Shows the images of the year, month or day in the result tab of the thumbnail vi
 <dd><p class="para">
 Shows them in a new tab instead of the result tab.  A click with the middle button does the same.
 </p></dd>
+<dt><span class="term"><a name="mouse_index_close_group"></a>Close the Group</span></dt>
+<dd><p class="para">
+Closes the group the row clicked is in (the row at the top level: a year in the date tab) and selects the row of the group, with no scrolling up to it from the middle of a long group.  Not for a row in no group.  In the date, tag, people and bookmark tabs.
+</p>
+<p class="para">
+With the keyboard, Left closes an open row, and from a closed one goes to the row above it (pressed again, closes it).
+</p></dd>
 </dl></div>
 </div>
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-03"></a>6.3.3. The Tag tab</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_index_tag.png" width="264" height="120" alt="Right button menu of the Tag tab">
+<div class="figure"><img class="popup" src="images/popup_index_tag.png" width="272" height="158" alt="Right button menu of the Tag tab">
 <p class="caption">Right button menu of the Tag tab</p></div>
 <div class="variablelist"><dl>
-<dt><span class="term">Open, Open in New Tab</span></dt>
+<dt><span class="term">Open, Open in New Tab, Close the Group</span></dt>
 <dd><p class="para">
 As in the Date tab (<a href="#06-03-02">6.3.2</a>).
 </p></dd>
@@ -348,10 +355,10 @@ On the automatic tag of a folder name: adds the folder name to "Folder Names Not
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-04"></a>6.3.4. The People tab</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_index_person.png" width="136" height="120" alt="Right button menu of the People tab">
+<div class="figure"><img class="popup" src="images/popup_index_person.png" width="144" height="158" alt="Right button menu of the People tab">
 <p class="caption">Right button menu of the People tab</p></div>
 <div class="variablelist"><dl>
-<dt><span class="term">Open, Open in New Tab</span></dt>
+<dt><span class="term">Open, Open in New Tab, Close the Group</span></dt>
 <dd><p class="para">
 As in the Date tab (<a href="#06-03-02">6.3.2</a>).
 </p></dd>
@@ -364,14 +371,16 @@ Opens the faces of the person (or of the unnamed group, of the name guessed) in 
 Renames a tag of people (<a href="02.html#person_tags">2.7</a>); the names of the people are changed in the faces window.
 </p></dd>
 </dl></div>
+<p class="para">
+The people tab shows the rows of its top level with rows below them (the tags of people, the guesses...) open at first.  A group closed is kept closed, at the next start too.</p>
 </div>
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-05"></a>6.3.5. The Bookmarks tab</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_bookmark.png" width="133" height="60" alt="Right button menu of the Bookmarks tab">
+<div class="figure"><img class="popup" src="images/popup_bookmark.png" width="141" height="98" alt="Right button menu of the Bookmarks tab">
 <p class="caption">Right button menu of the Bookmarks tab</p></div>
 <div class="variablelist"><dl>
-<dt><span class="term">Open, Open in New Tab</span></dt>
+<dt><span class="term">Open, Open in New Tab, Close the Group</span></dt>
 <dd><p class="para">
 Show the bookmarked images of the item clicked (all, a month, with a note, without a note), as in the Date tab (<a href="#06-03-02">6.3.2</a>).  A folder or archive under "Folders and Archives" opens in a tab of its own (the tab of it when it is open).  "Not Found" opens the window of the bookmarks not found (<a href="02.html#bookmark_move">2.5</a>).
 </p></dd>

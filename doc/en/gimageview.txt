@@ -2418,9 +2418,18 @@ Open in New Tab
     Shows them in a new tab instead of the result tab. A click with the middle
     button does the same.
 
+Close the Group
+    Closes the group the row clicked is in (the row at the top level: a year
+    in the date tab) and selects the row of the group, with no scrolling up to
+    it from the middle of a long group. Not for a row in no group. In the
+    date, tag, people and bookmark tabs.
+
+    With the keyboard, Left closes an open row, and from a closed one goes to
+    the row above it (pressed again, closes it).
+
 6.3.3. The Tag tab
 
-Open, Open in New Tab
+Open, Open in New Tab, Close the Group
     As in the Date tab (6.3.2).
 
 Rename... (F2)
@@ -2434,7 +2443,7 @@ Do Not Make This Folder Name a Tag
 
 6.3.4. The People tab
 
-Open, Open in New Tab
+Open, Open in New Tab, Close the Group
     As in the Date tab (6.3.2).
 
 Show the Faces...
@@ -2446,9 +2455,13 @@ Rename... (F2)
     Renames a tag of people (2.7); the names of the people are changed in the
     faces window.
 
+The people tab shows the rows of its top level with rows below them (the tags
+of people, the guesses...) open at first. A group closed is kept closed, at
+the next start too.
+
 6.3.5. The Bookmarks tab
 
-Open, Open in New Tab
+Open, Open in New Tab, Close the Group
     Show the bookmarked images of the item clicked (all, a month, with a note,
     without a note), as in the Date tab (6.3.2). A folder or archive under
     "Folders and Archives" opens in a tab of its own (the tab of it when it is
@@ -4547,6 +4560,9 @@ How duplicates are found
 
  ・ Directory view: Go Up to the Parent Folder and Close the Parent Folder
     (the menu and the mouse buttons).
+
+ ・ Index tabs: Close the Group, Left to the row above; the people tab keeps
+    its groups closed.
 
  ・ Sort File List: each tab its own order; an archive opens by name.
 

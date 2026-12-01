@@ -8897,3 +8897,7 @@ msgstr "親フォルダを閉じる"
 #: src/gimv_image_view.c
 msgid "/Loupe Mag_nification"
 msgstr "/ルーペの倍率(_N)"
+
+#: src/gimv_index_view.c
+msgid "Close the Group"
+msgstr "グループを閉じる"

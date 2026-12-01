@@ -193,6 +193,7 @@ prefs_win_free_strings (gboolean value_changed)
       &conf.charset_internal,
       &conf.index_dirs,
       &conf.index_notify_exclude,
+      &conf.index_people_closed,
       &conf.index_face_dirs,
       &conf.index_auto_folder_exclude,
    };

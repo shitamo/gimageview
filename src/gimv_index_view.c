@@ -1035,6 +1035,99 @@ expand_row (IndexView *iv, GimvRow *row, gboolean expand)
 }
 
 
+static gboolean
+row_is_expanded (IndexView *iv, GimvRow *row)
+{
+   GtkTreeListRow *tree_row = gimv_tree_list_model_get_row_for (iv->model, row, NULL);
+   gboolean expanded = FALSE;
+
+   if (tree_row) {
+      expanded = gtk_tree_list_row_get_expanded (tree_row);
+      g_object_unref (tree_row);
+   }
+   return expanded;
+}
+
+
+/* the row selected and shown (the keyboard goes on from it) */
+static void
+select_row (IndexView *iv, GimvRow *row)
+{
+   GtkTreeListRow *tree_row;
+   guint pos;
+
+   if (!(tree_row = gimv_tree_list_model_get_row_for (iv->model, row, &pos))) return;
+   g_object_unref (tree_row);
+   gimv_list_view_set_focus_position (iv->tree, pos, TRUE);
+}
+
+
+/* the group a row is in: the row below the root above it (itself for a
+   group) */
+static GimvRow *
+group_of (IndexView *iv, GimvRow *row)
+{
+   GimvRow *parent;
+
+   while (row && (parent = gimv_row_get_parent (row)) && parent != iv->root)
+      row = parent;
+   return row && row != iv->root ? row : NULL;
+}
+
+
+/* the groups of the "People" tab closed, kept for the next start (they
+   open at first) */
+static void
+people_closed_save (IndexView *iv)
+{
+   GListStore *children;
+   GString *str;
+   guint i, n;
+
+   if (iv->type != GIMV_INDEX_TAB_PERSON || !iv->filled || iv->filling) return;
+   children = gimv_row_get_children (iv->root, FALSE);
+   if (!children) return;
+   str = g_string_new (NULL);
+   n = g_list_model_get_n_items (G_LIST_MODEL (children));
+   for (i = 0; i < n; i++) {
+      GimvRow *row = gimv_row_store_peek (G_LIST_MODEL (children), i);
+      const gchar *key = gimv_row_peek_string (row, COL_KEY);
+      if (key && gimv_row_get_children (row, FALSE) && !row_is_expanded (iv, row))
+         g_string_append_printf (str, "%s%s", str->len ? ";" : "", key);
+   }
+   if (g_strcmp0 (conf.index_people_closed, str->str)) {
+      g_free (conf.index_people_closed);
+      conf.index_people_closed = g_string_free (str, FALSE);
+   } else {
+      g_string_free (str, TRUE);
+   }
+}
+
+
+static void
+cb_model_items_changed (GListModel *model, guint pos, guint removed, guint added,
+                        IndexView *iv)
+{
+   /* a row opened or closed (or the list made again: the state is kept) */
+   people_closed_save (iv);
+}
+
+
+/* [Close the Group]: the group of the row closed, the group selected (no
+   scrolling back up to it) */
+static void
+close_group (IndexView *iv, const gchar *key)
+{
+   GimvRow *row = key ? find_key (iv->root, key) : NULL;
+   GimvRow *group = group_of (iv, row);
+
+   if (!group) return;
+   expand_row (iv, group, FALSE);
+   select_row (iv, group);
+   gtk_widget_grab_focus (iv->tree);
+}
+
+
 /******************************************************************************
  *  bookmarks: not of the index, from gimv_bookmark.c (read at once)
  ******************************************************************************/
@@ -1329,15 +1422,22 @@ refill (IndexView *iv, gpointer result)
       if ((row = find_key (iv->root, g_ptr_array_index (keys, i))))
          expand_row (iv, row, TRUE);
    }
-   /* people: the groups and the guesses open the first time */
+   /* people: the groups and the guesses open the first time, but those
+      closed before (kept in gimvrc) */
    if (!iv->filled && iv->type == GIMV_INDEX_TAB_PERSON) {
       GListStore *children = gimv_row_get_children (iv->root, FALSE);
+      gchar **closed = g_strsplit (conf.index_people_closed ? conf.index_people_closed : "",
+                                   ";", -1);
       n = children ? g_list_model_get_n_items (G_LIST_MODEL (children)) : 0;
       for (i = 0; i < n; i++) {
+         const gchar *key;
          row = gimv_row_store_peek (G_LIST_MODEL (children), i);
-         if (gimv_row_get_children (row, FALSE))
+         key = gimv_row_peek_string (row, COL_KEY);
+         if (gimv_row_get_children (row, FALSE)
+             && !(key && g_strv_contains ((const gchar * const *) closed, key)))
             expand_row (iv, row, TRUE);
       }
+      g_strfreev (closed);
    }
    iv->filled = TRUE;
    if (selected && (row = find_key (iv->root, selected))) {
@@ -1882,9 +1982,16 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
             g_menu_append (menu, _("Rename... (F2)"), "index.rename");
          if (iv->type == GIMV_INDEX_TAB_TAG)
             g_menu_append (menu, _("Do Not Make This Folder Name a Tag"), "index.no-folder-tag");
+         g_menu_append (menu, _("Close the Group"), "index.close-group");
          iv->popover = gtk_popover_menu_new_from_model (G_MENU_MODEL (menu));
          gtk_widget_set_parent (iv->popover, iv->scroll);
          gtk_popover_set_has_arrow (GTK_POPOVER (iv->popover), FALSE);
+         /* as the other context menus: to the right of the pointer, its
+          * top there.  No section for Close the Group: GTK 4.14 sized the
+          * popover without the separator, and the menu scrolled. */
+         gtk_popover_set_position (GTK_POPOVER (iv->popover), GTK_POS_RIGHT);
+         gtk_widget_set_halign (iv->popover, GTK_ALIGN_START);
+         gtk_widget_set_valign (iv->popover, GTK_ALIGN_START);
          g_object_unref (menu);
       }
       if (iv->type == GIMV_INDEX_TAB_TAG || iv->type == GIMV_INDEX_TAB_PERSON) {
@@ -1897,6 +2004,13 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
           * and would write it back on OK */
          g_simple_action_set_enabled (G_SIMPLE_ACTION (a), key_folder_name (key) != NULL
                                       && !gimv_prefs_win_is_opened ());
+      }
+      {
+         /* a row in no group (a person by itself at the top): nothing */
+         GimvRow *group = group_of (iv, find_key (iv->root, key));
+         GAction *a = g_action_map_lookup_action (G_ACTION_MAP (iv->actions), "close-group");
+         g_simple_action_set_enabled (G_SIMPLE_ACTION (a),
+                                      group && gimv_row_get_children (group, FALSE));
       }
       gtk_popover_set_pointing_to (GTK_POPOVER (iv->popover), &rect);
       gtk_popover_popup (GTK_POPOVER (iv->popover));
@@ -2667,6 +2781,14 @@ cb_action_rename (GSimpleAction *action, GVariant *param, gpointer data)
 }
 
 
+static void
+cb_action_close_group (GSimpleAction *action, GVariant *param, gpointer data)
+{
+   IndexView *iv = data;
+   close_group (iv, iv->menu_key);
+}
+
+
 /* the text of the row: a tag's name, a person's name, a date */
 static gchar *
 row_copy_text (IndexView *iv, GimvRow *row)
@@ -2913,6 +3035,16 @@ cb_tree_key (GtkEventControllerKey *ctrl, guint keyval, guint code, GdkModifierT
    }
    if (!(row = gimv_list_view_get_selected_row (iv->tree))) return FALSE;
 
+   /* as trees do: an open row closed, from a closed one to the one above */
+   if ((keyval == GDK_KEY_Left || keyval == GDK_KEY_KP_Left) && !(state & GDK_MODIFIER_MASK)) {
+      GimvRow *parent = gimv_row_get_parent (row);
+      if (row_is_expanded (iv, row))
+         expand_row (iv, row, FALSE);
+      else if (parent && parent != iv->root)
+         select_row (iv, parent);
+      return TRUE;
+   }
+
    if (keyval == GDK_KEY_F2 && !(state & GDK_MODIFIER_MASK)) {
       start_rename (iv, gimv_row_peek_string (row, COL_KEY));
       return TRUE;
@@ -2949,6 +3081,7 @@ cb_destroy (GtkWidget *widget, IndexView *iv)
    g_free (iv->drag_key);
    g_free (iv->drop_old);
    set_result_tab (iv, NULL);
+   if (iv->model) g_signal_handlers_disconnect_by_data (iv->model, iv);
    g_clear_object (&iv->model);
    g_clear_object (&iv->store);
    g_free (iv->menu_key);
@@ -3056,6 +3189,7 @@ index_view_new (GimvThumbWin *tw, GimvIndexTabType type)
       { "faces",        cb_action_faces, NULL, NULL, NULL },
       { "rename",       cb_action_rename, NULL, NULL, NULL },
       { "no-folder-tag", cb_action_no_folder_tag, NULL, NULL, NULL },
+      { "close-group",  cb_action_close_group, NULL, NULL, NULL },
    };
    IndexView *iv = g_new0 (IndexView, 1);
 
@@ -3072,6 +3206,8 @@ index_view_new (GimvThumbWin *tw, GimvIndexTabType type)
    g_list_store_append (iv->store, iv->root);
    g_object_unref (iv->root);
    iv->model = gimv_tree_list_model_new (G_LIST_MODEL (iv->store));
+   if (iv->type == GIMV_INDEX_TAB_PERSON)
+      g_signal_connect (iv->model, "items-changed", G_CALLBACK (cb_model_items_changed), iv);
    iv->cancel = g_cancellable_new ();
 
    iv->tree = gimv_list_view_new (G_LIST_MODEL (g_object_ref (iv->model)), GTK_SELECTION_SINGLE,

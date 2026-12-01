@@ -110,6 +110,7 @@ static ConfParam param_common [] = {
    {"index_notify_interval",    D_INT,    "30",   &conf.index_notify_interval},
    {"index_notify_timeout",     D_INT,    "0",    &conf.index_notify_timeout},
    {"index_notify_exclude",     D_STRING, "",     &conf.index_notify_exclude},
+   {"index_people_closed",      D_STRING, "",     &conf.index_people_closed},
    {"index_log_keep",           D_INT,    "10",   &conf.index_log_keep},
    {"index_auto_folder",        D_BOOL,   "TRUE", &conf.index_auto_folder},
    {"index_auto_camera",        D_BOOL,   "TRUE", &conf.index_auto_camera},

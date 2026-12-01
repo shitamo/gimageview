@@ -312,7 +312,7 @@ EXIF 対応で作成した場合にある項目です。画像の EXIF データ
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-02"></a>6.3.2. 日付のタブ</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_index_date.png" width="128" height="60" alt="日付のタブのマウスメニュー">
+<div class="figure"><img class="popup" src="images/popup_index_date.png" width="138" height="100" alt="日付のタブのマウスメニュー">
 <p class="caption">日付のタブのマウスメニュー</p></div>
 <div class="variablelist"><dl>
 <dt><span class="term"><a name="mouse_index_open"></a>開く</span></dt>
@@ -323,15 +323,22 @@ EXIF 対応で作成した場合にある項目です。画像の EXIF データ
 <dd><p class="para">
 結果のタブを使わずに、新しいタブに表示します。中ボタンのクリックでも同じです。
 </p></dd>
+<dt><span class="term"><a name="mouse_index_close_group"></a>グループを閉じる</span></dt>
+<dd><p class="para">
+クリックした行の入っているグループ (いちばん上の階層の行。日付のタブなら年) を閉じて、グループの行を選びます。長いグループの途中からでも、上までスクロールしなくて済みます。グループに入っていない行では使えません。日付・タグ・人物・ブックマークのタブで使えます。
+</p>
+<p class="para">
+キーボードでは、← で開いている行を閉じ、閉じている行ではその上の階層の行へ移ります (続けて押すと閉じます)。
+</p></dd>
 </dl></div>
 </div>
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-03"></a>6.3.3. タグのタブ</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_index_tag.png" width="206" height="120" alt="タグのタブのマウスメニュー">
+<div class="figure"><img class="popup" src="images/popup_index_tag.png" width="216" height="160" alt="タグのタブのマウスメニュー">
 <p class="caption">タグのタブのマウスメニュー</p></div>
 <div class="variablelist"><dl>
-<dt><span class="term">開く・新しいタブで開く</span></dt>
+<dt><span class="term">開く・新しいタブで開く・グループを閉じる</span></dt>
 <dd><p class="para">
 日付のタブと同じです (<a href="#06-03-02">6.3.2</a>)。
 </p></dd>
@@ -348,10 +355,10 @@ EXIF 対応で作成した場合にある項目です。画像の EXIF データ
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-04"></a>6.3.4. 人物のタブ</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_index_person.png" width="131" height="120" alt="人物のタブのマウスメニュー">
+<div class="figure"><img class="popup" src="images/popup_index_person.png" width="140" height="160" alt="人物のタブのマウスメニュー">
 <p class="caption">人物のタブのマウスメニュー</p></div>
 <div class="variablelist"><dl>
-<dt><span class="term">開く・新しいタブで開く</span></dt>
+<dt><span class="term">開く・新しいタブで開く・グループを閉じる</span></dt>
 <dd><p class="para">
 日付のタブと同じです (<a href="#06-03-02">6.3.2</a>)。
 </p></dd>
@@ -364,14 +371,16 @@ EXIF 対応で作成した場合にある項目です。画像の EXIF データ
 人物のタグの名前を変えます (<a href="02.html#person_tags">2.7</a>)。人の名前は顔の一覧ウィンドウで変えます。
 </p></dd>
 </dl></div>
+<p class="para">
+人物のタブは、最初はいちばん上の階層の行 (人物のタグや名前の候補など) のうち、下に行のあるものを開いて表示します。閉じたグループは覚えておき、次に起動したときも閉じたままにします。</p>
 </div>
 <div class="sect3">
 <div class="titlepage"><div><h4 class="title">
 <a name="06-03-05"></a>6.3.5. ブックマークのタブ</h4></div></div>
-<div class="figure"><img class="popup" src="images/popup_bookmark.png" width="128" height="60" alt="ブックマークのタブのマウスメニュー">
+<div class="figure"><img class="popup" src="images/popup_bookmark.png" width="138" height="100" alt="ブックマークのタブのマウスメニュー">
 <p class="caption">ブックマークのタブのマウスメニュー</p></div>
 <div class="variablelist"><dl>
-<dt><span class="term">開く・新しいタブで開く</span></dt>
+<dt><span class="term">開く・新しいタブで開く・グループを閉じる</span></dt>
 <dd><p class="para">
 クリックした項目 (全て・月・メモあり・メモなし) のブックマークの画像を表示します。使い方は日付のタブと同じです (<a href="#06-03-02">6.3.2</a>)。「フォルダ・書庫」の下のフォルダ・書庫は、自分のタブで開きます (開いていればそのタブへ)。「見つからない」は見つからないブックマークのウィンドウを開きます (<a href="02.html#bookmark_move">2.5</a>)。
 </p></dd>
