@@ -638,6 +638,26 @@ column_sort_item (gint idx)
 }
 
 
+/* a column the thumbnails can be sorted by: as wide as its title and the
+   arrow of the sort (GTK hides the arrow where the title fills the column:
+   "Size (byte)" at its 100 pixels) */
+static gint
+title_min_width (GtkColumnView *view, gint idx)
+{
+   PangoLayout *layout;
+   gint w = 0;
+
+   if (column_sort_item (idx) == GIMV_SORT_NONE || !detailview_columns[idx].title)
+      return 0;
+   layout = gtk_widget_create_pango_layout (GTK_WIDGET (view),
+                                            _(detailview_columns[idx].title));
+   pango_layout_get_pixel_size (layout, &w, NULL);
+   g_object_unref (layout);
+   /* the padding of the title, the arrow (16) and the space before it */
+   return w + 36;
+}
+
+
 /* the "list.select-all", "list.unselect-all" of the list widgets in widget */
 static void
 disable_list_select_all (GtkWidget *widget)
@@ -981,7 +1001,8 @@ set_column_types (GimvThumbView *tv, DetailViewData *tv_data,
                                                             tc, g_free,
                                                             FALSE));
       g_object_set_data (G_OBJECT (col), "gimv-column-idx", GINT_TO_POINTER (idx));
-      gtk_column_view_column_set_fixed_width (col, detailview_columns[idx].width);
+      gtk_column_view_column_set_fixed_width (col, MAX (detailview_columns[idx].width,
+                                                        tc->star ? 0 : title_min_width (view, idx)));
       gtk_column_view_column_set_resizable (col, TRUE);
 
       /* the stars first in the order: left of the thumbnail (or icon) too */
