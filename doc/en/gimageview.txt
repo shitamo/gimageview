@@ -1452,10 +1452,15 @@ Keyboard Shortcuts...
 Sort File List
     Thumbnail window only. Sorts the thumbnail view in the order chosen.
 
-    The order applies to the active tab and to all tabs opened afterwards.
+    Each tab keeps its own order. Chosen here, it sorts the tab shown only;
+    the other tabs keep theirs. Switching tabs, the menu shows the order of
+    the tab.
 
-    Like the selection, GImageView keeps the order of each tab, so tabs that
-    are not open keep their order. These orders can be chosen:
+    The order chosen in a folder or a collection is the default of the tabs
+    opened afterwards too, kept when gimv ends. An archive is mostly read as a
+    book, so its tab opens by name (numbers by value) whatever the default;
+    the order chosen in an archive does not change the default. These orders
+    can be chosen:
 
      ・ by Name
 
@@ -4542,6 +4547,8 @@ How duplicates are found
 
  ・ Directory view: Go Up to the Parent Folder and Close the Parent Folder
     (the menu and the mouse buttons).
+
+ ・ Sort File List: each tab its own order; an archive opens by name.
 
  ・ Loupe: Loupe Magnification in the right button menu, and + and - while it
     is shown.

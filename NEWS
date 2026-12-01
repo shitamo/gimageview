@@ -245,6 +245,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Sort File List: each tab keeps its own order (choosing one sorts the
+	  tab shown only); the order chosen in a folder is the default of the
+	  tabs opened after; an archive opens by name, numbers by value.
 	* Loupe: Loupe Magnification in the right button menu of the image, and
 	  + and - while the loupe is shown, change how much it magnifies (no
 	  wheel needed; with the loupe of Z the wheel did not).

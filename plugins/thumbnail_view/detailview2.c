@@ -700,12 +700,11 @@ cb_sorter_changed (GtkSorter *sorter, GtkSorterChange change, GimvThumbView *tv)
 
    /* as the arrow shows (the order a tab was given: the dates) */
    {
-      gint f = 0;
-      GimvSortFlag win_flag;
+      gint f = 0, tab_flag = 0;
       current_item = gimv_thumb_view_get_sort (tv, &f);
-      gimv_thumb_win_get_sort_type (tw, &win_flag);
-      /* the other flags: the window's */
-      current_flag = (f & GIMV_SORT_REVERSE) | (win_flag & ~GIMV_SORT_REVERSE);
+      gimv_thumb_view_peek_sort (tv, &tab_flag);
+      /* the other flags: the tab's */
+      current_flag = (f & GIMV_SORT_REVERSE) | (tab_flag & ~GIMV_SORT_REVERSE);
    }
 
    /* the other flags (the case, the numbers ...) as they are */

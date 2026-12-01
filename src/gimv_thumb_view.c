@@ -85,6 +85,12 @@ struct GimvThumbViewPriv_Tag
 {
    gchar               *dirname;   /* store dir name if mode is dirmode */
 
+   /* how this tab is sorted (gimv_thumb_view_tab_sort ()) */
+   gboolean             sort_set;
+   gboolean             sort_chosen;   /* in this tab (not the default) */
+   GimvSortItem         sort_item;
+   GimvSortFlag         sort_flags;
+
    /* the thumbnails whose stat is read later (info -> thumb): a folder
       listed in a thread, the names first */
    GHashTable          *stat_later;
@@ -1530,7 +1536,7 @@ comp_func_spel (gconstpointer data1, gconstpointer data2)
 
    tv = gimv_thumb_get_parent_thumbview (thumb1);
    g_return_val_if_fail(GIMV_IS_THUMB_VIEW (tv), 0);
-   item = gimv_thumb_win_get_sort_type (tv->tw, &flags);
+   item = gimv_thumb_view_tab_sort (tv, (gint *) &flags);
    ignore_dir = flags & GIMV_SORT_DIR_INSENSITIVE;
 
    if (!filename1 || !*filename1)
@@ -4150,7 +4156,7 @@ gimv_thumb_view_get_compare_func (GimvThumbView *tv, gboolean *reverse)
 
    g_return_val_if_fail (GIMV_IS_THUMB_VIEW (tv), NULL);
 
-   item = gimv_thumb_win_get_sort_type (tv->tw, &flags);
+   item = gimv_thumb_view_tab_sort (tv, (gint *) &flags);
 
    /* sort thumbnail */
    if (item == GIMV_SORT_NAME)
@@ -4408,7 +4414,7 @@ gimv_thumb_view_get_sort (GimvThumbView *tv, gint *flags)
    }
    if (keep) return GIMV_SORT_NONE;
    if (!tv->tw) return GIMV_SORT_NONE;
-   item = gimv_thumb_win_get_sort_type (tv->tw, &f);
+   item = gimv_thumb_view_tab_sort (tv, (gint *) &f);
    *flags = f;
    return item;
 }
@@ -4627,7 +4633,7 @@ gimv_thumb_view_set_stats (GimvThumbView *tv, const gchar * const *paths,
 
    if (!g_hash_table_size (priv->stat_later)) {
       GimvSortFlag flags = 0;
-      GimvSortItem item = tv->tw ? gimv_thumb_win_get_sort_type (tv->tw, &flags) : GIMV_SORT_NAME;
+      GimvSortItem item = tv->tw ? gimv_thumb_view_tab_sort (tv, (gint *) &flags) : GIMV_SORT_NAME;
 
       g_clear_pointer (&priv->stat_later, g_hash_table_unref);
       if (item == GIMV_SORT_SIZE || item == GIMV_SORT_ATIME || item == GIMV_SORT_MTIME
@@ -5315,6 +5321,62 @@ gimv_thumb_view_init (GimvThumbView *tv)
 }
 
 
+gint
+gimv_thumb_view_peek_sort (GimvThumbView *tv, gint *flags)
+{
+   GimvSortItem item = GIMV_SORT_NAME;
+   GimvSortFlag f = GIMV_SORT_NUMERIC;
+
+   g_return_val_if_fail (GIMV_IS_THUMB_VIEW (tv), GIMV_SORT_NAME);
+
+   if (tv->priv->sort_set) {
+      item = tv->priv->sort_item;
+      f = tv->priv->sort_flags;
+   } else if (tv->tw) {
+      item = gimv_thumb_win_get_sort_type (tv->tw, &f);
+      /* an archive is read as a book: in the order of its pages */
+      if (tv->mode == GIMV_THUMB_VIEW_MODE_ARCHIVE) {
+         item = GIMV_SORT_NAME;
+         f = (f & (GIMV_SORT_CASE_INSENSITIVE | GIMV_SORT_DIR_INSENSITIVE))
+             | GIMV_SORT_NUMERIC;
+      }
+   }
+   if (flags) *flags = f;
+   return item;
+}
+
+
+gint
+gimv_thumb_view_tab_sort (GimvThumbView *tv, gint *flags)
+{
+   gint f = 0, item;
+
+   g_return_val_if_fail (GIMV_IS_THUMB_VIEW (tv), GIMV_SORT_NAME);
+
+   item = gimv_thumb_view_peek_sort (tv, &f);
+   /* fixed at its first sort: the default changed later is not its own */
+   if (!tv->priv->sort_set && tv->tw) {
+      tv->priv->sort_set = TRUE;
+      tv->priv->sort_item = item;
+      tv->priv->sort_flags = f;
+   }
+   if (flags) *flags = f;
+   return item;
+}
+
+
+void
+gimv_thumb_view_set_sort (GimvThumbView *tv, gint item, gint flags)
+{
+   g_return_if_fail (GIMV_IS_THUMB_VIEW (tv));
+
+   tv->priv->sort_set = TRUE;
+   tv->priv->sort_chosen = TRUE;
+   tv->priv->sort_item = item;
+   tv->priv->sort_flags = flags;
+}
+
+
 GimvThumbView *
 gimv_thumb_view_new (void)
 {
@@ -5583,6 +5645,13 @@ gimv_thumb_view_reload (GimvThumbView *tv, FilesLoader *files, GimvThumbViewMode
       tv->mode = GIMV_THUMB_VIEW_MODE_COLLECTION;
    else
       tv->mode = mode;
+
+   /* other contents: sorted as such a tab opens (an archive by name), but
+      by the sort chosen in this tab for a folder */
+   if (!tv->priv->sort_chosen || tv->mode == GIMV_THUMB_VIEW_MODE_ARCHIVE) {
+      tv->priv->sort_set = FALSE;
+      tv->priv->sort_chosen = FALSE;
+   }
 
    tv->thumb_size =
       gtk_spin_button_get_value_as_int (GTK_SPIN_BUTTON(tv->tw->button.size_spin));

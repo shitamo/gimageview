@@ -186,6 +186,18 @@ void           gimv_thumb_view_edit_tags_selection (GimvThumbView   *tv);
 #endif
 gboolean       gimv_thumb_view_is_clearing        (GimvThumbView    *tv);
 GimvThumbView *gimv_thumb_view_new                (void);
+
+/* the sort of a tab: its own (chosen in it), otherwise, fixed at its
+   first sort, the default of its window (an archive: by name, numbers as
+   numbers) */
+gint           gimv_thumb_view_tab_sort           (GimvThumbView *tv,
+                                                   gint          *flags);
+/* as it would be sorted now (not fixing it) */
+gint           gimv_thumb_view_peek_sort          (GimvThumbView *tv,
+                                                   gint          *flags);
+void           gimv_thumb_view_set_sort           (GimvThumbView *tv,
+                                                   gint           item,
+                                                   gint           flags);
 gboolean       gimv_thumb_view_set_widget         (GimvThumbView    *tv,
                                                    GimvThumbWin     *tw,
                                                    GtkWidget        *container,

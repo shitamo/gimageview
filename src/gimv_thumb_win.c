@@ -1986,10 +1986,82 @@ create_wallpaper_submenu (GimvThumbWin *tw)
 }
 
 
+#define SORT_SYNCING "gimv-sort-syncing"
+
+/* the sort menu showing a sort (that of the tab shown), its items not
+   acting meanwhile */
+static void
+sort_menu_show (GimvThumbWin *tw, GimvSortItem sortitem, GimvSortFlag sortflags)
+{
+   GimvMenuItem *item;
+
+   g_object_set_data (G_OBJECT (tw), SORT_SYNCING, GINT_TO_POINTER (1));
+   switch (sortitem) {
+   case GIMV_SORT_NAME:
+      item = tw->menuitem.sort_name;
+      break;
+   case GIMV_SORT_ATIME:
+      item = tw->menuitem.sort_access;
+      break;
+   case GIMV_SORT_MTIME:
+      item = tw->menuitem.sort_time;
+      break;
+   case GIMV_SORT_CTIME:
+      item = tw->menuitem.sort_change;
+      break;
+   case GIMV_SORT_SIZE:
+      item = tw->menuitem.sort_size;
+      break;
+   case GIMV_SORT_TYPE:
+      item = tw->menuitem.sort_type;
+      break;
+   case GIMV_SORT_WIDTH:
+      item = tw->menuitem.sort_width;
+      break;
+   case GIMV_SORT_HEIGHT:
+      item = tw->menuitem.sort_height;
+      break;
+   case GIMV_SORT_AREA:
+      item = tw->menuitem.sort_area;
+      break;
+   case GIMV_SORT_DATE:
+      item = tw->menuitem.sort_date;
+      break;
+   case GIMV_SORT_BOOKMARK:
+      item = tw->menuitem.sort_bookmark;
+      break;
+   default:
+      item = tw->menuitem.sort_name;
+      break;
+   }
+   gimv_menu_item_set_active (item, TRUE);
+   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_rev), sortflags & GIMV_SORT_REVERSE);
+   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_case), sortflags & GIMV_SORT_CASE_INSENSITIVE);
+   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_dir), sortflags & GIMV_SORT_DIR_INSENSITIVE);
+   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_num), sortflags & GIMV_SORT_NUMERIC);
+   g_object_set_data (G_OBJECT (tw), SORT_SYNCING, NULL);
+}
+
+
+static void
+sort_menu_show_tab (GimvThumbWin *tw, GimvThumbView *tv)
+{
+   gint flags = 0, item;
+
+   if (!tw->menuitem.sort_name) return;
+   if (tv) {
+      item = gimv_thumb_view_peek_sort (tv, &flags);
+   } else {
+      item = tw->sortitem;
+      flags = tw->sortflags;
+   }
+   sort_menu_show (tw, item, flags);
+}
+
+
 static void
 create_gimv_thumb_win_menus (GimvThumbWin *tw)
 {
-   GimvMenuItem *item;
    GtkWidget *ifactory;
    guint n_menu_items, layout;
    GtkWidget *submenu, *help;
@@ -2043,8 +2115,6 @@ create_gimv_thumb_win_menus (GimvThumbWin *tw)
    tw->menuitem.delete     = gimv_menu_get_item (ifactory, "/Edit/Remove Files...");
 
    tw->menuitem.find_sim   = gimv_menu_get_item (ifactory, "/Tools/Find Duplicates...");
-
-   item =  gimv_menu_get_item (ifactory, "/Tab");
 
    ifactory = (tw->view_menu);
    tw->menuitem.layout[0]   = gimv_menu_get_item (ifactory, "/Layout/Layout0");
@@ -2133,49 +2203,7 @@ create_gimv_thumb_win_menus (GimvThumbWin *tw)
       break;
    }
 
-   switch (tw->sortitem) {
-   case GIMV_SORT_NAME:
-      item = tw->menuitem.sort_name;
-      break;
-   case GIMV_SORT_ATIME:
-      item = tw->menuitem.sort_access;
-      break;
-   case GIMV_SORT_MTIME:
-      item = tw->menuitem.sort_time;
-      break;
-   case GIMV_SORT_CTIME:
-      item = tw->menuitem.sort_change;
-      break;
-   case GIMV_SORT_SIZE:
-      item = tw->menuitem.sort_size;
-      break;
-   case GIMV_SORT_TYPE:
-      item = tw->menuitem.sort_type;
-      break;
-   case GIMV_SORT_WIDTH:
-      item = tw->menuitem.sort_width;
-      break;
-   case GIMV_SORT_HEIGHT:
-      item = tw->menuitem.sort_height;
-      break;
-   case GIMV_SORT_AREA:
-      item = tw->menuitem.sort_area;
-      break;
-   case GIMV_SORT_DATE:
-      item = tw->menuitem.sort_date;
-      break;
-   case GIMV_SORT_BOOKMARK:
-      item = tw->menuitem.sort_bookmark;
-      break;
-   default:
-      item = tw->menuitem.sort_name;
-      break;
-   }
-   gimv_menu_item_set_active (item, TRUE);
-   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_rev), tw->sortflags & GIMV_SORT_REVERSE);
-   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_case), tw->sortflags & GIMV_SORT_CASE_INSENSITIVE);
-   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_dir), tw->sortflags & GIMV_SORT_DIR_INSENSITIVE);
-   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.sort_num), tw->sortflags & GIMV_SORT_NUMERIC);
+   sort_menu_show (tw, tw->sortitem, tw->sortflags);
 }
 
 
@@ -3328,37 +3356,62 @@ cb_cut_out_tab (GimvThumbWin *tw, guint action, GimvMenuItem *widget)
 }
 
 
+/* a sort chosen: for the tab shown only (each tab keeps its own).  Chosen
+   in a folder or a collection, it is the default of the tabs opened after
+   too (kept in gimvrc); an archive opens by name all the same. */
 static void
-cb_sort_item (GimvThumbWin *tw, GimvSortItem sortitem, GimvMenuItem *widget)
+sort_tab (GimvThumbWin *tw, GimvSortItem sortitem, GimvSortFlag sortflags)
 {
-   GimvThumbView  *tv;
+   GimvThumbView *tv = gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE);
 
-   tw->sortitem = sortitem;
-
-   tv = gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE);
+   if (!tv || tv->mode != GIMV_THUMB_VIEW_MODE_ARCHIVE) {
+      tw->sortitem = sortitem;
+      tw->sortflags = sortflags;
+   }
    if (!tv) return;
 
+   gimv_thumb_view_set_sort (tv, sortitem, sortflags);
    g_object_set_data (G_OBJECT (tv), GIMV_THUMB_VIEW_KEEP_ORDER, NULL);
    gimv_thumb_view_set_widget (tv, tv->tw, tv->container, tv->summary_mode);
 }
 
 
 static void
-cb_sort_flag (GimvThumbWin *tw, GimvSortFlag sortflag, GimvMenuItem *widget)
+cb_sort_item (GimvThumbWin *tw, GimvSortItem sortitem, GimvMenuItem *widget)
 {
-   GimvThumbView  *tv;
+   GimvThumbView *tv;
+   gint flags = 0;
 
-   if (gimv_menu_item_get_active (GIMV_MENU_ITEM (widget))) {
-      tw->sortflags |= sortflag;
-   } else {
-      tw->sortflags &= ~sortflag;
-   }
+   if (g_object_get_data (G_OBJECT (tw), SORT_SYNCING)) return;
+   if (widget && !gimv_menu_item_get_active (GIMV_MENU_ITEM (widget))) return;
 
    tv = gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE);
-   if (!tv) return;
+   if (tv) gimv_thumb_view_peek_sort (tv, &flags);
+   else    flags = tw->sortflags;
+   sort_tab (tw, sortitem, flags);
+}
 
-   g_object_set_data (G_OBJECT (tv), GIMV_THUMB_VIEW_KEEP_ORDER, NULL);
-   gimv_thumb_view_set_widget (tv, tv->tw, tv->container, tv->summary_mode);
+
+static void
+cb_sort_flag (GimvThumbWin *tw, GimvSortFlag sortflag, GimvMenuItem *widget)
+{
+   GimvThumbView *tv;
+   gint item, flags = 0;
+
+   if (g_object_get_data (G_OBJECT (tw), SORT_SYNCING)) return;
+
+   tv = gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE);
+   if (tv) {
+      item = gimv_thumb_view_peek_sort (tv, &flags);
+   } else {
+      item = tw->sortitem;
+      flags = tw->sortflags;
+   }
+   if (gimv_menu_item_get_active (GIMV_MENU_ITEM (widget)))
+      flags |= sortflag;
+   else
+      flags &= ~sortflag;
+   sort_tab (tw, item, flags);
 }
 
 
@@ -4061,6 +4114,8 @@ cb_thumb_notebook_switch_page_after (GtkNotebook *notebook, GtkWidget *page,
    if (!g_list_find (ThumbWinList, tw)) return;
    thumb_tabs_update (notebook);
    tv = gimv_thumb_win_find_thumbtable (tw, pagenum);
+   /* the sort menu shows the sort of the tab */
+   sort_menu_show_tab (tw, tv);
    if (!tv || !g_object_get_data (G_OBJECT (tv), "gimv-switch-scroll")) return;
 
    restore_switch_scroll (tv);
@@ -5502,91 +5557,30 @@ gimv_thumb_win_sort_thumbnail (GimvThumbWin *tw,
                                GimvSortItem item, GimvSortFlag flags,
                                gint page)
 {
-   GimvMenuItem *sort_item = NULL;
-   GimvMenuItem *toggle;
-   gboolean bool1, bool2;
+   GimvThumbView *tv;
+   gint now_flags = 0;
 
    g_return_if_fail (tw);
 
-   switch (item) {
-   case GIMV_SORT_NAME:
-      sort_item = tw->menuitem.sort_name;
-      break;
-   case GIMV_SORT_ATIME:
-      sort_item = tw->menuitem.sort_access;
-      break;
-   case GIMV_SORT_MTIME:
-      sort_item = tw->menuitem.sort_time;
-      break;
-   case GIMV_SORT_CTIME:
-      sort_item = tw->menuitem.sort_change;
-      break;
-   case GIMV_SORT_SIZE:
-      sort_item = tw->menuitem.sort_size;
-      break;
-   case GIMV_SORT_WIDTH:
-      sort_item = tw->menuitem.sort_width;
-      break;
-   case GIMV_SORT_HEIGHT:
-      sort_item = tw->menuitem.sort_height;
-      break;
-   case GIMV_SORT_AREA:
-      sort_item = tw->menuitem.sort_area;
-      break;
-   case GIMV_SORT_DATE:
-      sort_item = tw->menuitem.sort_date;
-      break;
-   case GIMV_SORT_BOOKMARK:
-      sort_item = tw->menuitem.sort_bookmark;
-      break;
-   case GIMV_SORT_TYPE:
-      sort_item = tw->menuitem.sort_type;
-      break;
-   default:
+   tv = gimv_thumb_win_find_thumbtable (tw, page);
+   if (!tv) return;
+
+   /* sorted so already: a tab in the order it was given (the bookmarks,
+      the dates) is sorted by it all the same */
+   if (gimv_thumb_view_peek_sort (tv, &now_flags) == (gint) item
+       && now_flags == (gint) flags
+       && !g_object_get_data (G_OBJECT (tv), GIMV_THUMB_VIEW_KEEP_ORDER))
       return;
+
+   gimv_thumb_view_set_sort (tv, item, flags);
+   if (tv->mode != GIMV_THUMB_VIEW_MODE_ARCHIVE) {
+      tw->sortitem = item;
+      tw->sortflags = flags;
    }
-
-   if (!sort_item) return;
-
-   /* the sort of the window already: a tab in the order it was given
-      (the bookmarks, the dates) is sorted by it all the same */
-   if (gimv_menu_item_get_active (GIMV_MENU_ITEM (sort_item))
-       && flags == tw->sortflags)
-   {
-      GimvThumbView *tv = gimv_thumb_win_find_thumbtable (tw, page);
-      if (tv && g_object_get_data (G_OBJECT (tv), GIMV_THUMB_VIEW_KEEP_ORDER)) {
-         g_object_set_data (G_OBJECT (tv), GIMV_THUMB_VIEW_KEEP_ORDER, NULL);
-         gimv_thumb_view_set_widget (tv, tv->tw, tv->container, tv->summary_mode);
-      }
-      return;
-   }
-
-   if (!gimv_menu_item_get_active (GIMV_MENU_ITEM (sort_item)))
-      gimv_menu_item_set_active (GIMV_MENU_ITEM (sort_item), TRUE);
-
-   toggle = tw->menuitem.sort_rev;
-   bool1 = flags & GIMV_SORT_REVERSE;
-   bool2 = tw->sortflags & GIMV_SORT_REVERSE;
-   if (bool1 != bool2)
-      gimv_menu_item_set_active (GIMV_MENU_ITEM (toggle), flags & GIMV_SORT_REVERSE);
-
-   toggle = tw->menuitem.sort_case;
-   bool1 = flags & GIMV_SORT_CASE_INSENSITIVE;
-   bool2 = tw->sortflags & GIMV_SORT_CASE_INSENSITIVE;
-   if (bool1 != bool2)
-      gimv_menu_item_set_active (GIMV_MENU_ITEM (toggle), flags & GIMV_SORT_CASE_INSENSITIVE);
-
-   toggle = tw->menuitem.sort_dir;
-   bool1 = flags & GIMV_SORT_DIR_INSENSITIVE;
-   bool2 = tw->sortflags & GIMV_SORT_DIR_INSENSITIVE;
-   if (bool1 != bool2)
-      gimv_menu_item_set_active (GIMV_MENU_ITEM (toggle), flags & GIMV_SORT_DIR_INSENSITIVE);
-
-   toggle = tw->menuitem.sort_num;
-   bool1 = flags & GIMV_SORT_NUMERIC;
-   bool2 = tw->sortflags & GIMV_SORT_NUMERIC;
-   if (toggle && bool1 != bool2)
-      gimv_menu_item_set_active (GIMV_MENU_ITEM (toggle), flags & GIMV_SORT_NUMERIC);
+   g_object_set_data (G_OBJECT (tv), GIMV_THUMB_VIEW_KEEP_ORDER, NULL);
+   gimv_thumb_view_set_widget (tv, tv->tw, tv->container, tv->summary_mode);
+   if (tv == gimv_thumb_win_find_thumbtable (tw, GIMV_THUMB_WIN_CURRENT_PAGE))
+      sort_menu_show_tab (tw, tv);
 }
 
 
