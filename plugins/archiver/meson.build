@@ -7,3 +7,12 @@ if libarchive_dep.found()
     install_dir : plugindir / 'archiver',
     kwargs : plugin_kwargs)
 endif
+
+# a TIFF file of several pages: its pages as an archive (gdk-pixbuf reads
+# only the first page)
+if tiff_dep.found()
+  gimv_plugins += shared_module('gimv_tiff_pages', 'tiff-pages.c',
+    dependencies : common_deps + [tiff_dep],
+    install_dir : plugindir / 'archiver',
+    kwargs : plugin_kwargs)
+endif

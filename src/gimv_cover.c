@@ -63,7 +63,9 @@ gimv_cover_archive_ext (const gchar *path)
    static const gchar *exts[] = {
       ".zip", ".cbz", ".rar", ".cbr", ".7z", ".cb7", ".lzh", ".lha", ".lzs",
       ".tar", ".cbt", ".tgz", ".tar.gz", ".tbz", ".tbz2", ".tar.bz2", ".txz",
-      ".tar.xz", ".tar.zst", NULL
+      ".tar.xz", ".tar.zst",
+      ".tif", ".tiff",   /* of several pages: the first page, as an image */
+      NULL
    };
    gchar *lower;
    gboolean ok = FALSE;

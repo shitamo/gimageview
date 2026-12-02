@@ -47,6 +47,7 @@
 #include "gimv_cover.h"
 #include "gimv_image.h"
 #include "gimv_image_info.h"
+#include "gimv_tiff_pages.h"
 #include "prefs.h"
 
 #define PENDING_KEY  "gimv-thumb-async"
@@ -321,7 +322,18 @@ name_is_image (const gchar *name)
 static void
 make_cover (Job *job)
 {
-   if (!job->archive) {
+   /* a TIFF file of pages: its first page is what gdk-pixbuf reads */
+   if (job->archive && gimv_tiff_pages_ext (job->path)) {
+      job->pixbuf = gdk_pixbuf_new_from_file_at_scale (job->path, job->size, job->size,
+                                                       TRUE, NULL);
+      if (job->pixbuf) {
+         GdkPixbuf *turned = gimv_thumb_pixbuf_orient (
+            job->pixbuf, gdk_pixbuf_get_option (job->pixbuf, "orientation")
+                         ? 1 : gimv_thumb_file_orientation (job->path));
+         g_object_unref (job->pixbuf);
+         job->pixbuf = turned;
+      }
+   } else if (!job->archive) {
       gchar *first = gimv_cover_of_dir (job->path, name_is_image);
       if (first) {
          gchar *book = job->path;

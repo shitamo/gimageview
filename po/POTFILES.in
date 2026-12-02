@@ -63,6 +63,7 @@ src/gimv_thumb_cache.c
 src/gimv_thumb_view.c
 src/thumbnail_view_album.c
 plugins/archiver/libarchive-ext.c
+plugins/archiver/tiff-pages.c
 plugins/image_loader/bmp.c
 plugins/image_loader/imlib_loader.c
 plugins/image_loader/mag.c

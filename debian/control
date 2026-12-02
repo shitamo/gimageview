@@ -22,6 +22,7 @@ Build-Depends:
  libpng-dev,
  librsvg2-dev (>= 2.52),
  libsqlite3-dev (>= 3.22),
+ libtiff-dev,
  libwmf-dev,
  libxine2-dev,
  meson (>= 0.60),

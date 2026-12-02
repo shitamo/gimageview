@@ -54,6 +54,8 @@ libarchive_dep = dependency('libarchive', version : '>= 3.3', required : get_opt
 # LHA (.lzh) with all the old methods (-lh1- -lh4- -lzs- -lz5- -pm?-, ...) and
 # self-extracting archives; without it libarchive (and -lh1- of gimv) reads them
 lhasa_dep = dependency('liblhasa', required : get_option('lhasa'))
+# a TIFF file of several pages opened as an archive of its pages
+tiff_dep = dependency('libtiff-4', required : get_option('tiff'))
 sqlite_dep = dependency('sqlite3', version : '>= 3.22', required : get_option('index'))
 # face recognition (gimv-faces): C++ and OpenCV >= 4.8 (FaceDetectorYN and
 # FaceRecognizerSF came in 4.5.4, but the current YuNet model needs 4.8)

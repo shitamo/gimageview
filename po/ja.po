@@ -8910,3 +8910,11 @@ msgstr[0] "候補のある人物 (%'u 人)"
 #: src/gimv_index_view.c
 msgid "%s? (%'d)"
 msgstr "%s？ (%'d)"
+
+#: plugins/archiver/tiff-pages.c
+msgid "TIFF pages"
+msgstr "TIFF のページ"
+
+#: plugins/archiver/tiff-pages.c
+msgid "Opens a TIFF file of several pages as an archive of its pages"
+msgstr "複数ページの TIFF をページの書庫として開きます"

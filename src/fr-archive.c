@@ -31,6 +31,7 @@
 #include "fr-archive.h"
 #include "fr-command.h"
 #include "fr-process.h"
+#include "gimv_tiff_pages.h"
 #include "gtk2-compat.h"
 
 
@@ -796,6 +797,10 @@ fr_archive_utils_get_file_name_ext (const char *filename)
       gchar *ext = node->data;
 
       if (ext && *ext && fileutil_extension_is (filename, ext)) {
+         /* a TIFF file: an archive of its pages when it has more than
+            one, else an image */
+         if (gimv_tiff_pages_ext (ext))
+            return gimv_tiff_pages_many (filename) ? ext : NULL;
          return ext;
       }
       node = g_list_next (node);

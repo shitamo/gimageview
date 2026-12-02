@@ -210,6 +210,9 @@ GImageView has the following features.
 
      □ 7z (CB7)
 
+     □ TIFF files of several pages (libtiff: the pages are listed as 001.png,
+       002.png ...; a TIFF file of one page is an image as usual)
+
     Archives are expanded as virtual directories. In the GTK 4 version,
     archives are read with libarchive (external commands such as lha and unzip
     are not used).
@@ -246,6 +249,10 @@ functionality.
 
  ・ liblhasa : Old LHA (lzh) archives are read with all their methods, and
     self-extracting archives are opened (used with libarchive).
+
+ ・ libtiff : TIFF files of several pages (scanned books, faxes ...) are
+    opened as a list of their pages, as an archive (gdk-pixbuf reads only the
+    first page).
 
  ・ libjpeg : JPEG images are loaded faster.
 
@@ -1144,12 +1151,13 @@ I want to take off the background around a scanned image
 3.6. Making it yours
 
 I want to read a comic two pages at a time
-    Open the folder or the archive (zip, cbz, rar, lzh, ...), choose the first
-    page and turn on [Two Pages | Two Pages] of the right button menu of the
-    preview, or press T. Turn the pages with a click (the left half on, the
-    right half back) or Space. When the pages do not pair, O shifts them by
-    one. To show four pages at a time or in another layout, choose it from
-    [Two Pages | Page Layout] ([Two Pages | Edit Layouts...] adds more).
+    Open the folder or the archive (zip, cbz, rar, lzh, a TIFF file of several
+    pages, ...), choose the first page and turn on [Two Pages | Two Pages] of
+    the right button menu of the preview, or press T. Turn the pages with a
+    click (the left half on, the right half back) or Space. When the pages do
+    not pair, O shifts them by one. To show four pages at a time or in another
+    layout, choose it from [Two Pages | Page Layout] ([Two Pages | Edit
+    Layouts...] adds more).
 
     See Two Pages.
 
@@ -2876,9 +2884,9 @@ Show/Hide
     cannot be listed without unpacking it (it may be solid): it is read from
     the start, the first by name of the images gone over is the cover, and
     after 3 seconds or 256 MB unpacked the cover is the best so far (of a big
-    solid archive, one of its first images). One with no cover found keeps its
-    icon and is not looked at again in that run. ".." (the parent) keeps its
-    icon.
+    solid archive, one of its first images). The cover of a TIFF file of
+    several pages is its first page. One with no cover found keeps its icon
+    and is not looked at again in that run. ".." (the parent) keeps its icon.
 
 Default display mode
     The default display mode of the thumbnail window. It can be set when Save
@@ -4571,6 +4579,9 @@ How duplicates are found
 
  ・ People tab: "Maybe These People" at the top, the guesses of every person
     who has some.
+
+ ・ A TIFF file of several pages opens as an archive of its pages (libtiff),
+    its first page the cover.
 
  ・ Sort File List: each tab its own order; an archive opens by name.
 

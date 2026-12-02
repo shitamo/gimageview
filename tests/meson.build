@@ -72,6 +72,15 @@ if libarchive_dep.found()
     kwargs : test_kwargs)
 endif
 
+# src/gimv_tiff_pages.c (GLib only): the pages of a TIFF file (several
+# pages: opened as an archive)
+test('tiff-pages',
+  executable('test-tiff-pages', 'test_tiff_pages.c',
+    objects : gimv_exe.extract_objects('gimv_tiff_pages.c'),
+    include_directories : test_inc,
+    dependencies : [glib_dep]),
+  kwargs : test_kwargs)
+
 # src/gimv_page_layout.c (GLib only): the layouts of pages side by side
 test('page-layout',
   executable('test-page-layout', 'test_page_layout.c',
