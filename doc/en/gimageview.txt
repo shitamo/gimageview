@@ -2230,7 +2230,11 @@ Show EXIF Data...
     (TIFF, raw files, PNG, WebP, HEIF, ...) too (without it, JPEG only, and
     the item is not there for the other formats). An image in an archive (a
     page of a TIFF file of several pages too) is taken out first; a page of a
-    TIFF file of several pages has the EXIF (and GPS) data of that page.
+    TIFF file of several pages has the EXIF (and GPS) data of that page. The
+    tab Image has the data of the image itself, Thumbnail Info that of the
+    small image in the EXIF data, and Thumbnail shows that image. The
+    compressions of TIFF files (CCITT Group 4 (fax) ...) and their colors
+    (black and white with 0 white or black, CMYK ...) are shown by name.
 
 Edit Comment...
     Edits the comment of the image selected (2.4).
@@ -4595,6 +4599,9 @@ How duplicates are found
 
  ・ Show EXIF Data... works on an image in an archive, a page of a TIFF file
     of several pages too (it has the EXIF of its page).
+
+ ・ Show EXIF Data... names the compressions (CCITT Group 4 ...) and the
+    colors of TIFF files; the tabs "0" and "1" are Image and Thumbnail Info.
 
  ・ Sort File List: each tab its own order; an archive opens by name.
 

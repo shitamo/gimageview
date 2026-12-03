@@ -78,13 +78,71 @@ cb_exif_window_close (GtkWidget *button, ExifView *ev)
  *   Other Private Functions.
  *
  ******************************************************************************/
+/* the values libexif has no name for ("Internal error (unknown value 4)"):
+ * the compressions and the colors of TIFF files (scanned pages, faxes) */
+static const struct {
+   ExifTag      tag;
+   guint        value;
+   const gchar *name;
+} tiff_values[] = {
+   {EXIF_TAG_COMPRESSION,  2,     N_("CCITT 1D (Modified Huffman)")},
+   {EXIF_TAG_COMPRESSION,  3,     N_("CCITT Group 3 (fax)")},
+   {EXIF_TAG_COMPRESSION,  4,     N_("CCITT Group 4 (fax)")},
+   {EXIF_TAG_COMPRESSION,  9,     N_("JBIG (black and white)")},
+   {EXIF_TAG_COMPRESSION,  10,    N_("JBIG (color)")},
+   {EXIF_TAG_COMPRESSION,  32946, N_("Deflate/ZIP compression")},
+   {EXIF_TAG_COMPRESSION,  34661, N_("JBIG")},
+   {EXIF_TAG_COMPRESSION,  34712, N_("JPEG 2000")},
+   {EXIF_TAG_COMPRESSION,  34892, N_("Lossy JPEG (DNG)")},
+   {EXIF_TAG_COMPRESSION,  34925, N_("LZMA")},
+   {EXIF_TAG_COMPRESSION,  50000, N_("Zstandard")},
+   {EXIF_TAG_COMPRESSION,  50001, N_("WebP")},
+   {EXIF_TAG_COMPRESSION,  52546, N_("JPEG XL")},
+   /* libexif names 0 and 1 (TIFF: 1 and 2) */
+   {EXIF_TAG_PLANAR_CONFIGURATION, 1, N_("Chunky (the colors of a pixel together)")},
+   {EXIF_TAG_PLANAR_CONFIGURATION, 2, N_("Planar (each color apart)")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 0,     N_("Black and white or gray (0 is white)")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 1,     N_("Black and white or gray (0 is black)")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 3,     N_("Palette")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 4,     N_("Transparency mask")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 5,     N_("CMYK")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 8,     N_("CIE L*a*b*")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 9,     N_("ICC L*a*b*")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 10,    N_("ITU L*a*b*")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 32803, N_("Color filter array (raw)")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 32844, N_("LogL")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 32845, N_("LogLuv")},
+   {EXIF_TAG_PHOTOMETRIC_INTERPRETATION, 34892, N_("Linear raw")},
+};
+
+
+/* the value of an entry as text: ours for the values of tiff_values, else
+ * libexif's */
+static const gchar *
+entry_value (ExifEntry *e, gchar *buf, guint size)
+{
+   if (e->format == EXIF_FORMAT_SHORT && e->components == 1 && e->data && e->parent
+       && e->parent->parent) {
+      guint v = exif_get_short (e->data, exif_data_get_byte_order (e->parent->parent));
+      guint i;
+
+      for (i = 0; i < G_N_ELEMENTS (tiff_values); i++)
+         if (tiff_values[i].tag == e->tag && tiff_values[i].value == v) {
+            g_strlcpy (buf, _(tiff_values[i].name), size);
+            return buf;
+         }
+   }
+   return exif_entry_get_value (e, buf, size);
+}
+
+
 static void
 exif_view_content_list_set_data (GtkWidget *clist,
                                  ExifContent *content,
                                  ExifIfd ifd)
 {
    const gchar *text[2];
-   gchar value[1024];
+   gchar value[1024], tag[16];
    GListStore *store;
    guint i;
 
@@ -99,7 +157,13 @@ exif_view_content_list_set_data (GtkWidget *clist,
       text[0] = exif_tag_get_title_in_ifd (content->entries[i]->tag, ifd);
       if (!text[0])
          text[0] = exif_tag_get_name (content->entries[i]->tag);
-      text[1] = exif_entry_get_value (content->entries[i], value, sizeof (value));
+      if (!text[0] && content->entries[i]->tag == 0x0129)
+         text[0] = _("Page Number");
+      if (!text[0]) {   /* a tag libexif does not know */
+         g_snprintf (tag, sizeof (tag), "0x%04x", content->entries[i]->tag);
+         text[0] = tag;
+      }
+      text[1] = entry_value (content->entries[i], value, sizeof (value));
       {
          GimvRow *row = gimv_row_new (N_COLUMN, G_TYPE_STRING, G_TYPE_STRING);
 
@@ -302,7 +366,11 @@ exif_view_create (const gchar *filename, GtkWindow *parent)
       GtkWidget *scrolledwin, *clist;
 
       /* scrolled window & clist */
-      label = gtk_label_new (_(exif_ifd_get_name(i)));
+      /* "0", "1": the image, and its thumbnail (the picture is in the
+       * Thumbnail tab) */
+      label = gtk_label_new (i == EXIF_IFD_0 ? _("Image")
+                             : i == EXIF_IFD_1 ? _("Thumbnail Info")
+                             : _(exif_ifd_get_name(i)));
       scrolledwin = gimv_scrolled_window_new (NULL, NULL);
       gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW(scrolledwin),
                                       GTK_POLICY_NEVER, GTK_POLICY_ALWAYS);

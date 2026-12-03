@@ -19,6 +19,32 @@
 #ifdef ENABLE_GEXIV2
 #  include <gexiv2/gexiv2.h>
 
+/* PhotometricInterpretation (white or black is 0 ...) of a TIFF file: Exiv2
+ * leaves it out of the EXIF data it makes (as a JPEG has it) */
+static void
+add_photometric (ExifData *ed, GExiv2Metadata *m)
+{
+   const gchar *key = "Exif.Image.PhotometricInterpretation";
+   ExifEntry *e;
+   glong v;
+
+   if (!ed->ifd[EXIF_IFD_0] || !gexiv2_metadata_try_has_tag (m, key, NULL)
+       || exif_content_get_entry (ed->ifd[EXIF_IFD_0], EXIF_TAG_PHOTOMETRIC_INTERPRETATION))
+      return;
+   v = gexiv2_metadata_try_get_tag_long (m, key, NULL);
+   if (v < 0 || v > 0xffff) return;
+
+   e = exif_entry_new ();
+   exif_content_add_entry (ed->ifd[EXIF_IFD_0], e);
+   exif_entry_initialize (e, EXIF_TAG_PHOTOMETRIC_INTERPRETATION);
+   if (e->data && e->size >= 2 && e->format == EXIF_FORMAT_SHORT)
+      exif_set_short (e->data, exif_data_get_byte_order (ed), (ExifShort) v);
+   else
+      exif_content_remove_entry (ed->ifd[EXIF_IFD_0], e);
+   exif_entry_unref (e);
+}
+
+
 /* the EXIF data Exiv2 finds in the file (a TIFF structure) given to libexif
  * as the APP1 segment of a JPEG has it ("Exif\0\0" first) */
 static ExifData *
@@ -39,7 +65,6 @@ exiv2_exif_data (const gchar *path)
    m = gexiv2_metadata_new ();
    if (gexiv2_metadata_open_path (m, path, NULL) && gexiv2_metadata_has_exif (m))
       bytes = gexiv2_metadata_get_exif_data (m, GEXIV2_BYTE_ORDER_LITTLE, NULL);
-   g_object_unref (m);
 
    if (bytes) {
       gsize len;
@@ -53,11 +78,16 @@ exiv2_exif_data (const gchar *path)
           * for (a made up resolution of 72 dpi, ...) */
          ed = exif_data_new ();
          exif_data_unset_option (ed, EXIF_DATA_OPTION_FOLLOW_SPECIFICATION);
+         /* and the tags of a TIFF file the EXIF of a JPEG does not have
+          * (PhotometricInterpretation, StripOffsets ...) kept */
+         exif_data_unset_option (ed, EXIF_DATA_OPTION_IGNORE_UNKNOWN_TAGS);
          exif_data_load_data (ed, buf, len + 6);
          g_free (buf);
+         add_photometric (ed, m);
       }
       g_bytes_unref (bytes);
    }
+   g_object_unref (m);
    return ed;
 }
 #endif /* ENABLE_GEXIV2 */

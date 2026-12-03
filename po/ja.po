@@ -8918,3 +8918,119 @@ msgstr "TIFF のページ"
 #: plugins/archiver/tiff-pages.c
 msgid "Opens a TIFF file of several pages as an archive of its pages"
 msgstr "複数ページの TIFF をページの書庫として開きます"
+
+#: src/exif_view.c
+msgid "Thumbnail Info"
+msgstr "サムネイル情報"
+
+#: src/exif_view.c
+msgid "CCITT 1D (Modified Huffman)"
+msgstr "CCITT 1D (MH 符号)"
+
+#: src/exif_view.c
+msgid "CCITT Group 3 (fax)"
+msgstr "CCITT G3 (FAX)"
+
+#: src/exif_view.c
+msgid "CCITT Group 4 (fax)"
+msgstr "CCITT G4 (FAX)"
+
+#: src/exif_view.c
+msgid "JBIG (black and white)"
+msgstr "JBIG (白黒)"
+
+#: src/exif_view.c
+msgid "JBIG (color)"
+msgstr "JBIG (カラー)"
+
+#: src/exif_view.c
+msgid "Deflate/ZIP compression"
+msgstr "Deflate/ZIP 圧縮"
+
+#: src/exif_view.c
+msgid "JBIG"
+msgstr "JBIG"
+
+#: src/exif_view.c
+msgid "JPEG 2000"
+msgstr "JPEG 2000"
+
+#: src/exif_view.c
+msgid "Lossy JPEG (DNG)"
+msgstr "非可逆 JPEG (DNG)"
+
+#: src/exif_view.c
+msgid "LZMA"
+msgstr "LZMA"
+
+#: src/exif_view.c
+msgid "Zstandard"
+msgstr "Zstandard"
+
+#: src/exif_view.c
+msgid "WebP"
+msgstr "WebP"
+
+#: src/exif_view.c
+msgid "JPEG XL"
+msgstr "JPEG XL"
+
+#: src/exif_view.c
+msgid "Black and white or gray (0 is white)"
+msgstr "白黒・グレー (0 が白)"
+
+#: src/exif_view.c
+msgid "Black and white or gray (0 is black)"
+msgstr "白黒・グレー (0 が黒)"
+
+#: src/exif_view.c
+msgid "Palette"
+msgstr "パレット"
+
+#: src/exif_view.c
+msgid "Transparency mask"
+msgstr "透明マスク"
+
+#: src/exif_view.c
+msgid "CMYK"
+msgstr "CMYK"
+
+#: src/exif_view.c
+msgid "CIE L*a*b*"
+msgstr "CIE L*a*b*"
+
+#: src/exif_view.c
+msgid "ICC L*a*b*"
+msgstr "ICC L*a*b*"
+
+#: src/exif_view.c
+msgid "ITU L*a*b*"
+msgstr "ITU L*a*b*"
+
+#: src/exif_view.c
+msgid "Color filter array (raw)"
+msgstr "カラーフィルター配列 (RAW)"
+
+#: src/exif_view.c
+msgid "LogL"
+msgstr "LogL"
+
+#: src/exif_view.c
+msgid "LogLuv"
+msgstr "LogLuv"
+
+#: src/exif_view.c
+msgid "Linear raw"
+msgstr "リニア RAW"
+
+#: src/exif_view.c
+msgid "Chunky (the colors of a pixel together)"
+msgstr "チャンキー (画素ごとに色をまとめる)"
+
+#: src/exif_view.c
+msgid "Planar (each color apart)"
+msgstr "プレーン (色ごとに分ける)"
+
+#: src/exif_view.c
+msgid "Page Number"
+msgstr "ページ番号"

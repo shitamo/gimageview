@@ -245,6 +245,11 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Show EXIF Data...: the compressions (CCITT Group 4 ...), the colors
+	  (PhotometricInterpretation, which Exiv2 left out) and the planar
+	  configuration of TIFF files by name, where libexif told an "internal
+	  error" or the wrong one; the tabs "0" and "1" are Image and Thumbnail
+	  Info.
 	* Show EXIF Data... works on an image in an archive (a page of a TIFF
 	  file of several pages too): it is taken out first.
 	* A TIFF file of several pages opens as an archive of its pages (with
