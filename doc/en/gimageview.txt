@@ -210,8 +210,12 @@ GImageView has the following features.
 
      □ 7z (CB7)
 
-     □ TIFF files of several pages (libtiff: the pages are listed as 001.png,
-       002.png ...; a TIFF file of one page is an image as usual)
+     □ TIFF files of several pages (libtiff). They open as a list of their
+       pages, as an archive does, the pages named 001.png, 002.png ...; a page
+       is converted to PNG when it is opened. A TIFF file of only one page is
+       not an archive and is not converted: it is shown as it is, as one image
+       (one thumbnail in the list; a double click opens it in the image
+       window).
 
     Archives are expanded as virtual directories. In the GTK 4 version,
     archives are read with libarchive (external commands such as lha and unzip

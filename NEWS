@@ -247,8 +247,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	  button "back", for one): back up from among thousands of folders.
 	* A TIFF file of several pages opens as an archive of its pages (with
 	  libtiff; gdk-pixbuf reads only the first page): its pages are listed
-	  as 001.png ..., and the first page is its cover.  A TIFF file of one
-	  page stays an image.
+	  as 001.png ..., a page is converted to PNG when it is opened, and the
+	  first page is its cover.  A TIFF file of only one page is shown as it
+	  is, as one image, not converted.
 	* People tab: "Maybe These People" at the top, the guesses of every
 	  person who has some (seen with the groups below closed too).
 	* Date, tag, people and bookmark tabs: Close the Group in the right
