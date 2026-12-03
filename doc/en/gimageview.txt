@@ -211,11 +211,14 @@ GImageView has the following features.
      □ 7z (CB7)
 
      □ TIFF files of several pages (libtiff). They open as a list of their
-       pages, as an archive does, the pages named 001.png, 002.png ...; a page
-       is converted to PNG when it is opened. A TIFF file of only one page is
-       not an archive and is not converted: it is shown as it is, as one image
-       (one thumbnail in the list; a double click opens it in the image
-       window).
+       pages, as an archive does, the pages named 001.tif, 002.tif ... When a
+       page is opened it is taken out as a TIFF file of that page alone: its
+       data is copied as it is, not converted, so the 16 bit samples, the
+       colors (CMYK ...), the compression, the resolution, the ICC profile and
+       XMP stay as they were (EXIF does not). Only a page compressed with the
+       old JPEG is drawn again, into 8 bit RGB. A TIFF file of only one page
+       is not an archive: it is shown as it is, as one image (one thumbnail in
+       the list; a double click opens it in the image window).
 
     Archives are expanded as virtual directories. In the GTK 4 version,
     archives are read with libarchive (external commands such as lha and unzip
