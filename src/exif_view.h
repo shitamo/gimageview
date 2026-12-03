@@ -40,6 +40,9 @@ typedef struct ExifView_Tag
 
 ExifView *exif_view_create_window (const gchar *filename,
                                    GtkWindow   *parent);
+ExifView *exif_view_create_window_for_info
+                                  (GimvImageInfo *info,
+                                   GtkWindow     *parent);
 ExifView *exif_view_create        (const gchar *filename,
                                    GtkWindow   *parent);
 

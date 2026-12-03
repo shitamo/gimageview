@@ -2052,8 +2052,7 @@ cb_exif (GimvImageWin *iw, guint action, GimvMenuItem *menuitem)
    g_return_if_fail (GIMV_IS_IMAGE_WIN(iw));
 
    if (iw->iv->info)
-      exif_view_create_window (gimv_image_info_get_path (iw->iv->info),
-                               GTK_WINDOW (iw));
+      exif_view_create_window_for_info (iw->iv->info, GTK_WINDOW (iw));
 }
 #endif /* ENABLE_EXIF */
 

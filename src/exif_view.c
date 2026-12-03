@@ -30,6 +30,7 @@
 
 #include "exif_view.h"
 #include "gimv_image.h"
+#include "gimv_image_info.h"
 #include "gimv_io_mem.h"
 #include "gtkutils.h"
 #include "gimv_icon_stock.h"
@@ -118,8 +119,9 @@ exif_view_content_list_set_data (GtkWidget *clist,
  *   Public Functions.
  *
  ******************************************************************************/
-ExifView *
-exif_view_create_window (const gchar *filename, GtkWindow *parent)
+/* the EXIF data of filename, the window titled with name */
+static ExifView *
+create_window (const gchar *filename, const gchar *name, GtkWindow *parent)
 {
    ExifView *ev;
    GtkWidget *button;
@@ -135,7 +137,7 @@ exif_view_create_window (const gchar *filename, GtkWindow *parent)
       gtk_window_set_transient_for (GTK_WINDOW (ev->window), parent);
    else
       gimv_window_set_default_transient (GTK_WINDOW (ev->window));
-   g_snprintf (buf, BUF_SIZE, _("%s EXIF data"), filename);
+   g_snprintf (buf, BUF_SIZE, _("%s EXIF data"), name);
    gtk_window_set_title (GTK_WINDOW (ev->window), buf); 
    gtk_window_set_default_size (GTK_WINDOW (ev->window), 500, 400);
 
@@ -158,6 +160,40 @@ exif_view_create_window (const gchar *filename, GtkWindow *parent)
 
    gimv_icon_stock_set_window_icon (ev->window, "gimv_icon");
 
+   return ev;
+}
+
+
+ExifView *
+exif_view_create_window (const gchar *filename, GtkWindow *parent)
+{
+   return create_window (filename, filename, parent);
+}
+
+
+/* the EXIF data of an image; one in an archive (a page of a TIFF file of
+ * several pages too) is taken out first, and the window is titled with
+ * the archive and its name in it */
+ExifView *
+exif_view_create_window_for_info (GimvImageInfo *info, GtkWindow *parent)
+{
+   ExifView *ev;
+   gchar *temp = NULL, *name = NULL;
+
+   g_return_val_if_fail (info, NULL);
+
+   if (gimv_image_info_need_temp_file (info)) {
+      temp = gimv_image_info_get_temp_file (info);
+      if (!temp) {
+         gtkutil_message_dialog (_("Error!"), _("EXIF data not found."), parent);
+         return NULL;
+      }
+      name = gimv_image_info_get_path_with_archive (info);
+   }
+   ev = create_window (temp ? temp : gimv_image_info_get_path (info),
+                       name ? name : gimv_image_info_get_path (info), parent);
+   g_free (name);
+   g_free (temp);
    return ev;
 }
 

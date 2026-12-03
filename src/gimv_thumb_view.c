@@ -887,8 +887,7 @@ cb_exif (GimvThumbView *tv, guint action, GimvMenuItem *menuitem)
    thumb = thumblist->data;
    if (!thumb) return;
 
-   exif_view_create_window (gimv_image_info_get_path (thumb->info),
-                            GTK_WINDOW (tv->tw));
+   exif_view_create_window_for_info (thumb->info, GTK_WINDOW (tv->tw));
 }
 #endif /* ENABLE_EXIF */
 
@@ -3448,11 +3447,9 @@ gimv_thumb_view_popup_menu (GimvThumbView *tv, GimvThumb *thumb,
 #else
       (void) format;
 #endif
-      if (g_list_length (thumblist) > 1
-          || tv->mode == GIMV_THUMB_VIEW_MODE_ARCHIVE)
-      {
+      /* in an archive the image is taken out first */
+      if (g_list_length (thumblist) > 1)
          gimv_menu_item_set_sensitive (menuitem, FALSE);
-      }
    }
 #endif /* ENABLE_EXIF */
 

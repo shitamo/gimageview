@@ -432,10 +432,117 @@ draw_page (TIFF *in, TIFF *out)
 }
 
 
+/* one tag of a custom directory (EXIF, GPS) copied, whatever its type */
+static void
+copy_custom_tag (TIFF *in, TIFF *out, uint32_t tag)
+{
+   const TIFFField *fi = TIFFFieldWithTag (in, tag);
+   TIFFDataType type;
+   gboolean real;
+
+   /* a tag libtiff does not know cannot be set in the other file */
+   if (!fi || TIFFFieldIsAnonymous (fi) || !TIFFFieldWithTag (out, tag)) return;
+   type = TIFFFieldDataType (fi);
+   real = type == TIFF_RATIONAL || type == TIFF_SRATIONAL
+          || type == TIFF_FLOAT || type == TIFF_DOUBLE;
+
+   if (TIFFFieldPassCount (fi)) {
+      void *data = NULL;
+      if (TIFFFieldSetGetCountSize (fi) == 4) {
+         uint32_t n = 0;
+         if (TIFFGetField (in, tag, &n, &data) && data) TIFFSetField (out, tag, n, data);
+      } else {
+         uint16_t n = 0;
+         if (TIFFGetField (in, tag, &n, &data) && data) TIFFSetField (out, tag, (int) n, data);
+      }
+   } else if (type == TIFF_ASCII) {
+      const char *str = NULL;
+      if (TIFFGetField (in, tag, &str) && str) TIFFSetField (out, tag, str);
+   } else if (TIFFFieldReadCount (fi) == 1) {
+      /* one value: given to TIFFSetField () as int, uint32, double */
+      switch (TIFFFieldSetGetSize (fi)) {
+      case 1: { uint8_t v;  if (TIFFGetField (in, tag, &v)) TIFFSetField (out, tag, (int) v); break; }
+      case 2: { uint16_t v; if (TIFFGetField (in, tag, &v)) TIFFSetField (out, tag, (int) v); break; }
+      case 4:
+         if (real) {
+            float v;
+            if (TIFFGetField (in, tag, &v)) TIFFSetField (out, tag, (double) v);
+         } else {
+            uint32_t v;
+            if (TIFFGetField (in, tag, &v)) TIFFSetField (out, tag, v);
+         }
+         break;
+      case 8:
+         if (real) {
+            double v;
+            if (TIFFGetField (in, tag, &v)) TIFFSetField (out, tag, v);
+         } else {
+            uint64_t v;
+            if (TIFFGetField (in, tag, &v)) TIFFSetField (out, tag, v);
+         }
+         break;
+      default:
+         break;
+      }
+   } else {
+      /* a fixed number of values (ExifVersion ...): an array */
+      void *data = NULL;
+      if (TIFFGetField (in, tag, &data) && data) TIFFSetField (out, tag, data);
+   }
+}
+
+
+/* the EXIF and GPS data of the page (the current directory dir of in)
+ * copied to out, whose page is written: each is a directory of its own,
+ * and the page points to it */
+static void
+copy_exif (TIFF *in, TIFF *out, tdir_t dir)
+{
+   static const struct {
+      ttag_t tag;
+      int  (*read)   (TIFF *, toff_t);
+      int  (*create) (TIFF *);
+   } kinds[] = {
+      {TIFFTAG_EXIFIFD, TIFFReadEXIFDirectory, TIFFCreateEXIFDirectory},
+      {TIFFTAG_GPSIFD,  TIFFReadGPSDirectory,  TIFFCreateGPSDirectory},
+   };
+   uint64_t from[2] = {0, 0}, to[2] = {0, 0};
+   guint k;
+   gboolean any = FALSE;
+
+   for (k = 0; k < G_N_ELEMENTS (kinds); k++)
+      TIFFGetField (in, kinds[k].tag, &from[k]);
+   if (!from[0] && !from[1]) return;
+
+   for (k = 0; k < G_N_ELEMENTS (kinds); k++) {
+      gint i, n;
+
+      /* TIFFCreate*Directory () gives 0 when done */
+      if (!from[k] || !kinds[k].read (in, from[k]) || kinds[k].create (out) != 0)
+         continue;
+      n = TIFFGetTagListCount (in);
+      for (i = 0; i < n; i++)
+         copy_custom_tag (in, out, TIFFGetTagListEntry (in, i));
+      if (TIFFWriteCustomDirectory (out, &to[k]))
+         any = TRUE;
+      else
+         to[k] = 0;
+   }
+   TIFFSetDirectory (in, dir);
+
+   /* the page again, pointing to them (written again at the close) */
+   if (any && TIFFSetDirectory (out, 0)) {
+      for (k = 0; k < G_N_ELEMENTS (kinds); k++)
+         if (to[k]) TIFFSetField (out, kinds[k].tag, to[k]);
+   }
+}
+
+
 /* the page (the current directory of in) written to path as a TIFF file of
  * that page alone: its data copied as it is (the bits, the colors, the
  * compression, the resolution, ICC, XMP ...), or drawn when it cannot be
- * copied.  gdk-pixbuf reads it as the first page. */
+ * copied; its EXIF and GPS data too.  gdk-pixbuf reads it as the first
+ * page. */
 static gboolean
 write_page (TIFF *in, const gchar *path)
 {
@@ -474,6 +581,7 @@ write_page (TIFF *in, const gchar *path)
          out = TIFFOpen (tmp, "w");
          ok = out && draw_page (in, out) && TIFFWriteDirectory (out);
       }
+      if (ok) copy_exif (in, out, TIFFCurrentDirectory (in));
       if (out) TIFFClose (out);
    }
    TIFFSetWarningHandler (old_warn);
