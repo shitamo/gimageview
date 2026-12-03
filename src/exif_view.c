@@ -305,6 +305,9 @@ exif_view_get_thumbnail (ExifData *edata)
 
    image = gtk_picture_new_for_paintable (GDK_PAINTABLE (pixmap));
    gtk_picture_set_can_shrink (GTK_PICTURE (image), FALSE);
+   /* at its own size (a GtkPicture fills the tab: a thumbnail of 160x120
+    * was shown blown up) */
+   gtk_picture_set_content_fit (GTK_PICTURE (image), GTK_CONTENT_FIT_SCALE_DOWN);
 
    if (pixmap)
       g_object_unref (pixmap);
