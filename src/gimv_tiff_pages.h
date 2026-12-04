@@ -27,4 +27,8 @@ guint    gimv_tiff_pages_count (const gchar *path, guint max);
  * tab); remembered by the path, the size and the time of the file */
 gboolean gimv_tiff_pages_many  (const gchar *path);
 
+/* the pages of a TIFF file of two or more pages (0 for one page, or not
+   a TIFF file); remembered as gimv_tiff_pages_many () */
+guint    gimv_tiff_pages_number (const gchar *path);
+
 #endif /* __GIMV_TIFF_PAGES_H__ */

@@ -245,6 +245,12 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* An archive is told from an image: its cover and its small icon have
+	  a mark of stacked sheets (a TIFF file of several pages the number of
+	  its pages, "12p"), the image size of the detail view says "Archive
+	  file" or "12 pages", and the mouse menu says "Open the Archive" or
+	  "Open the 12 Pages".  Open the First Page in New Window opens the
+	  first page of a TIFF file of several pages as the TIFF file it is.
 	* Show EXIF Data...: the compressions (CCITT Group 4 ...), the colors
 	  (PhotometricInterpretation, which Exiv2 left out) and the planar
 	  configuration of TIFF files by name, where libexif told an "internal

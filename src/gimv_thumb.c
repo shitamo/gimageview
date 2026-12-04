@@ -42,9 +42,12 @@
 #include "gimv_orient.h"
 #include "gimv_thumb_cache.h"
 #include "gimv_thumb_view.h"
+#include "gimv_tiff_pages.h"
 #ifdef ENABLE_EXIF
 #  include "gimv_exif.h"
 #endif
+
+#include <pango/pangocairo.h>
 
 
 static void gimv_thumb_destroy    (GimvObject *obj);
@@ -226,6 +229,137 @@ cb_loader_progress_update (GimvImageLoader *loader, GimvThumb *thumb)
 }
 
 
+
+/******************************************************************************
+ *
+ *   the mark of an archive (its cover is an image of it: told from an image)
+ *
+ ******************************************************************************/
+/* two sheets, one over the other, at x, y (the size of a sheet w x h) */
+static void
+draw_sheets (cairo_t *cr, gdouble x, gdouble y, gdouble w, gdouble h, gdouble line)
+{
+   gint i;
+
+   cairo_set_line_width (cr, line);
+   for (i = 1; i >= 0; i--) {
+      gdouble d = i * w * 0.3;
+      cairo_rectangle (cr, x + d + line / 2, y + line / 2 + w * 0.3 - d,
+                       w - line, h - line);
+      cairo_set_source_rgb (cr, 1, 1, 1);
+      cairo_fill_preserve (cr);
+      cairo_set_source_rgb (cr, 0.2, 0.2, 0.2);
+      cairo_stroke (cr);
+   }
+}
+
+
+/* the texture with the mark drawn on it; text: the pages, or NULL */
+static GdkTexture *
+texture_marked (GdkTexture *texture, const gchar *text, gboolean small)
+{
+   gint w = gdk_texture_get_width (texture), h = gdk_texture_get_height (texture);
+   cairo_surface_t *surface;
+   cairo_t *cr;
+   GBytes *bytes;
+   GdkTexture *marked;
+   gsize stride;
+
+   if (w < 8 || h < 8) return NULL;
+   surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
+   gdk_texture_download (texture, cairo_image_surface_get_data (surface),
+                         cairo_image_surface_get_stride (surface));
+   cairo_surface_mark_dirty (surface);
+   cr = cairo_create (surface);
+
+   if (small) {
+      /* the icon of a list: the sheets only, in its corner */
+      gdouble s = MIN (w, h) * 0.5;
+      draw_sheets (cr, w - s * 1.3, h - s * 1.3, s, s, 1);
+   } else {
+      gdouble pad = MAX (2, MIN (w, h) / 32.0);
+      gdouble sheet = MAX (8, MIN (w, h) / 7.0);
+      gdouble tw = 0, th = sheet * 1.3, bw, bh, bx, by;
+      PangoLayout *layout = NULL;
+
+      if (text) {
+         PangoFontDescription *font = pango_font_description_from_string ("Sans Bold");
+         PangoRectangle ink, logical;
+
+         pango_font_description_set_absolute_size (font, sheet * 1.1 * PANGO_SCALE);
+         layout = pango_cairo_create_layout (cr);
+         pango_layout_set_font_description (layout, font);
+         pango_layout_set_text (layout, text, -1);
+         pango_layout_get_pixel_extents (layout, &ink, &logical);
+         tw = logical.width + pad;
+         th = MAX (th, logical.height);
+         pango_font_description_free (font);
+      }
+      bw = pad * 2 + sheet * 1.3 + tw;
+      bh = pad * 2 + th;
+      if (bw > w) bw = w;
+      bx = w - bw - pad;
+      by = h - bh - pad;
+      if (bx < 0) bx = 0;
+      if (by < 0) by = 0;
+
+      /* a dark plate, rounded */
+      cairo_new_sub_path (cr);
+      cairo_arc (cr, bx + bw - pad, by + pad, pad, -G_PI / 2, 0);
+      cairo_arc (cr, bx + bw - pad, by + bh - pad, pad, 0, G_PI / 2);
+      cairo_arc (cr, bx + pad, by + bh - pad, pad, G_PI / 2, G_PI);
+      cairo_arc (cr, bx + pad, by + pad, pad, G_PI, G_PI * 1.5);
+      cairo_close_path (cr);
+      cairo_set_source_rgba (cr, 0, 0, 0, 0.7);
+      cairo_fill (cr);
+
+      draw_sheets (cr, bx + pad, by + (bh - sheet * 1.3) / 2, sheet, sheet, 1);
+      if (layout) {
+         PangoRectangle logical;
+         pango_layout_get_pixel_extents (layout, NULL, &logical);
+         cairo_set_source_rgb (cr, 1, 1, 1);
+         cairo_move_to (cr, bx + pad * 2 + sheet * 1.3, by + (bh - logical.height) / 2);
+         pango_cairo_show_layout (cr, layout);
+         g_object_unref (layout);
+      }
+   }
+
+   cairo_destroy (cr);
+   cairo_surface_flush (surface);
+   stride = cairo_image_surface_get_stride (surface);
+   bytes = g_bytes_new (cairo_image_surface_get_data (surface), stride * h);
+   marked = gdk_memory_texture_new (w, h, GDK_MEMORY_DEFAULT, bytes, stride);
+   g_bytes_unref (bytes);
+   cairo_surface_destroy (surface);
+   return marked;
+}
+
+
+/* the cover of an archive marked so (a TIFF file of pages: their number) */
+static void
+mark_archive (GimvThumb *thumb)
+{
+   const gchar *path = gimv_image_info_get_path (thumb->info);
+   guint pages = gimv_tiff_pages_number (path);
+   gchar *text = NULL;
+   GdkTexture *marked;
+
+   if (pages)
+      /* TRANSLATORS: the pages of a TIFF file, on its thumbnail (small) */
+      text = g_strdup_printf (_("%up"), pages);
+
+   if (thumb->thumbnail && (marked = texture_marked (thumb->thumbnail, text, FALSE))) {
+      g_object_unref (thumb->thumbnail);
+      thumb->thumbnail = marked;
+   }
+   if (thumb->icon && (marked = texture_marked (thumb->icon, NULL, TRUE))) {
+      g_object_unref (thumb->icon);
+      thumb->icon = marked;
+   }
+   g_free (text);
+}
+
+
 static GimvImage *image_for_display (GimvImage *image, GimvImageInfo *info);
 
 static void
@@ -335,6 +469,8 @@ create_thumbnail (GimvThumb *thumb, gint thumbsize,
                        &thumb->icon_mask,
                        NULL,
                        NULL);
+      if (gimv_image_info_is_archive (info))
+         mark_archive (thumb);
 
       gimv_image_unref  (imdisp);
       imdisp = NULL;
@@ -548,6 +684,8 @@ gimv_thumb_set_image (GimvThumb *thumb, gint thumb_size, GimvImage *image,
    store_thumbnail (imdisp, thumb_size, &thumb->thumbnail, &thumb->thumbnail_mask,
                     &thumb->thumb_width, &thumb->thumb_height);
    store_thumbnail (imdisp, ICON_SIZE, &thumb->icon, &thumb->icon_mask, NULL, NULL);
+   if (gimv_image_info_is_archive (info))
+      mark_archive (thumb);
 
    if (thumb->thumbnail && imcache) {
       gchar *label;

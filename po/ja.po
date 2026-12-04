@@ -9034,3 +9034,33 @@ msgstr "プレーン (色ごとに分ける)"
 #: src/exif_view.c
 msgid "Page Number"
 msgstr "ページ番号"
+
+#. TRANSLATORS: the pages of a TIFF file, on its thumbnail (small)
+#: src/gimv_thumb.c
+#, c-format
+msgid "%up"
+msgstr "%uP"
+
+#: src/gimv_thumb_view.c
+msgid "/Open the _First Page in New Window"
+msgstr "/1 ページ目を新規ウィンドウで開く(_F)"
+
+#: src/gimv_thumb_view.c
+#, c-format
+msgid "_Open the %'u Page"
+msgid_plural "_Open the %'u Pages"
+msgstr[0] "%'u ページを開く(_O)"
+
+#: src/gimv_thumb_view.c
+msgid "_Open the Archive"
+msgstr "書庫を開く(_O)"
+
+#: plugins/thumbnail_view/detailview.c
+#, c-format
+msgid "%'u page"
+msgid_plural "%'u pages"
+msgstr[0] "%'u ページ"
+
+#: plugins/thumbnail_view/detailview.c
+msgid "Archive file"
+msgstr "書庫"

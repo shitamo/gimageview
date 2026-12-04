@@ -218,7 +218,12 @@ GImageView has the following features.
        XMP, EXIF and GPS stay as they were. Only a page compressed with the
        old JPEG is drawn again, into 8 bit RGB. A TIFF file of only one page
        is not an archive: it is shown as it is, as one image (one thumbnail in
-       the list; a double click opens it in the image window).
+       the list; a double click opens it in the image window). The thumbnail
+       of a TIFF file of several pages has a mark of stacked sheets and the
+       number of the pages ("12p") at its lower right, and the "Image size" of
+       the detail view says "12 pages", so it is told from a TIFF file of one
+       page. "Open the First Page in New Window" of its mouse menu opens its
+       first page as the TIFF file it is.
 
     Archives are expanded as virtual directories. In the GTK 4 version,
     archives are read with libarchive (external commands such as lha and unzip
@@ -2184,7 +2189,16 @@ applies to all selected images.
 
 Open
     Exists only when the menu is shown on a directory or an archive. Opens the
-    thumbnails of that directory or archive.
+    thumbnails of that directory or archive. On an archive the item is named
+    "Open the Archive", and on a TIFF file of several pages it is named with
+    their number, such as "Open the 12 Pages", so that it is told from an
+    image (an archive has no "Open in New Window" or "Open in Shared Window").
+
+Open the First Page in New Window
+    Exists only when the menu is shown on a TIFF file of several pages. Opens
+    its first page, as the TIFF file it is, in a new image window, without the
+    list of the pages (as "Open in New Window" does for a TIFF file of one
+    page).
 
 Open in New Window
     Opens the selected images, each in a new image window. When several are
@@ -2899,8 +2913,13 @@ Show/Hide
     the start, the first by name of the images gone over is the cover, and
     after 3 seconds or 256 MB unpacked the cover is the best so far (of a big
     solid archive, one of its first images). The cover of a TIFF file of
-    several pages is its first page. One with no cover found keeps its icon
-    and is not looked at again in that run. ".." (the parent) keeps its icon.
+    several pages is its first page. The cover of an archive has a mark of
+    stacked sheets at its lower right, so that it is told from an image (a
+    TIFF file of several pages has the number of its pages too, such as
+    "12p"). The small icons of the detail view have the same mark, and the
+    "Image size" says "Archive file" for an archive and "12 pages" for a TIFF
+    file of several pages. One with no cover found keeps its icon and is not
+    looked at again in that run. ".." (the parent) keeps its icon.
 
 Default display mode
     The default display mode of the thumbnail window. It can be set when Save
@@ -4602,6 +4621,12 @@ How duplicates are found
 
  ・ Show EXIF Data... names the compressions (CCITT Group 4 ...) and the
     colors of TIFF files; the tabs "0" and "1" are Image and Thumbnail Info.
+
+ ・ An archive is told from an image: a mark of stacked sheets on its
+    thumbnail and icon (with the number of the pages of a TIFF file), "Archive
+    file" or "12 pages" as the image size of the detail view, "Open the
+    Archive" or "Open the 12 Pages" in the mouse menu. Open the First Page in
+    New Window for a TIFF file of several pages.
 
  ・ Sort File List: each tab its own order; an archive opens by name.
 

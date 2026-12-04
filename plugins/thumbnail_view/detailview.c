@@ -36,6 +36,7 @@
 #include "gimv_plugin.h"
 #include "gimv_thumb.h"
 #include "gimv_thumb_view.h"
+#include "gimv_tiff_pages.h"
 
 static GimvThumbViewPlugin detailview_modes[] =
 {
@@ -532,6 +533,13 @@ column_data_image_size (GimvThumb *thumb)
 {
    if (!thumb) return NULL;
 
+   /* an archive: not an image (a TIFF file of pages: their number) */
+   if (gimv_image_info_is_archive (thumb->info)) {
+      guint pages = gimv_tiff_pages_number (gimv_image_info_get_path (thumb->info));
+      if (pages)
+         return g_strdup_printf (ngettext ("%'u page", "%'u pages", pages), pages);
+      return g_strdup (_("Archive file"));
+   }
 
    if (thumb->info->width > 0 && thumb->info->height > 0)
       return g_strdup_printf ("%d x %d", thumb->info->width, thumb->info->height);

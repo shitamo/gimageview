@@ -164,7 +164,8 @@ DONE:
 typedef struct {
    off_t    size;
    time_t   mtime;
-   gboolean many;
+   guint    pages;   /* counted up to 2, or all of them */
+   gboolean all;
 } Known;
 
 
@@ -172,26 +173,30 @@ G_LOCK_DEFINE_STATIC (known);
 static GHashTable *known = NULL;   /* path -> Known */
 
 
-gboolean
-gimv_tiff_pages_many (const gchar *path)
+/* the pages, remembered by the path, the size and the time of the file;
+   all: all of them counted, or only up to 2 */
+static guint
+known_pages (const gchar *path, gboolean all)
 {
    GStatBuf st;
    Known *k;
-   gboolean many;
+   guint pages;
 
-   if (!gimv_tiff_pages_ext (path)) return FALSE;
-   if (g_stat (path, &st) != 0 || !S_ISREG (st.st_mode)) return FALSE;
+   if (!gimv_tiff_pages_ext (path)) return 0;
+   if (g_stat (path, &st) != 0 || !S_ISREG (st.st_mode)) return 0;
 
    G_LOCK (known);
    k = known ? g_hash_table_lookup (known, path) : NULL;
-   if (k && k->size == st.st_size && k->mtime == st.st_mtime) {
-      many = k->many;
+   if (k && k->size == st.st_size && k->mtime == st.st_mtime
+       && (k->all || !all || k->pages < 2))
+   {
+      pages = k->pages;
       G_UNLOCK (known);
-      return many;
+      return pages;
    }
    G_UNLOCK (known);
 
-   many = gimv_tiff_pages_count (path, 2) >= 2;
+   pages = gimv_tiff_pages_count (path, all ? 0 : 2);
 
    G_LOCK (known);
    if (!known)
@@ -199,9 +204,26 @@ gimv_tiff_pages_many (const gchar *path)
    k = g_new (Known, 1);
    k->size = st.st_size;
    k->mtime = st.st_mtime;
-   k->many = many;
+   k->pages = pages;
+   k->all = all;
    g_hash_table_replace (known, g_strdup (path), k);
    G_UNLOCK (known);
 
-   return many;
+   return pages;
+}
+
+
+gboolean
+gimv_tiff_pages_many (const gchar *path)
+{
+   return known_pages (path, FALSE) >= 2;
+}
+
+
+guint
+gimv_tiff_pages_number (const gchar *path)
+{
+   guint pages = known_pages (path, TRUE);
+
+   return pages >= 2 ? pages : 0;
 }

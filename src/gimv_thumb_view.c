@@ -49,6 +49,7 @@
 #include "gimv_thumb_cache.h"
 #include "gimv_bookmark_edit.h"
 #include "gimv_thumb_view.h"
+#include "gimv_tiff_pages.h"
 #include "gimv_rename_files.h"
 #include "gimv_books.h"
 #ifdef ENABLE_INDEX
@@ -261,6 +262,7 @@ static GimvMenuEntry thumb_button_popup_items [] =
 {
    {N_("/_Open"),                     NULL,  cb_open_image,    GIMV_THUMB_VIEW_OPEN_IMAGE_AUTO,        NULL},
    {N_("/Open in New _Window"),       NULL,  cb_open_image,    GIMV_THUMB_VIEW_OPEN_IMAGE_NEW_WIN,     NULL},
+   {N_("/Open the _First Page in New Window"), NULL, cb_open_image, GIMV_THUMB_VIEW_OPEN_IMAGE_FIRST_PAGE, NULL},
    {N_("/Open in S_hared Window"),    NULL,  cb_open_image,    GIMV_THUMB_VIEW_OPEN_IMAGE_SHARED_WIN,  NULL},
    {N_("/Open the _Folder"),          NULL,  cb_open_folder,   0,           NULL},
 #ifdef ENABLE_INDEX
@@ -3201,9 +3203,11 @@ gimv_thumb_view_open_image (GimvThumbView *tv, GimvThumb *thumb, gint type)
       }
    }
 
-   /* open archive */
+   /* open archive (a TIFF file of pages: its first page asked for) */
    ext = fr_archive_utils_get_file_name_ext (filename);
-   if (ext) {
+   if (ext && type == GIMV_THUMB_VIEW_OPEN_IMAGE_FIRST_PAGE && gimv_tiff_pages_ext (filename)) {
+      type = GIMV_THUMB_VIEW_OPEN_IMAGE_NEW_WIN;
+   } else if (ext) {
       open_archive_images (filename, tw, NULL, LOAD_CACHE);
       g_free (filename);
       return;
@@ -3322,7 +3326,23 @@ gimv_thumb_view_popup_menu (GimvThumbView *tv, GimvThumb *thumb,
        && !gimv_image_info_is_archive (thumb->info))
    {
       gimv_menu_item_set_visible (menuitem, FALSE);
+   } else if (gimv_image_info_is_archive (thumb->info)) {
+      /* what is opened: told from an image (an archive looks like one) */
+      guint pages = gimv_tiff_pages_number (gimv_image_info_get_path (thumb->info));
+      gchar *label;
+
+      if (pages)
+         label = g_strdup_printf (ngettext ("_Open the %'u Page", "_Open the %'u Pages", pages),
+                                  pages);
+      else
+         label = g_strdup (_("_Open the Archive"));
+      gimv_menu_item_set_label (menuitem, label);
+      g_free (label);
    }
+
+   menuitem = gimv_menu_get_item (ifactory, "/Open the First Page in New Window");
+   if (!gimv_tiff_pages_number (gimv_image_info_get_path (thumb->info)))
+      gimv_menu_item_set_visible (menuitem, FALSE);
 
    menuitem = gimv_menu_get_item (ifactory, "/Open in New Window");
    if (gimv_image_info_is_dir (thumb->info)

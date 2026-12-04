@@ -73,6 +73,9 @@ check (const gchar *name, const gchar *ifds, gboolean be, gboolean big, gboolean
 
    g_assert_cmpuint (gimv_tiff_pages_count (path, 0), ==, pages);
    g_assert_cmpint (gimv_tiff_pages_many (path), ==, pages >= 2);
+   /* all of them counted after many () counted up to 2 (and kept) */
+   g_assert_cmpuint (gimv_tiff_pages_number (path), ==, pages >= 2 ? pages : 0);
+   g_assert_cmpuint (gimv_tiff_pages_number (path), ==, pages >= 2 ? pages : 0);
    g_unlink (path);
    g_free (path);
 }
@@ -104,6 +107,7 @@ test_not_tiff (void)
    g_assert_true (g_file_set_contents (path, "\x89PNG\r\n\x1a\n....", 12, NULL));
    g_assert_cmpuint (gimv_tiff_pages_count (path, 0), ==, 0);
    g_assert_false (gimv_tiff_pages_many (path));
+   g_assert_cmpuint (gimv_tiff_pages_number (path), ==, 0);
    g_unlink (path);
    g_assert_false (gimv_tiff_pages_many (path));   /* gone */
    g_free (path);
@@ -125,6 +129,7 @@ test_changed (void)
    g_free (path);
    path = make ("c.tif", "pppp", FALSE, FALSE, FALSE);   /* another size */
    g_assert_true (gimv_tiff_pages_many (path));
+   g_assert_cmpuint (gimv_tiff_pages_number (path), ==, 4);
    g_unlink (path);
    g_free (path);
 }

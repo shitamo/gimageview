@@ -36,6 +36,7 @@
 #include "gimv_thumb.h"
 #include "gimv_thumb_view.h"
 #include "gimv_comment.h"
+#include "gimv_tiff_pages.h"
 #include "gimv_image_view.h"
 #include "gimv_bookmark_edit.h"
 #ifdef ENABLE_INDEX
@@ -5260,7 +5261,9 @@ gimv_image_view_load_image_buf_start (GimvImageView *iv)
    if (!gimv_image_view_need_load (iv)) return;
 
 #warning FIXME!!
-   if (gimv_image_info_is_archive (iv->info)
+   /* a TIFF file of pages is an archive, and an image too (its first page) */
+   if ((gimv_image_info_is_archive (iv->info)
+        && !gimv_tiff_pages_ext (gimv_image_info_get_path (iv->info)))
        || gimv_image_info_is_movie (iv->info)
        || gimv_image_info_is_audio (iv->info))
    {
