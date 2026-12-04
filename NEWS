@@ -245,6 +245,10 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* The thumbnails and icons of folders and archives with no cover are the
+	  icons of the desktop icon theme (for an archive the one of its type),
+	  drawn at the size shown, not the old 48 pixel icons enlarged.
+	  The old icons are used when the theme has none.
 	* An archive is told from an image: its cover and its small icon have
 	  a mark of stacked sheets (a TIFF file of several pages the number of
 	  its pages, "12p"), the image size of the detail view says "Archive

@@ -2919,7 +2919,11 @@ Show/Hide
     "12p"). The small icons of the detail view have the same mark, and the
     "Image size" says "Archive file" for an archive and "12 pages" for a TIFF
     file of several pages. One with no cover found keeps its icon and is not
-    looked at again in that run. ".." (the parent) keeps its icon.
+    looked at again in that run. The icons of folders and archives are those
+    of the desktop icon theme (for an archive the icon of its type, lzh, 7z
+    and so on, if the theme has one), drawn at the size of the thumbnail;
+    GImageView's own icons only when the theme has none. ".." (the parent)
+    keeps its icon.
 
 Default display mode
     The default display mode of the thumbnail window. It can be set when Save
@@ -4627,6 +4631,10 @@ How duplicates are found
     file" or "12 pages" as the image size of the detail view, "Open the
     Archive" or "Open the 12 Pages" in the mouse menu. Open the First Page in
     New Window for a TIFF file of several pages.
+
+ ・ The icons of folders and archives with no cover come from the desktop icon
+    theme (for an archive the one of its type), drawn at the size shown
+    instead of an enlarged 48 pixel icon.
 
  ・ Sort File List: each tab its own order; an archive opens by name.
 

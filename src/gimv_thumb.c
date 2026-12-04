@@ -704,6 +704,112 @@ gimv_thumb_set_image (GimvThumb *thumb, gint thumb_size, GimvImage *image,
 }
 
 
+/******************************************************************************
+ *   the icons of a folder, an archive: the icon theme's, drawn at the size
+ *   shown (the XPM icons of old only when the theme has none)
+ ******************************************************************************/
+
+static GdkTexture *
+theme_icon_load (const gchar *name, gint size)
+{
+   static GHashTable *loaded = NULL;
+   GdkDisplay *display = gdk_display_get_default ();
+   GtkIconTheme *theme;
+   GtkIconPaintable *paintable;
+   GFile *file;
+   GdkPixbuf *pixbuf = NULL;
+   GdkTexture *texture = NULL;
+   gchar *key;
+
+   if (!display || size < 1) return NULL;
+   theme = gtk_icon_theme_get_for_display (display);
+   if (!gtk_icon_theme_has_icon (theme, name)) return NULL;
+
+   if (!loaded)
+      loaded = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+   key = g_strdup_printf ("%s@%d", name, size);
+   texture = g_hash_table_lookup (loaded, key);
+   if (texture) {
+      g_free (key);
+      return g_object_ref (texture);
+   }
+
+   paintable = gtk_icon_theme_lookup_icon (theme, name, NULL, size, 1,
+                                           GTK_TEXT_DIR_NONE, 0);
+   file = paintable ? gtk_icon_paintable_get_file (paintable) : NULL;
+   if (file) {
+      /* a file of the theme, or a resource: read as a stream either way */
+      GInputStream *in = G_INPUT_STREAM (g_file_read (file, NULL, NULL));
+      if (in) {
+         pixbuf = gdk_pixbuf_new_from_stream_at_scale (in, size, size, TRUE,
+                                                       NULL, NULL);
+         g_object_unref (in);
+      }
+      g_object_unref (file);
+   }
+   if (paintable) g_object_unref (paintable);
+
+   if (pixbuf) {
+      texture = gdk_texture_new_for_pixbuf (pixbuf);
+      g_object_unref (pixbuf);
+      g_hash_table_insert (loaded, key, g_object_ref (texture));
+   } else {
+      g_free (key);
+   }
+   return texture;
+}
+
+
+/* the icon of the file's type (application-x-lha, ...), else of an archive */
+static GdkTexture *
+theme_icon_archive (const gchar *path, gint size)
+{
+   gchar *type = g_content_type_guess (path, NULL, 0, NULL);
+   GIcon *gicon = type ? g_content_type_get_icon (type) : NULL;
+   GdkTexture *texture = NULL;
+
+   if (gicon && G_IS_THEMED_ICON (gicon)) {
+      const gchar *const *names = g_themed_icon_get_names (G_THEMED_ICON (gicon));
+      gint i;
+      for (i = 0; names && names[i] && !texture; i++)
+         texture = theme_icon_load (names[i], size);
+   }
+   if (!texture)
+      texture = theme_icon_load ("package-x-generic", size);
+
+   if (gicon) g_object_unref (gicon);
+   g_free (type);
+   return texture;
+}
+
+
+static void
+set_icon (GdkTexture **dest, GdkTexture *texture, const gchar *stock)
+{
+   if (!texture) {
+      GimvIcon *icon = gimv_icon_stock_get_icon (stock);
+      texture = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
+   }
+   *dest = texture;
+}
+
+
+/* the icons of a folder, of an archive (no cover) */
+static void
+load_type_icons (GimvThumb *thumb, gint thumb_size)
+{
+   const gchar *path = gimv_image_info_get_path (thumb->info);
+
+   if (gimv_image_info_is_dir (thumb->info)) {
+      set_icon (&thumb->thumbnail, theme_icon_load ("folder", thumb_size), "folder48");
+      set_icon (&thumb->icon, theme_icon_load ("folder", 16), "folder");
+   } else if (!thumb->thumbnail && gimv_image_info_is_archive (thumb->info)) {
+      set_icon (&thumb->thumbnail, theme_icon_archive (path, thumb_size), "archive");
+      set_icon (&thumb->icon, theme_icon_archive (path, 16), "small_archive");
+   }
+}
+
+
 gboolean
 gimv_thumb_load_quick (GimvThumb *thumb, gint thumb_size, ThumbLoadType type)
 {
@@ -721,24 +827,8 @@ gimv_thumb_load_quick (GimvThumb *thumb, gint thumb_size, ThumbLoadType type)
       if (gimv_thumb_async_cover_can (thumb)) return FALSE;
    }
 
-   /* if the file is directory */
-   if (gimv_image_info_is_dir (thumb->info)) {
-      GimvIcon *icon = gimv_icon_stock_get_icon ("folder48");
-      thumb->thumbnail      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->thumbnail_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-      icon = gimv_icon_stock_get_icon ("folder");
-      thumb->icon      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->icon_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-   }
-   /* if the file is archive */
-   if (!thumb->thumbnail && gimv_image_info_is_archive (thumb->info)) {
-      GimvIcon *icon = gimv_icon_stock_get_icon ("archive");
-      thumb->thumbnail      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->thumbnail_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-      icon = gimv_icon_stock_get_icon ("small_archive");
-      thumb->icon      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->icon_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-   }
+   /* a folder, an archive: the icon of its type */
+   load_type_icons (thumb, thumb_size);
    if (!thumb->thumbnail && type != CREATE_THUMB)
       load_thumbnail_cache (thumb, thumb_size);
    return thumb->thumbnail != NULL;
@@ -776,34 +866,8 @@ gimv_thumb_load (GimvThumb    *thumb,
       if (thumb->thumbnail) return TRUE;
    }
 
-   /* if the file is directory */
-   if (gimv_image_info_is_dir (thumb->info))
-   {
-      GimvIcon *icon;
-
-      icon = gimv_icon_stock_get_icon ("folder48");
-      thumb->thumbnail      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->thumbnail_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-
-      icon = gimv_icon_stock_get_icon ("folder");
-      thumb->icon      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->icon_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-   }
-
-   /* if the file is archive */
-   if (!thumb->thumbnail /* && conf.detect_filetype_by_ext */
-       &&  gimv_image_info_is_archive (thumb->info))
-   {
-      GimvIcon *icon;
-
-      icon = gimv_icon_stock_get_icon ("archive");
-      thumb->thumbnail      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->thumbnail_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-
-      icon = gimv_icon_stock_get_icon ("small_archive");
-      thumb->icon      = icon->pixmap ? g_object_ref (icon->pixmap) : NULL;
-      thumb->icon_mask = icon->mask ? g_object_ref (icon->mask) : NULL;
-   }
+   /* a folder, an archive: the icon of its type */
+   load_type_icons (thumb, thumb_size);
 
    /* load chache  */
    if (!thumb->thumbnail && type != CREATE_THUMB) {
