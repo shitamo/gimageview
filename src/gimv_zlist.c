@@ -1812,8 +1812,10 @@ gimv_zlist_moveto (GimvZList *list, gint index)
       adj = GIMV_SCROLLED(list)->h_adjustment;
       if (!adj) return;
 
-      if (cell_area.x < 0) {
-         adjustment_add_value (adj, cell_area.x);
+      /* a cell wider than the view: its start (the thumbnail) shown */
+      if (cell_area.x < 0
+          || cell_area.width > gtk_widget_get_width (GTK_WIDGET (list))) {
+         adjustment_add_value (adj, cell_area.x - list->cell_x_pad);
       } else if (cell_area.x + cell_area.width > gtk_widget_get_width (GTK_WIDGET (list))) {
          adjustment_add_value (adj,
                                (cell_area.x - gtk_adjustment_get_page_size (adj))
@@ -1825,8 +1827,9 @@ gimv_zlist_moveto (GimvZList *list, gint index)
       adj = GIMV_SCROLLED(list)->v_adjustment;
       if (!adj) return;
 
-      if (cell_area.y < 0) {
-         adjustment_add_value (adj, cell_area.y);
+      if (cell_area.y < 0
+          || cell_area.height > gtk_widget_get_height (GTK_WIDGET (list))) {
+         adjustment_add_value (adj, cell_area.y - list->cell_y_pad);
       } else if (cell_area.y + cell_area.height > gtk_widget_get_height (GTK_WIDGET (list))) {
          adjustment_add_value (adj,
                                (cell_area.y - gtk_adjustment_get_page_size (adj))
