@@ -575,7 +575,8 @@ fileutil_get_extention (const char *filename)
       return NULL;
 
    ext = strrchr(filename, '.');
-   if (ext)
+   /* a dot in a directory name (e.g. "foo.app/bar") is not an extension */
+   if (ext && !strchr (ext, '/'))
       ext = ext + 1;
    else
       return NULL;

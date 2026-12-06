@@ -1725,13 +1725,13 @@ comp_func_type (gconstpointer data1, gconstpointer data2)
       return 1;
 
    ext1 = strrchr (file1, '.');
-   if (ext1 && *ext1)
+   if (ext1 && *ext1 && !strchr (ext1, '/'))
       ext1++;
    else
       ext1 = NULL;
 
    ext2 = strrchr (file2, '.');
-   if (ext2 && *ext2)
+   if (ext2 && *ext2 && !strchr (ext2, '/'))
       ext2++;
    else
       ext2 = NULL;

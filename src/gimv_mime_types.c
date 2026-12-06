@@ -303,7 +303,8 @@ gimv_mime_types_get_type_from_ext (const gchar *extension)
    if (!extension || !*extension) return NULL;
 
    len = strlen (extension);
-   g_return_val_if_fail (len < MAX_EXT_LEN, NULL);
+   /* longer than any known extension: no type, quietly */
+   if (len >= MAX_EXT_LEN) return NULL;
 
    {
       gchar *lower = g_ascii_strdown (extension, len);
@@ -339,7 +340,8 @@ gimv_mime_types_get_extension (const gchar *filename)
       return NULL;
 
    ext = strrchr(filename, '.');
-   if (ext)
+   /* a dot in a directory name (e.g. "foo.app/bar") is not an extension */
+   if (ext && !strchr (ext, '/'))
       ext = ext + 1;
    else
       return NULL;

@@ -245,6 +245,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* A dot in a directory name is not taken for an extension: a file in a
+	  "foo.app/" folder of an archive no longer gives warnings ("len <
+	  MAX_EXT_LEN") while the list is made, and is not sorted by a wrong type.
 	* An album whose cells are wider (taller) than the view shows the start of
 	  the cell it scrolls to, so it is at the left end just after the display
 	  mode is changed, not a little to the right.
