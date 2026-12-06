@@ -4132,706 +4132,276 @@ How duplicates are found
 
 2026-11-06: Version 0.2.27+gtk4 (GTK 4 version), changes since 2026-09-26
 
- ・ Bookmarks of images (~/.gimv/bookmarks), in the index or not: [Edit |
-    Bookmark...] and the right button menus (no key by default, one can be
-    given in ~/.gimv/keyaccelrc), an optional note, the "Bookmarks" tab (by
-    the day added, with or without a note), the note in the tooltip; they
-    follow the images moved or renamed.
+General
 
- ・ Edit Tags: an entry with the tags below it (x takes one away), the tags in
-    use to click, the names of people kept; also in [Edit | Edit Tags...] and
-    the right button menus of the preview and the image window.
+ ・ No widgets deprecated in GTK 4.10 are used any more; GTK 4.12 and GLib
+    2.72 or later are needed.
 
- ・ The tags of the Data tab and of Edit Tags laid out as words (no wide
-    gaps). A row of the Data tab with a key not edited there (X-IMG-Tags, ...)
-    shows its own key and is only shown. A line break in a tag or a value (a
-    pasted text) becomes a space.
+ ・ A colour scheme to choose (the desktop theme, light or dark; Preferences >
+    Common > Appearance). The buttons use the icons of the desktop icon theme.
 
- ・ The "Date" of the comment is the date of the image (before EXIF; for
-    images of SNS).
+ ・ "Drawing" (auto, cairo or GL) in the preferences, to switch where the
+    display is garbled.
 
- ・ "Date taken" column of the detail view and View > Sort File List > by Date
-    Taken (the date of the index; Reverse Order for the newest first).
+ ・ Running gimv while gimv is running opens the files in the running one (-N
+    starts another).
 
- ・ After a sort (or a change of the display mode) the thumbnails made first
-    are the ones now at the top.
+ ・ gimv-ctl lets scripts work the running gimv (searching images, renaming or
+    moving many files, tags, comments, bookmarks, ...).
 
- ・ Data tab: a value typed is kept by "Save" without Enter.
+ ・ Tools > Set as Wallpaper makes the selected image the desktop wallpaper
+    (the major desktop environments).
 
- ・ Properties: long names and types cut (the dialog stays on the screen),
-    selectable; "Copy" for the full path. "Copy Path" in the right button menu
-    of the thumbnails.
+ ・ Printing (File > Print..., Ctrl+P): fit to the paper or at a given
+    resolution, rotation, the file name.
 
- ・ Keywords mangled as UTF-8 read as Shift_JIS (Windows Photo Gallery) put
-    right, or left out.
+ ・ [Edit | Keyboard Shortcuts...] changes a key by pressing it, and shows
+    what that key does now. The side buttons of the mouse (back, forward) can
+    be given actions.
 
- ・ The keywords of other programs (XMP, IPTC, the sidecar files "x.jpg.xmp"
-    and "x.xmp") in the index: kept apart, shown and looked for as the tags
-    put by hand of the same name.
+ ・ Right button menus open to the right of the pointer (a long menu does not
+    scroll).
 
- ・ With gexiv2 (Exiv2) the index reads EXIF, XMP and IPTC of HEIF, PNG, WebP,
-    TIFF, raw files, ... (the date, the camera, the keywords).
+ ・ Spelling of English messages and menus corrected; the buttons of the
+    preferences and other windows translated.
 
- ・ With gexiv2 the EXIF of the formats other than JPEG too: Show EXIF Data...
-    shows it, images and thumbnails are turned by its orientation.
+ ・ Fixed a crash at startup with GTK 4.14 (Wayland) (a fix by Takuro Ashie).
 
- ・ "Scan EXIF Data..." is now "Show EXIF Data...".
+Thumbnail window
 
- ・ Tools > Find Duplicates... rewritten: one search sorts them into
-    Identical, Other Sizes and Similar; the groups on the left, their images
-    side by side on the right to compare, each to keep or to delete (suggested
-    for the identical and resized), and "Move to Trash..." for the group shown
-    (a group at a time). It searches in a thread and reads the pictures
-    itself.
+ ・ Thumbnails are made in a thread and use the freedesktop.org cache shared
+    with other programs (~/.cache/thumbnails); the part on the screen first,
+    and the window can be used meanwhile. They follow the EXIF orientation and
+    the rotation done by hand.
 
- ・ File > Save Image... [Ctrl+S]: saves the image shown as JPEG, PNG, WebP,
-    AVIF, TIFF, BMP or PNM (a HEIC as a JPEG, ...), keeping its EXIF and XMP
-    with gexiv2. New gdk-pixbuf image saver plugin.
+ ・ A folder is read in a thread, the file names shown first: large folders do
+    not freeze the window.
 
- ・ Tags are a tree by "/" in the tag tab ("Travel/Kyoto" below "Travel"): a
-    parent opens the images of the tags below it too; renaming a parent
-    renames the tags below it.
+ ・ Folders and archives show a cover (the first image inside); those without
+    one show the icon of the desktop icon theme.
 
- ・ The Data tab shows a tag with levels part by part, a parent part opens the
-    tags below it; in Edit Tags a parent in "Tags in Use" types "Travel/" to
-    pick from the tags below it.
+ ・ Archives and multi-page TIFF files are told from images by a mark on the
+    thumbnail and the number of pages.
 
- ・ A tag dragged onto another in the tag tab moves below it or merges into
-    it.
+ ・ Detail view: "Date taken" and "Bookmark" columns, also to sort by; the
+    column widths are remembered; the image size is shown from the file header
+    before the image is opened.
 
- ・ The tags of the search window make a tree, a parent counting the tags
-    below it.
-
- ・ [Edit | Keyboard Shortcuts...] to change the keys without editing the
-    files.
+ ・ The sort order is per tab; sorting by name sorts numbers by value (2.jpg
+    before 10.jpg).
 
- ・ The tags of people are a tree by "/" too (tag tab, people tab, search,
-    data tab).
+ ・ Switching tabs keeps the scroll position and the selected image; a sort
+    keeps the selected image in view.
 
- ・ Edit the tags of a folder and the folders below it, from the directory
-    view.
+ ・ When there are many tabs, the name of the tab shown stays readable; a
+    middle click closes a tab.
 
- ・ Manual: a new chapter "What Do You Want to Do?" (9) finds the way from
-    what you want to do.
-
- ・ The same files in different folders: the index looks for them in the
-    background ([Tools | Find Duplicates in the Index...]); all the groups to
-    the trash at once, checked again first, the comments and bookmarks to the
-    image kept, or links to it left in the places of the copies.
+ ・ Ctrl+F searches the lists (thumbnails, directory view, data tab,
+    preferences, ...).
 
- ・ Update All Thumbnails works like loading: the thumbnails on the screen
-    first (the scroll position is kept), the rest in the background without
-    keeping them in memory; the progress (n/N) is shown and the stop button
-    stops it. The preference "GUI redraw interval while loading" (and its tip)
-    is gone.
+ ・ The status bar shows the path, position and size of the selected image
+    (the count and total size for several).
 
- ・ Detail view: the title of the column sorted by shows the arrow (it was
-    lost with every sort); "Image size" sorts by the area; columns with no
-    sort are not clickable.
+ ・ "Copy Path" in the right button menu; the path in Properties can be
+    selected and copied.
 
- ・ The thumbnail size in the toolbar can be typed in; Enter takes it and
-    gives the keys back to the window (Shift+R, Ctrl+R).
-
- ・ The editing keys of a text field (Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z,
-    ...) go to the text field the focus is in, not to the menu keys of the
-    window (Ctrl+A selected all the thumbnails while the location or the
-    thumbnail size was edited).
-
- ・ Detail view: Ctrl+A (Select All) works with the focus in the list (the
-    list took the key and did nothing).
-
- ・ Detail view: no "cb_sorter_changed: assertion" message on quit after
-    sorting.
-
- ・ Open the Folder: the image chosen is shown also when the folder was not
-    open yet (the top of the folder was shown).
-
- ・ Detail view: switching tabs (or closing one) keeps where the list of the
-    tab was scrolled to (it went to the top).
-
- ・ Detail view: switching tabs puts the cursor (of the cursor keys) back on
-    the image it was on if that is on screen, on the first image on screen
-    otherwise (it was on the first image of the list).
-
- ・ Tabs of the thumbnails in a narrow place: the current tab keeps a width
-    its name can be read in, the others a few characters (all were "..."); the
-    close button on the current tab only, the middle button closes any tab;
-    the current tab is lighter. "Show full path" is off by default (the full
-    path is in the tooltip either way).
-
- ・ Movie player: a mute button and a volume slider at the right end of the
-    control bar (GStreamer, MPlayer); the same for all the windows, kept after
-    quitting.
-
- ・ Songs (m4a, mp3, flac, ogg, ...): the album art is shown while the song
-    plays and is its thumbnail (GStreamer).
-
- ・ The "Data" tab shows the information of a song or a movie (title, artist,
-    album, album artist, composer, track, disc, date, genre, comment, length,
-    the formats of the sound and the picture; GStreamer, read in a thread;
-    shown only).
-
- ・ The album art is shown at its own size (it was stretched, coarse), smaller
-    only when the place is smaller; the zoom of images changes its size.
-
- ・ The seek bar of movies goes to the end (it stopped at 99 %: the time at
-    the end was short of the length, e.g. 03:11 / 03:13).
-
- ・ Text viewer (plain text documents): a horizontal scroll bar for long lines
-    (they could be read only by moving the cursor).
-
- ・ "Save Smaller..." in the right button menu of the thumbnails: saves the
-    selected images smaller (800 px of height or less by default) as new
-    files; what to add to the names ("_resized" by default: big_resized.jpg),
-    the quality, keeping the shooting information, leaving out the location
-    and copying the comments can be chosen. Saved in a thread, nothing is
-    overwritten.
-
- ・ "Crop Image..." (C, [Edit] of the image window and the right button menus
-    of the image): a frame on the image moved, resized or drawn anew, the
-    ratio, "Detect the Edges" (what is inside the border of the color of the
-    edges; the shadows of the scanner left out, a small margin), Enter saves
-    name_crop.jpg next to the image (never over another file), Esc stops.
-    Read, detected and saved in threads.
-
- ・ "Join Images..." in the right button menu of the thumbnails: the selected
-    images one below another, side by side or in a grid, the width (height)
-    made the one of the smallest, of the largest or not changed, saved as
-    name_join.jpg next to the first one (never over another file). The
-    overlaps of the pieces of one photo are looked for (a little different
-    JPEG too) and can be put right for each seam, shown near its size (red
-    triangles at both ends of the overlap, with a note on reading it), also as
-    the difference. Read, detected and saved in threads.
-
- ・ "Open the Folder" and "Show the Saved Image": the image chosen is shown in
-    the preview too (it was only selected).
-
- ・ Rename: only the name without the extension is edited, the extension stays
-    (without it the file was no longer shown). "Change the extension too"
-    edits the whole name; losing the extension of an image is asked about.
-
- ・ Detail view: the widths of the columns as the user left them stay after a
-    rename, a sort or a refresh, in the other tabs and the next time (they
-    went back to the defaults).
-
- ・ The album modes of the thumbnail view: Ctrl+F finds a file by its name, as
-    in the detail view (it was [File | Open...] of the menu).
-
- ・ Switching to the detail mode no longer warns "Trying to measure
-    GtkColumnViewCellWidget ... for width of 1" for each row (the column of
-    the images is hidden, not 1 px wide).
-
- ・ Manual: the pictures taken again from the screens of now (the thumbnail
-    window, the six display modes, the menus of the thumbnail window, [Edit]
-    of the image window, the right button menus of the thumbnail view and the
-    directory view, Edit Tags, 23 pages of the preferences).
-
- ・ Faces: the model files are checked (SHA-256): a broken download or another
-    version of the same name is not used, and the preferences page and the
-    status bar tell which file to download again and its URL. The index
-    records the model the features of the faces were made with; with another
-    one (a new version), the features are made again at the place of each face
-    found, the faces and their names kept. "meson test faces" runs the models
-    when they are there.
-
- ・ Duplicate images: in an Other Sizes group, a copy that is a smaller one
-    only made larger (twice or more: predicted from the small one by a fitted
-    enlarging) shows "Looks like an enlarged copy" and is not the one kept; it
-    is looked for in a thread after the groups are shown.
-
- ・ A loader for the Pi format (PC-9801, X68000; 16 and 256 colours).
-
- ・ Archives: LZH archives of the -lh1- method of LHarc 1.x, which libarchive
-    does not read, are unpacked. A file that could not be extracted is not
-    tried again, and the error is told once for an archive (pressing OK
-    brought the same message back again and again while the thumbnails were
-    made).
-
- ・ File names not in the charset of the system (UTF-8), such as Shift_JIS
-    names of the MS-DOS days, are shown as Shift_JIS, and renaming such a file
-    no longer crashes; the new name is in UTF-8.
-
- ・ LZH archives with Shift_JIS names are read (libarchive could not convert
-    the names and failed on the archive). A loader for MAKI01 (.mki, the
-    format before MAG; PC-9801, 640 x 400 in 16 colours).
-
- ・ The user name and the machine in the header of a MAKI01 file are shown as
-    comments of the file in the "Data" tab.
-
- ・ The comments in the file (MAG, MAKI, ...) are shown in the "Data" tab for
-    an image in an archive too (read from the file extracted for the preview).
-
- ・ Fixed a crash on GTK 4.14 (Wayland) while drawing the thumbnail window
-    when started without arguments: the CSS probes for the theme colors are
-    registered at startup (PR #1 by Takuro Ashie).
-
- ・ File names that are not UTF-8, names in archives and comments in files are
-    no longer taken as Shift_JIS. In a Japanese environment they are shown as
-    the one of Shift_JIS, EUC-JP and ISO-2022-JP they read best in; bytes that
-    cannot be read are shown as %XX.
-
- ・ File names shown in a charset guessed are in italics in the lists, and
-    their tooltip and the status bar tell the charset and the bytes of the
-    name. [Edit | File Names to UTF-8...] renames the names of a folder not in
-    UTF-8 to UTF-8, checked first (nothing is overwritten).
-
- ・ With liblhasa, LZH archives are read with it: the old methods libarchive
-    does not unpack (-lh1-, -lh4-, -lzs-, -lz5-, -pm1-, ...) and self-
-    extracting archives (MS-DOS, X68000, ...) too. The files extracted are
-    checked by their length and CRC.
-
- ・ Two pages: the preview and the image window show two pages side by side
-    ([Two Pages] of the right button menu, T): right to left (manga, the
-    default) or left to right, the first page alone, shift by one page (O), a
-    wide page alone. A click goes on or back by the side clicked.
-
- ・ With two pages on, the status bar tells the pages shown ("Two Pages 2-3 /
-    8", "Two Pages 6 alone / 8"). The toolbar of the image window has a Two
-    Pages button (the arrow on its right: the menu of two pages).
-
- ・ Layouts of pages side by side: pages side by side × rows (up to 4 × 3),
-    right to left, the first page alone, under a name, chosen from [Two Pages
-    | Page Layout]; "Two Pages (2 × 1)" and "Four Pages (2 × 2)" at first,
-    [Two Pages | Edit Layouts...] to add, change, remove and order them. The
-    status bar shows the name of the layout and the icon of the Two Pages
-    button of the image window follows it.
-
- ・ With "Auto resize to image size" of the image window and pages side by
-    side, the window is sized for all the pages of the layout (the cover alone
-    too), when they are turned on, the layout is changed or another folder is
-    shown, not at each page. Before, it took the size of one page.
-
- ・ [Tools | Find Duplicates]: the similar ones are compared again, small and
-    at full size, and sorted into Same Pixels, Saved Again, Brightness,
-    Colours, Partly Different and Alike, Other Pictures (a survey of 2.4
-    million pictures found a fifth of the similar ones of the same size to be
-    the same picture). The list of the groups folds under headings of their
-    kinds, the last three folded at first. Same Pixels and Saved Again show
-    the one suggested to keep and why, without marking any to delete. The
-    cards show the JPEG quality and how each differs from the first.
-
- ・ A book (folder, archive) read with pages side by side is remembered with
-    its last page and layout (~/.gimv/books); opening its tab again shows that
-    page in the preview with pages side by side. Turning them off in the book
-    forgets it. While pages are side by side, those of the next turn are read
-    beforehand in a thread. An image chosen for the preview gets its list
-    before it is read (the pages paired with it could be off).
-
- ・ The folders and archives of the thumbnail view show their covers (the
-    first image in them by name), looked for in threads for those on the
-    screen only and kept in the cache: of zip, cbz, LHA and tar from the list
-    of members, of rar, 7z and compressed tar read from the start within 3
-    seconds and 256 MB unpacked. One with none keeps its icon.
-
- ・ Fixed a crash closing the tab of an archive with the same name twice in
-    it, or opened again while an image of it was still held (the second entry
-    of the list held no reference: freed twice).
-
- ・ Pages side by side are for the tab (the book) they were turned on in only:
-    an image opened from another tab or a list of dates or tags is shown
-    alone, and opening one in the tab of the book again shows them side by
-    side again. Closing the tab turns them off (the book is still remembered).
-
- ・ The label of two pages of the status bar is next to the progress bar (at
-    the right): not moved by the count of the index or its notices (moved, a
-    little of the text drawn before was seen left in some environments). The
-    empty progress bar (a line at the top of the row, like a shadow) is not
-    drawn.
-
- ・ The images of a date are opened newest first, with the arrow on "Date
-    taken" of the detail view (a sort chosen in [Sort File List] or a title of
-    the detail view sorts them so; the one already chosen too).
-
- ・ A loader for the PIC format of the X68000 (.pic: 65536, 32768, 16 and 256
-    colours; also those saved on the FM TOWNS and the PC-88VA).
-
- ・ MAG, ZIM, Pi, PIC and MAKI images are shown with the pixels of the screen
-    of their machine (the 640x400 of the PC-9801 and the like 1.2 high, the
-    512 dots wide screens of the X68000 4/3 wide, the 200 lines mode of MAG
-    twice as high again).
-
- ・ A loader for the MB format of the PC-8801 (.mb, 640x200 in 8 colours) and
-    the MB2 format of the PC-9801 (.mb2, 16 colours, 400 lines; its comment in
-    the "Data" tab).
-
- ・ A comment written in the image file is shown in the list of the "Data" tab
-    by its first 4 lines and how many more ("... (13 more lines)"), and,
-    selected, whole with its lines in place of the value (long ones were hard
-    to read on one line). The image size of an image not loaded yet is not
-    shown as "-1x-1".
-
- ・ With pages side by side, the side under the pointer shows where a click
-    goes ("◀ Next", "Previous ▶"): a click on the right half going back in a
-    book from right to left was not clear.
-
- ・ [Join Images] reads MAG, Pi and the other formats of gimv's own loaders
-    too (gdk-pixbuf could not). Saved as PNG; a crop of them is saved as PNG
-    too. Saved as PNG, the comments written in the files (the comment, the
-    user name, the machine of MAG, ...) go into the comment of the PNG (iTXt).
-    These formats have no EXIF: "the information of the file was not copied"
-    is no more told for them.
-
- ・ Closing the tab of an archive while its thumbnails were made could crash
-    (the view of the tab closed while a member was extracted was used on). A
-    page chosen meanwhile was not extracted (the preview stayed on the image
-    before): it waits for the extraction going on.
-
- ・ The comments written in Pi and PIC files (two in PIC) and their machine
-    are shown in the "Data" tab.
-
- ・ A tab of a folder showed its top again (the archive chosen out of view)
-    after the tab of an archive opened from it was closed: it comes back where
-    it was scrolled.
-
- ・ A loader for the PIC2 format of the X68000 (.p2: up to 24 bits; the four
-    kinds of blocks, and several blocks in one file). The author, title,
-    comment and saver of the file are shown in the "Data" tab; the dots are
-    shown with the aspect of the header (4/3 wide for the X68000's 512 dots).
-
- ・ MAG files whose user name ends early with 0x1a (no comment; some saved on
-    the X68000) were not shown, only their "Data" tab: they are shown, and the
-    name and the machine are read right.
-
- ・ The Japanese of the comments carried into a joined or cropped PNG could be
-    garbled: gimv writes them itself now, not GdkPixbuf (tEXt when ASCII, else
-    iTXt in UTF-8).
-
- ・ A PNG joined or cropped from MAG, Pi and the like (no EXIF) gets the date
-    of the newest file as EXIF DateTime (an eXIf chunk) when the information
-    is to be kept; the date tab of the index shows it on that day.
-
- ・ Keyboard Shortcuts: a key is set in a window of its own (as in the key
-    settings of Mozc), where any key can be pressed, Backspace and Escape too,
-    and what the key is now is shown (another item's, in this window or
-    another, a key gimv itself uses, or not used), so free keys can be found;
-    [OK], [No Key], [Cancel].
-
- ・ Copying a file gave it the time of the copy: the modification time is kept
-    now, and so for a move to another file system (a copy and a removal). A
-    copy failing at its close (a full disk) is an error, and the source of
-    such a move is kept.
-
- ・ A bookmarked image has a yellow star at the top right corner of its
-    thumbnail or icon (as the emblems of a file manager), and a "Bookmark"
-    column of stars can be added to the detail view (not one by default; first
-    in the order, left of the thumbnails too); they follow the bookmarks at
-    once.
-
- ・ The tooltip of a bookmark without a note says "★ In the bookmarks", not "★
-    Bookmarked", which read as if it had just been added.
-
- ・ Several files can be renamed together ([Rename...] with them selected):
-    numbers, the date taken, a text replaced or added, chosen by buttons with
-    an example; the new names are shown at once, a name taken is shown in red
-    and nothing is overwritten; the extensions are kept (or made lower case);
-    [Undo] gives the names back. The thumbnail cache, comment and bookmark go
-    with each file, and its date does not change.
-
- ・ Renaming one file no longer overwrites another of the new name (it asked
-    "Overwrite?"): the dialog says in red that the name is taken, as when
-    several files are renamed.
-
- ・ A page of an archive could be shown as the page of the same name (003.jpg)
-    of another archive opened before (one side of a spread from another book):
-    since 0.2.27 all the archives were extracted into one temporary folder.
-    Each archive has its own now.
-
- ・ Sort by bookmark ([View | Sort File List | by Bookmark], or a click on the
-    title of the "Bookmark" column of the detail view): the bookmarked images
-    first, each part by the name; Reverse Order for the others first.
-
- ・ Folders and archives can be bookmarked too ("Bookmark..." in the right
-    button menu of the thumbnail view, on a folder or archive shown, and of
-    the directory tab): they are listed by name under "Folders and Archives"
-    of the Bookmarks tab, and a click opens one in a tab of its own; their
-    icons have the star too (at the middle of the folder icon in the tree of
-    the directory tab, with the note in the tooltip).
-
- ・ "Not Found" of the Bookmarks tab opens the window of the bookmarks not
-    found, with the files (folders) of the same name in the index as where
-    they may have gone: the bookmark and its note are put on it or on another,
-    or removed (never by itself).
-
- ・ A loupe: Ctrl and the left button kept pressed on the image window or the
-    preview show the image magnified in a square at the pointer ("Loupe (while
-    pressed)" of the mouse buttons). It magnifies the image itself (read in
-    its full size in a thread), 100% to 1600% with the wheel.
-
- ・ Directory view: a click on the arrow of a folder only expands or collapses
-    it, without selecting or opening the folder.
-
- ・ Image window: [View | Information] (Shift + I) shows the "Data", "Note"
-    and "EXIF" tabs at the right of the image, following it; in full screen,
-    the file name and a summary of how it was taken over the image at its
-    bottom left.
-
- ・ The image window fitted to the image was a little too small, with scroll
-    bars: the size around the image is taken from the layout now. The empty
-    trough of the progress bar of the status bar, which looked like a shadow,
-    is not drawn.
-
- ・ The loupe can be on ("Loupe" of the right button menu of the image, the Z
-    key): it goes with the pointer over the image without a button pressed.
-
- ・ Image window fitted to the image: a new window opens small and is fitted,
-    not as large as the size saved (a window as large as the screen could be
-    taken for maximized and not made smaller), and its size is not saved.
-
- ・ "Compare" on the cards of the duplicates window: the image and the first
-    of the group side by side (the zoom and the place linked), one after the
-    other, with a divider or as the differences (red over A, or alone); the
-    facts of both below (what differs in bold) with Keep and Delete.
-
- ・ gimv-ctl: scripts ask the gimv running to do things: files renamed from a
-    list (confirmed in gimv; the tags, notes, bookmarks and thumbnails go with
-    them, the index follows), images found in the index, ... Without gimv it
-    does nothing.
-
- ・ Directory view: a folder slow to read clicked several times opened several
-    tabs of it; fixed. The status bar says a folder is being read, and that no
-    tab was opened for a folder without images.
-
- ・ Directory view: the files of a folder are listed in a thread: the window
-    goes on, and a tab "reading..." comes first when it takes a while.
-
- ・ Directory view: the names of a folder come first, to be chosen at once;
-    the size and dates fill in after them, and the thumbnails come as they are
-    known (a hard disk kept them waiting).
-
- ・ The thumbnail chosen stays on the screen when the view is sorted again.
-
- ・ gimv-ctl moves files, moves them to the trash, puts tags, notes and
-    bookmarks.
-
- ・ gimv FILE... while gimv is running opens the files in the one running
-    instead of starting a second gimv, and ends when they are closed (-N
-    starts another one; a gimv on another display or with other settings is
-    left alone).
-
- ・ Directory view: Go Up to the Parent Folder and Close the Parent Folder
-    (the menu and the mouse buttons).
-
- ・ Index tabs: Close the Group, Left to the row above; the people tab keeps
-    its groups closed.
-
- ・ People tab: "Maybe These People" at the top, the guesses of every person
-    who has some.
-
- ・ A TIFF file of several pages opens as an archive of its pages (libtiff),
-    its first page the cover.
-
- ・ Show EXIF Data... works on an image in an archive, a page of a TIFF file
-    of several pages too (it has the EXIF of its page).
-
- ・ Show EXIF Data... names the compressions (CCITT Group 4 ...) and the
-    colors of TIFF files; the tabs "0" and "1" are Image and Thumbnail Info.
-
- ・ An archive is told from an image: a mark of stacked sheets on its
-    thumbnail and icon (with the number of the pages of a TIFF file), "Archive
-    file" or "12 pages" as the image size of the detail view, "Open the
-    Archive" or "Open the 12 Pages" in the mouse menu. Open the First Page in
-    New Window for a TIFF file of several pages.
-
- ・ The icons of folders and archives with no cover come from the desktop icon
-    theme (for an archive the one of its type), drawn at the size shown
-    instead of an enlarged 48 pixel icon.
-
- ・ Sort File List: each tab its own order; an archive opens by name.
-
- ・ Loupe: Loupe Magnification in the right button menu, and + and - while it
-    is shown.
-
- ・ Directory view: Left goes to the parent folder from a closed one,
-    Backspace to the parent folder.
-
- ・ [Tools | Compare Images...]: any two images, dropped on A and B or chosen,
-    in the compare window of the duplicates.
-
- ・ Preferences: Drawing (Automatic, cairo, GL). In some environments a part
-    of a text changed was left from the one before, more with GL; the label of
-    two pages in the status bar is drawn again whole when it changes.
-
- ・ Sort by name puts the numbers in names in the order of their value:
-    0p.jpg, 1.jpg, 2.jpg, 10.jpg (before, 0p.jpg came after 09.jpg and 10.jpg
-    before 2.jpg). [View | Sort File List | Numbers by Value] turns it off.
-    Clicking a column title of the detail view no longer resets "Case
-    Insensitive" and "Mix Directories and Files".
-
- ・ Manual: the Tips are brought up to date (the tips about the bars and the
-    window size of the image window that no longer apply are removed; the
-    memory buffer, the thumbnail size, the custom layout rewritten).
-
- ・ Context menus open to the right of the pointer (no scroll bars).
-
- ・ Data tab: "Remove Item" for the item selected; "Delete Comment..." asks
-    first and keeps the tags. The index follows a comment saved or deleted at
-    once.
-
- ・ Slide show: the images after the first one are drawn again.
-
- ・ Corrected spelling and wording of the English messages and menus (Faild ->
-    Failed, Buttton, Thumnail, Tool -> Tools, ...); old key bindings in ~/.gimv/
-    keyaccelrc for renamed menu items are migrated. po/gimageview.pot
-    regenerated (tools/po-update.py).
-
- ・ Dialog buttons (OK, Cancel, Apply, ...) are translated again.
-
- ・ Help > Document shows the (Japanese) documents in other locales too.
-
- ・ View > Layout and Window Composition show pictures of the layouts (a row
-    of icon buttons; name and shortcut in the tooltip).
-
- ・ New GStreamer movie plugin: plays movies and audio in the image view (the
-    formats depend on the installed GStreamer plugins) and makes movie
-    thumbnails. It is the default player when no default view mode for movies
-    is set.
-
- ・ Archives are read with libarchive instead of running lha, unzip, rar and
-    tar; 7z, tar.xz and tar.zst are supported too, Shift_JIS file names in old
-    zip/lha archives are converted.
-
- ・ Buttons use the icons of the desktop icon theme (Preferences > Common >
-    Appearance); icon sets (iconset= in gimvrc, ~/.gimv/icons/<name>) may
-    contain PNG and SVG files.
-
- ・ Tools > Set as Wallpaper sets the selected image as the desktop wallpaper
-    (Xfce, GNOME, KDE Plasma, MATE, Cinnamon, LXDE/LXQt, feh; "This Desktop"
-    picks the running one). Other formats and images in archives are converted
-    to PNG in ~/.gimv/wallpaper.
-
- ・ The movie player shows the elapsed and the total time; a click on a
-    playing movie no longer moves on to the next file.
-
- ・ Top-down BMP and CMYK JPEG files are loaded.
-
- ・ Printing (GTK print dialog): File > Print... (Ctrl+P) in the image window
-    and the thumbnail window (selected images, one per page), and Print... in
-    the popup menus. The "Image" tab of the print dialog chooses fit to the
-    page or a resolution in dpi, turning the image to the page orientation,
-    and printing the file name.
-
- ・ Movie seek bar: pointing at it shows the frame and the time there
-    (GStreamer player; the time only for audio).
-
- ・ Transparent images are shown over a checkerboard (View > Checkerboard
-    Behind Transparency, also in the popup menu and in Preferences > Image
-    Window > Background); off blends them with the background colour as
-    before.
-
- ・ Preferences > Movie and Audio: continuous play on/off.
-
- ・ Preferences > Movie and Audio: optionally ignore mouse actions for next/
-    previous image, zoom, rotation and scrolling while a movie or audio file
-    plays (off by default: the mouse settings apply).
-
- ・ Thumbnail view: directory names end with "/" in all view modes.
-
- ・ Movies and audio files in archives can be played (they are extracted
-    first; before, the player reported "Resource not found").
-
- ・ Detail view: the image size is read from the file header (formats of gdk-
-    pixbuf, and JPEG) instead of "Unknown" until the image was loaded; it is
-    also updated when an image is opened. The sizes are read in the background
-    after the list is shown.
-
- ・ The rotation of each image is remembered (kept in its comment file under
-    ~/.gimv/comment, hidden in the comment editor) and restored when it is
-    opened again; Preferences > Image Window > Image.
-
- ・ The HTML manual (Japanese) has screenshots, and its descriptions of the
-    menus, toolbars, mouse menus, preferences and key bindings were changed to
-    match this version.
-
- ・ Mouse button preferences: the side buttons "back" (button 8) and "forward"
-    (button 9) can be assigned (nothing by default).
-
- ・ English manual (HTML) and English plain text documents in the Help menu;
-    they are shown for every language that has no documents of its own (only
-    Japanese has).
-
- ・ Color scheme (Preferences > Common > Appearance): the desktop theme, light
-    or dark. With the desktop theme, a dark theme that GTK 4 cannot read (no
-    gtk-4.0 directory, e.g. Greybird-dark) is shown with the dark Adwaita.
-    Icons of GImageView drawn only with black lines are drawn with light lines
-    in dark colors.
-
- ・ File open dialog: "Thumbnails of the selected files" also opens the
-    selected folders, each in a tab of its own.
-
- ・ Image index (SQLite): gimv-indexer keeps the dates and tags of the images
-    of the directories given in Preferences > Index, in the background. The
-    "Date" and "Tag" tabs of the side notebook open them in a result tab; tags
-    are edited from the thumbnail view and kept in the comment files, renamed
-    and merged with F2; automatic tags (folder, camera, shape); desktop
-    notices of new images; Tools > Missing Images... for the comments of
-    images that went missing.
-
- ・ Faces and people (OpenCV 4.8, YuNet and SFace models): gimv-faces finds
-    faces and groups them; the "People" tab, the faces window (naming,
-    guesses, unnamed groups, tags of people) and the faces panel of the image
-    view (P), where a face can also be added by hand. The names are kept in
-    the comment files as "person/NAME" tags.
-
- ・ Tools > Search Images...: images of the index by tags and names (and,
-    not), by the date taken, narrowed by the tags of the images found;
-    searches can be kept by name.
-
- ・ Thumbnails: the freedesktop.org cache (~/.cache/thumbnails) is read and
-    written; thumbnails are made in worker threads, from the EXIF thumbnail of
-    a JPEG when it is big enough; they are turned and flipped by the EXIF
-    orientation and by the rotation and flip the user gave the image.
-
- ・ Lists: Ctrl+F searches the rows (directory view, detail view, Data tab,
-    preferences, index tabs, ...).
-
- ・ Status bar: the path, position and size of the focused image, or the
-    number and total size of the images selected.
-
- ・ Data tab: the comments written in the image file itself (JPEG, PNG, GIF,
-    MAG) are shown in italics, and the tags of the image.
-
- ・ Image view: Copy the Image to the Clipboard (Shift+Ctrl+C), Flip
-    Horizontally (X, remembered with the rotation), Open the Folder.
-
- ・ Scrollbars are always shown (a preference, on by default).
-
- ・ GtkTreeView and the other API deprecated in GTK 4.10 are no longer used
-    (GtkListView / GtkColumnView); GTK 4.12 and GLib 2.72 are required.
+ ・ View > Layout shows buttons with pictures of the layouts.
+
+ ・ While typing in a text field, the editing keys such as Ctrl+A work in the
+    field.
+
+Directory view
+
+ ・ A click on ▶ only opens or closes the folder; ← and Backspace go to the
+    parent; "Go Up to the Parent Folder" and "Close the Parent Folder" in the
+    right button menu.
+
+ ・ Fixed several tabs of the same folder opening when it was clicked more
+    than once.
+
+Viewing images
+
+ ・ Two-page view (T key): right to left like manga, the cover alone, wide
+    pages alone; layouts such as 2 × 2 can be chosen and saved by name; a
+    click turns the page to that side.
+
+ ・ The page of a book (folder or archive) read in two-page view is
+    remembered, and it opens there next time.
+
+ ・ A loupe (Ctrl and the left button, or always on with Z); + and − change
+    its magnification.
+
+ ・ [View | Information] (Shift+I) of the image window shows the data, notes
+    and EXIF beside the image.
+
+ ・ The rotation and flip of each image are remembered; the image can be
+    copied to the clipboard (Shift+Ctrl+C).
+
+ ・ Transparent parts shown as a checkerboard (View > Checkerboard Behind
+    Transparency).
+
+ ・ Images of the PC-9801, X68000 and the like are shown in the aspect ratio
+    of their screens.
+
+ ・ BMP files stored upside down and CMYK JPEG files can be shown.
+
+ ・ Text files with long lines get a horizontal scrollbar.
+
+ ・ Fixed the image window, fitted to the image, showing scrollbars or not
+    shrinking; fixed the slide show not showing the images after the first.
+
+Movies and audio
+
+ ・ Movies and audio are played with GStreamer, which also makes the
+    thumbnails of movies; files in archives can be played too.
+
+ ・ The time played, a preview of the frame on the seek bar, mute and volume,
+    continuous play on or off.
+
+ ・ The album art of songs is shown while playing and used as the thumbnail;
+    the information of songs and movies (title, artist, ...) is shown in the
+    data tab.
+
+Image formats
+
+ ・ Image formats of the PC-8801, PC-9801, X68000 and others: Pi, PIC, PIC2,
+    MAKI01, MB, MB2.
+
+ ・ A multi-page TIFF opens as a list of its pages, like an archive.
+
+ ・ With gexiv2 the EXIF of formats other than JPEG (HEIF, PNG, WebP, TIFF,
+    raw files, ...) is read and its orientation used. "Scan EXIF Data..." is
+    now "Show EXIF Data..." and works for images in archives too.
+
+ ・ The comment written in an image file (MAG, PIC, ...), its author and
+    machine are shown in the data tab; a long comment is shown in full when
+    selected.
+
+Archives
+
+ ・ Archives are read with libarchive instead of external commands; 7z, tar.xz
+    and tar.zst too.
+
+ ・ With liblhasa, LZH archives of old methods and self-extracting ones open
+    too.
+
+ ・ Fixed an archive showing an image of the same name from another archive
+    opened before.
+
+ ・ Fixed crashes when the tab of an archive was closed; the folder tab it was
+    opened from gets its scroll position back.
+
+Encodings of file names
+
+ ・ File names not in UTF-8 (Shift_JIS names of old computers, ...), in
+    folders and in archives, are shown in a guessed encoding, in italics.
+
+ ・ [Edit | File Names to UTF-8...] converts such names to UTF-8 at once,
+    after checking them.
+
+Saving and sorting out files
+
+ ・ File > Save Image... (Ctrl+S) saves in another format (JPEG, PNG, WebP,
+    AVIF, ...).
+
+ ・ Crop (C key), save a smaller copy, and join images (such as a picture
+    scanned in parts); all save new files and never overwrite the original.
+
+ ・ Many files renamed at once (numbers, date taken, replacing text, ...),
+    with undo.
+
+ ・ Renaming keeps the extension, and does not overwrite a file of the same
+    name.
+
+ ・ Copying and moving keep the dates of the files.
+
+ ・ [Tools | Find Duplicates] rewritten: it sorts them into identical, other
+    sizes, saved again, other brightness, similar images and so on, shows them
+    side by side, and lets you pick what to keep and what to delete.
+
+ ・ [Tools | Compare Images...] compares any two images side by side or with
+    the differences in colour.
+
+ ・ The same files in different folders are found from the index, to sort them
+    out keeping the comments and bookmarks on the image kept.
+
+Index, tags and people
+
+ ・ An image index: the dates and tags of the images in the folders chosen are
+    registered in the background, to open from the "Date" and "Tag" tabs; new
+    images are notified.
+
+ ・ Tools > Search Images... finds images by tags, people and date taken; a
+    search can be saved by name.
+
+ ・ Faces are found and grouped by person (OpenCV); names are given in the
+    "People" tab and the face list, and saved as tags too. A broken model file
+    is reported.
+
+ ・ Tags can have levels such as "Travel/Kyoto"; drag a tag in the tag tab to
+    move or merge it.
+
+ ・ Edit Tags: × takes a tag away, a click on a tag in use adds it. The
+    directory view edits a folder and the folders below it at once.
+
+ ・ Keywords put by other programs (XMP, IPTC) are in the index and searched
+    like the tags you added yourself; keywords garbled by Windows Photo
+    Gallery are put right.
+
+ ・ The "Date" written in the comment is used as the date taken (for images
+    without EXIF).
+
+ ・ Data tab: a value typed is kept by Save without Enter; "Remove Item"
+    added.
+
+Bookmarks
+
+ ・ Images, folders and archives can be bookmarked with a note ([Edit |
+    Bookmark...]); bookmarked images show a ★; they open from the "Bookmarks"
+    tab.
+
+ ・ Bookmarks follow images moved or renamed; a bookmark whose file is lost
+    can be put back on a likely new place.
+
+Manual
+
+ ・ Screenshots added and the text brought up to this version; a new chapter
+    "What Do You Want to Do?" finds the way from what you want to do.
+
+ ・ An English manual; languages other than Japanese show it.
 
 2026-09-26: Version 0.2.27+gtk4 (GTK 4 version)
 
- ・ Ported to GTK 4, built with Meson
+ ・ Ported to GTK 4, built with Meson.
 
- ・ Removed the support for Susie plugins
+ ・ Removed the support for Susie plugins (Windows DLLs).
 
- ・ Removed lib/dllloader
+ ・ The bundled libexif and other code replaced by the system libraries.
 
- ・ The system libexif and GLib replace the bundled libexif and MD5 code
+ ・ PNM, XPM, Sun raster, WBMP, ZIM (KID98) and AK5/MSL (MASL) can be read.
 
- ・ New loaders for PNM, XPM, Sun raster, WBMP, ZIM (KID98) and AK5/MSL (MASL)
+ ・ The formats the installed gdk-pixbuf reads (WebP, AVIF, HEIF, JPEG XL, ...)
+    are supported.
 
- ・ Formats of the installed gdk-pixbuf loaders (WebP, AVIF, HEIF, JPEG XL, ...)
-    are recognized, and formats nothing can read are not listed
-
- ・ Supports new movie formats (mp4, mkv, webm, flv, etc.)
+ ・ New movie formats (mp4, mkv, webm, flv, ...) are supported.
 
  ・ The scrollbars of the image view are shown only when the image does not
-    fit
+    fit.
 
- ・ Added "Show splash window" to the preferences
+ ・ "Show splash window" added to the preferences.
 
  ・ "Plugin Info" in Help is split by type and shows descriptions and
-    extensions
+    extensions.
 
- ・ Converted the help documents to UTF-8; the built-in text viewer detects
-    the character encoding automatically
+ ・ The help documents are in UTF-8; the text viewer detects the character
+    encoding.
 
- ・ Changed the default web browser to xdg-open
+ ・ The default web browser is xdg-open.
 
  ・ Comments on the thumbnail view ("Subject" and "Comment" columns in the
-    detail view, a tooltip in the album view)
+    detail view, a tooltip in the album view).
 
- ・ Comment editor window: Close button (Esc also closes it)
+ ・ The comment editor has a Close button (Esc also closes it).
 
 2002-11-04: Version 0.2.7
 
