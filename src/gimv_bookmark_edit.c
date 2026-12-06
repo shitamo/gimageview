@@ -22,7 +22,7 @@ typedef struct {
    GtkWidget *entry;
    GPtrArray *paths;
    gchar     *note;       /* the note when it opened */
-   gboolean   removed;
+   gboolean   editing;    /* all of them bookmarked already */
 } Edit;
 
 
@@ -32,22 +32,6 @@ edit_free (Edit *e)
    g_ptr_array_unref (e->paths);
    g_free (e->note);
    g_free (e);
-}
-
-
-/* the note is kept however the popover closes (Enter, Esc, a click
- * elsewhere): a bookmark is there already, the note is only added */
-static void
-save_note (Edit *e)
-{
-   const gchar *text = gtk_editable_get_text (GTK_EDITABLE (e->entry));
-   guint i;
-
-   if (e->removed || !g_strcmp0 (text, e->note ? e->note : "")) return;
-   for (i = 0; i < e->paths->len; i++)
-      gimv_bookmark_set_note (g_ptr_array_index (e->paths, i), text);
-   g_free (e->note);
-   e->note = g_strdup (text);
 }
 
 
@@ -62,19 +46,37 @@ idle_unparent (gpointer data)
 }
 
 
+/* closed with Esc or a click elsewhere: nothing changes (Cancel) */
 static void
 cb_closed (GtkPopover *popover, Edit *e)
 {
-   save_note (e);
    /* not in its own signal */
    g_idle_add (idle_unparent, g_object_ref (popover));
 }
 
 
+/* Save (Enter): the ones not bookmarked yet are added; the note is set
+ * on all of them only when it was changed (several with different notes
+ * keep theirs) */
 static void
-cb_activate (GtkEntry *entry, Edit *e)
+cb_save (GtkWidget *widget, Edit *e)
 {
-   save_note (e);
+   const gchar *text = gtk_editable_get_text (GTK_EDITABLE (e->entry));
+   gboolean set_note = g_strcmp0 (text, e->note);
+   guint i;
+
+   for (i = 0; i < e->paths->len; i++) {
+      const gchar *path = g_ptr_array_index (e->paths, i);
+      gimv_bookmark_add (path);
+      if (set_note) gimv_bookmark_set_note (path, text);
+   }
+   gtk_popover_popdown (GTK_POPOVER (e->popover));
+}
+
+
+static void
+cb_cancel (GtkButton *button, Edit *e)
+{
    gtk_popover_popdown (GTK_POPOVER (e->popover));
 }
 
@@ -86,20 +88,21 @@ cb_remove (GtkButton *button, Edit *e)
 
    for (i = 0; i < e->paths->len; i++)
       gimv_bookmark_remove (g_ptr_array_index (e->paths, i));
-   e->removed = TRUE;
    gtk_popover_popdown (GTK_POPOVER (e->popover));
 }
 
 
+/* like the bookmark popup of a web browser: nothing is changed until
+ * Save; a bookmark there already can be removed instead */
 void
 gimv_bookmark_edit (GtkWidget *parent, const GdkRectangle *rect, GList *paths)
 {
    GtkWidget *box, *label, *hbox, *button;
-   GimvBookmark *bm = NULL;
    Edit *e;
    GList *node;
-   guint added = 0;
+   gboolean images = TRUE;   /* no folder or archive among them */
    gchar *title;
+   guint i;
 
    g_return_if_fail (GTK_IS_WIDGET (parent));
    if (!paths) return;
@@ -116,29 +119,41 @@ gimv_bookmark_edit (GtkWidget *parent, const GdkRectangle *rect, GList *paths)
       edit_free (e);
       return;
    }
-   for (guint i = 0; i < e->paths->len; i++)
-      if (gimv_bookmark_add (g_ptr_array_index (e->paths, i))) added++;
 
-   if (e->paths->len == 1) {
-      bm = gimv_bookmark_get (g_ptr_array_index (e->paths, 0));
-      title = g_strdup (added ? _("Bookmarked") : _("Bookmark"));
-   } else {
-      gboolean images = TRUE;   /* no folder or archive among them */
+   /* editing when all are bookmarked; their note when they share one */
+   e->editing = TRUE;
+   for (i = 0; i < e->paths->len; i++) {
+      GimvBookmark *bm = gimv_bookmark_get (g_ptr_array_index (e->paths, i));
+      const gchar *note = bm && bm->note ? bm->note : "";
 
-      for (guint i = 0; i < e->paths->len; i++)
-         if (!g_file_test (g_ptr_array_index (e->paths, i), G_FILE_TEST_IS_REGULAR)
-             || fr_archive_utils_get_file_name_ext (g_ptr_array_index (e->paths, i)))
-            images = FALSE;
-      if (images)
-         title = g_strdup_printf (ngettext ("%'u image bookmarked", "%'u images bookmarked",
-                                            e->paths->len), e->paths->len);
-      else
-         /* TRANSLATORS: images, folders and archives */
-         title = g_strdup_printf (ngettext ("%'u item bookmarked", "%'u items bookmarked",
-                                            e->paths->len), e->paths->len);
+      if (!bm) e->editing = FALSE;
+      if (i == 0)
+         e->note = g_strdup (note);
+      else if (g_strcmp0 (e->note, note))
+         g_clear_pointer (&e->note, g_free);
+      gimv_bookmark_free (bm);
    }
-   e->note = g_strdup (bm && bm->note ? bm->note : "");
-   gimv_bookmark_free (bm);
+   if (!e->editing || !e->note) {
+      g_free (e->note);
+      e->note = g_strdup ("");
+   }
+
+   for (i = 0; i < e->paths->len; i++)
+      if (!g_file_test (g_ptr_array_index (e->paths, i), G_FILE_TEST_IS_REGULAR)
+          || fr_archive_utils_get_file_name_ext (g_ptr_array_index (e->paths, i)))
+         images = FALSE;
+   if (e->paths->len == 1)
+      title = g_strdup (e->editing ? _("Edit Bookmark") : _("Add Bookmark"));
+   else if (e->editing)
+      title = g_strdup_printf (ngettext ("Edit %'u Bookmark", "Edit %'u Bookmarks",
+                                         e->paths->len), e->paths->len);
+   else if (images)
+      title = g_strdup_printf (ngettext ("Bookmark %'u Image", "Bookmark %'u Images",
+                                         e->paths->len), e->paths->len);
+   else
+      /* TRANSLATORS: images, folders and archives */
+      title = g_strdup_printf (ngettext ("Bookmark %'u Item", "Bookmark %'u Items",
+                                         e->paths->len), e->paths->len);
 
    e->popover = gtk_popover_new ();
    gtk_widget_set_parent (e->popover, parent);
@@ -147,24 +162,43 @@ gimv_bookmark_edit (GtkWidget *parent, const GdkRectangle *rect, GList *paths)
                            (GDestroyNotify) edit_free);
 
    box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+   gtk_widget_set_margin_start (box, 6);
+   gtk_widget_set_margin_end (box, 6);
+   gtk_widget_set_margin_top (box, 6);
+   gtk_widget_set_margin_bottom (box, 6);
    label = gtk_label_new (title);
    gtk_widget_add_css_class (label, "heading");
-   gtk_label_set_xalign (GTK_LABEL (label), 0.0);
    gtk_box_append (GTK_BOX (box), label);
+   gtk_box_append (GTK_BOX (box), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
    g_free (title);
 
-   hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
    e->entry = gtk_entry_new ();
+   label = gtk_label_new_with_mnemonic (_("_Note:"));
+   gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+   gtk_label_set_mnemonic_widget (GTK_LABEL (label), e->entry);
+   gtk_widget_set_margin_top (label, 6);
+   gtk_box_append (GTK_BOX (box), label);
    gtk_entry_set_placeholder_text (GTK_ENTRY (e->entry), _("Note (may be left empty)"));
    gtk_editable_set_text (GTK_EDITABLE (e->entry), e->note);
    gtk_editable_set_width_chars (GTK_EDITABLE (e->entry), 32);
-   gtk_widget_set_hexpand (e->entry, TRUE);
-   g_signal_connect (e->entry, "activate", G_CALLBACK (cb_activate), e);
-   gtk_box_append (GTK_BOX (hbox), e->entry);
+   g_signal_connect (e->entry, "activate", G_CALLBACK (cb_save), e);
+   gtk_box_append (GTK_BOX (box), e->entry);
 
-   button = gtk_button_new_with_mnemonic (_("_Remove"));
-   gtk_widget_set_tooltip_text (button, _("Remove the bookmark"));
-   g_signal_connect (button, "clicked", G_CALLBACK (cb_remove), e);
+   hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+   gtk_widget_set_halign (hbox, GTK_ALIGN_END);
+   gtk_widget_set_margin_top (hbox, 6);
+   if (e->editing) {
+      button = gtk_button_new_with_mnemonic (
+         e->paths->len == 1 ? _("_Remove Bookmark") : _("_Remove Bookmarks"));
+      g_signal_connect (button, "clicked", G_CALLBACK (cb_remove), e);
+   } else {
+      button = gtk_button_new_with_mnemonic (_("_Cancel"));
+      g_signal_connect (button, "clicked", G_CALLBACK (cb_cancel), e);
+   }
+   gtk_box_append (GTK_BOX (hbox), button);
+   button = gtk_button_new_with_mnemonic (_("_Save"));
+   gtk_widget_add_css_class (button, "suggested-action");
+   g_signal_connect (button, "clicked", G_CALLBACK (cb_save), e);
    gtk_box_append (GTK_BOX (hbox), button);
    gtk_box_append (GTK_BOX (box), hbox);
 

@@ -16,9 +16,10 @@
 
 #include "gimv_image_info.h"
 
-/* bookmarks the images (paths: gchar *) at once, then shows a popover on
- * parent (pointing to rect, NULL: all of it) with the note, which is kept
- * however it closes, and a button to remove them again */
+/* shows a popover on parent (pointing to rect, NULL: all of it) to
+ * bookmark the images (paths: gchar *) with a note: Save adds them (or
+ * changes the note), Cancel (Esc) changes nothing; when all of them are
+ * bookmarked already, a button removes them instead */
 void   gimv_bookmark_edit            (GtkWidget          *parent,
                                       const GdkRectangle *rect,
                                       GList              *paths);

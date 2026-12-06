@@ -245,6 +245,10 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* The bookmark popup works like a web browser's: "Add Bookmark" with Cancel
+	  and Save (nothing is bookmarked until Save); on a bookmark there already,
+	  "Edit Bookmark" with Remove Bookmark and Save.  Escape or a click elsewhere
+	  changes nothing.
 	* A dot in a directory name is not taken for an extension: a file in a
 	  "foo.app/" folder of an archive no longer gives warnings ("len <
 	  MAX_EXT_LEN") while the list is made, and is not sorted by a wrong type.

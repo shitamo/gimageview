@@ -508,13 +508,13 @@ Bookmarking
     Select images in the thumbnail view (one or more) and choose [Edit |
     Bookmark...] or "Bookmark..." in the right button menu; in the image
     window [Edit | Bookmark...], in the preview "Bookmark..." in the right
-    button menu. The images are bookmarked at once, and a field for a note
-    comes up. It can be closed with Escape without writing anything (a note
-    can be written later). Enter, or a click elsewhere, keeps the note
-    written. Chosen on a bookmarked image, it changes the note, or "Remove"
-    takes the bookmark off. Folders and archives are bookmarked the same way
-    (those shown in the thumbnail view, or "Bookmark..." in the right button
-    menu of the directory tab).
+    button menu. "Add Bookmark" comes up: write a note if you like and press
+    "Save" (or Enter) to bookmark them. The note may be left empty (it can be
+    written later). "Cancel", Escape or a click elsewhere changes nothing.
+    Chosen on a bookmarked image it is "Edit Bookmark": change the note and
+    "Save", or take the bookmark off with "Remove Bookmark". Folders and
+    archives are bookmarked the same way (those shown in the thumbnail view,
+    or "Bookmark..." in the right button menu of the directory tab).
 
 Key
     No key is given by default. One can be given in [Edit | Keyboard
@@ -1082,10 +1082,10 @@ I want to mark images to look at them again later
 I want to add a note to a bookmark later
     Click "Without a Note" in the Bookmarks tab (the star): the images without
     a note are shown in the result tab. Select one and choose "Bookmark..." of
-    the right button menu (or [Edit | Bookmark...]) again: the field of the
-    note comes. Write it and press Enter (what is written is kept too when the
-    field is closed by a click elsewhere or Escape). A note there already is
-    in the field, to be written again.
+    the right button menu (or [Edit | Bookmark...]) again: "Edit Bookmark"
+    comes. Write the note and press "Save" (or Enter); closed with Escape or a
+    click elsewhere without "Save", what is written is not kept. A note there
+    already is in the field, to be written again.
 
     With several images selected, the note written goes to all of them (their
     notes before are replaced; closed with nothing written, each keeps its
@@ -1441,8 +1441,9 @@ Edit Tags...
     image window, the image shown) (2.6). No key by default.
 
 Bookmark...
-    Bookmarks the selected images (in the image window, the image shown) and
-    shows a field for a note (2.5). No key by default.
+    Shows a popup to bookmark the selected images (in the image window, the
+    image shown) with a note: Save, Cancel, or Remove Bookmark when they are
+    bookmarked (2.5). No key by default.
 
 Options... [Ctrl + O]
     Shows the preferences dialog.
@@ -2267,7 +2268,8 @@ Edit Tags...
     Only with the image index. Edits the tags of the images selected (2.6).
 
 Bookmark...
-    Bookmarks the selected images and shows a field for a note (2.5).
+    Shows a popup to bookmark the selected images with a note: Save, Cancel,
+    or Remove Bookmark when they are bookmarked (2.5).
 
 Rename... / File Names to UTF-8... / Copy Files To... / Move Files To... /
 Link Files To... / Remove Files...
@@ -2425,8 +2427,9 @@ Close the Parent Folder
     wherever on a row it is pressed.
 
 Bookmark...
-    Bookmarks the directory under the cursor, with a field for a note. It is
-    opened from "Folders and Archives" of the Bookmarks tab (2.5).
+    Shows a popup to bookmark the directory under the cursor (write a note and
+    "Save"). It is opened from "Folders and Archives" of the Bookmarks tab
+    (2.5).
 
 Refresh Tree
     Refreshes the directory view. Used to show directories created, moved or

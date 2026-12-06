@@ -6342,42 +6342,52 @@ msgstr "/編集(_E)/ブックマーク(_K)..."
 msgid "/Boo_kmark..."
 msgstr "/ブックマーク(_K)..."
 
-#: src/gimv_bookmark_edit.c
-msgid "Bookmarked"
-msgstr "ブックマークしました"
-
 #: src/gimv_bookmark.c
 msgid "In the bookmarks"
 msgstr "ブックマークされています"
 
 #: src/gimv_bookmark_edit.c
-msgid "Bookmark"
-msgstr "ブックマーク"
+msgid "Edit Bookmark"
+msgstr "ブックマークを編集"
+
+#: src/gimv_bookmark_edit.c
+msgid "Add Bookmark"
+msgstr "ブックマークを追加"
 
 #: src/gimv_bookmark_edit.c
 #, c-format
-msgid "%'u image bookmarked"
-msgid_plural "%'u images bookmarked"
-msgstr[0] "%'u 枚をブックマークしました"
+msgid "Edit %'u Bookmark"
+msgid_plural "Edit %'u Bookmarks"
+msgstr[0] "%'u 件のブックマークを編集"
+
+#: src/gimv_bookmark_edit.c
+#, c-format
+msgid "Bookmark %'u Image"
+msgid_plural "Bookmark %'u Images"
+msgstr[0] "%'u 枚をブックマーク"
 
 #. TRANSLATORS: images, folders and archives
 #: src/gimv_bookmark_edit.c
 #, c-format
-msgid "%'u item bookmarked"
-msgid_plural "%'u items bookmarked"
-msgstr[0] "%'u 個をブックマークしました"
+msgid "Bookmark %'u Item"
+msgid_plural "Bookmark %'u Items"
+msgstr[0] "%'u 個をブックマーク"
+
+#: src/gimv_bookmark_edit.c
+msgid "_Note:"
+msgstr "メモ(_N):"
 
 #: src/gimv_bookmark_edit.c
 msgid "Note (may be left empty)"
 msgstr "メモ (空のままでも可)"
 
 #: src/gimv_bookmark_edit.c
-msgid "_Remove"
-msgstr "外す(_R)"
+msgid "_Remove Bookmark"
+msgstr "ブックマークを削除(_R)"
 
 #: src/gimv_bookmark_edit.c
-msgid "Remove the bookmark"
-msgstr "ブックマークを外す"
+msgid "_Remove Bookmarks"
+msgstr "ブックマークを削除(_R)"
 
 #: src/gimv_index_view.c
 msgid "Bookmarks"
