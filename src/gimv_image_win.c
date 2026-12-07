@@ -1868,6 +1868,9 @@ idle_info_width (gpointer data)
    if (pw <= 0) return G_SOURCE_CONTINUE;
    gtk_widget_measure (iw->priv->info_panel, GTK_ORIENTATION_HORIZONTAL, -1,
                        &min, NULL, NULL, NULL);
+   /* an image fitted to the frame before the panel took its width: fitted
+      to what is left */
+   gimv_image_view_refit_when_resized (iw->iv);
    /* fitted to the image: the image its width, if the window has room */
    if (iw->priv->info_start > 0 && conf.imgwin_fit_to_image
        && pw - iw->priv->info_start >= min)
@@ -1899,6 +1902,8 @@ info_update (GimvImageWin *iw)
 
       if (!show) info_keep_width (iw);
       gtk_widget_set_visible (iw->priv->info_panel, show);
+      /* a fitted image fitted again to the room it gets (or loses) */
+      if (!show) gimv_image_view_refit_when_resized (iw->iv);
       if (fit) {
          /* the window fitted to the image: to the image and the
             information (or the image only again); the image keeps its

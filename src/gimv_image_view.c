@@ -193,6 +193,11 @@ struct GimvImageViewPrivate_Tag
    /* player status */
    GimvImageViewPlayerFlags       player_flags;
    gboolean                       fit_pending;   /* fit when allocated */
+   GimvImageViewZoomType          fitted;        /* the scale shown is this fit
+                                                    (not zoomed by hand) */
+   gint                           fit_w, fit_h;  /* ... to a frame this large */
+   guint                          refit_id;      /* refitted when the frame changes
+                                                    until this timeout */
    gdouble                        press_x, press_y;  /* where a button went down */
    gboolean                       size_unknown;  /* info had no size at load start */
    /* seek bar preview */
@@ -652,6 +657,7 @@ gimv_image_view_set_property (GObject      *object,
    switch (arg_id) {
    case ARG_X_SCALE:
       iv->priv->x_scale = g_value_get_float (value);
+      iv->priv->fitted = 0;
       break;
    case ARG_Y_SCALE:
       iv->priv->y_scale = g_value_get_float (value);
@@ -1098,6 +1104,7 @@ gimv_image_view_dispose (GObject *object)
    GimvImageViewList = g_list_remove (GimvImageViewList, iv);
 
    if (iv->priv) {
+      g_clear_handle_id (&iv->priv->refit_id, g_source_remove);
       if (iv->priv->loupe_cancel) {
          g_cancellable_cancel (iv->priv->loupe_cancel);
          g_clear_object (&iv->priv->loupe_cancel);
@@ -2313,6 +2320,11 @@ gimv_image_view_calc_image_size (GimvImageView *iv)
    }
 
    /* fitting is done once per image; keep it while it is pending */
+   if (iv->priv->fit_to_frame) {
+      iv->priv->fitted = iv->priv->fit_to_frame;
+      iv->priv->fit_w = fwidth;
+      iv->priv->fit_h = fheight;
+   }
    if (!iv->priv->fit_pending)
       iv->priv->fit_to_frame = 0;
 
@@ -2673,6 +2685,7 @@ gimv_image_view_change_image_info (GimvImageView *iv, GimvImageInfo *info)
    case 1:
    default:
       iv->priv->fit_to_frame = 0;
+      iv->priv->fitted = 0;
       break;
    }
 
@@ -5428,6 +5441,8 @@ gimv_image_view_zoom_image (GimvImageView *iv, GimvImageViewZoomType zoom,
    src_y_scale = iv->priv->y_scale;
 
    iv->priv->fit_to_frame = 0;
+   iv->priv->fitted = 0;   /* set again by a fit */
+   g_clear_handle_id (&iv->priv->refit_id, g_source_remove);
 
    switch (zoom) {
    case GIMV_IMAGE_VIEW_ZOOM_IN:
@@ -5533,6 +5548,30 @@ gimv_image_view_get_spread_full_size (GimvImageView *iv, gint *width, gint *heig
    }
    if (width)  *width  = pw * l->cols;
    if (height) *height = ph * l->rows;
+}
+
+
+/* the image fitted to the frame (not zoomed by hand): fitted again when the
+   frame gets another size (the information panel took its width) */
+static gboolean
+timeout_refit_end (gpointer data)
+{
+   GimvImageView *iv = data;
+
+   iv->priv->refit_id = 0;
+   return G_SOURCE_REMOVE;
+}
+
+
+void
+gimv_image_view_refit_when_resized (GimvImageView *iv)
+{
+   g_return_if_fail (GIMV_IS_IMAGE_VIEW (iv));
+
+   /* the layout settles (or the image is fitted, maybe to the frame of
+      before) within this time; a resize by hand later does not refit */
+   g_clear_handle_id (&iv->priv->refit_id, g_source_remove);
+   iv->priv->refit_id = g_timeout_add (600, timeout_refit_end, iv);
 }
 
 
@@ -5894,8 +5933,21 @@ gimv_image_view_frame_resized (GimvImageView *iv)
 
    g_return_val_if_fail (GIMV_IS_IMAGE_VIEW (iv), FALSE);
 
-   if (!iv->priv || !iv->priv->fit_pending) return FALSE;
+   if (!iv->priv) return FALSE;
    if (!iv->info) return FALSE;
+
+   /* fitted to the frame of before the information panel took its width
+      (gimv_image_view_refit_when_resized ()): fitted again */
+   if (!iv->priv->fit_pending && iv->priv->refit_id && iv->priv->fitted) {
+      gimv_image_view_get_image_frame_size (iv, &fwidth, &fheight);
+      if (fwidth > 1 && fheight > 1
+          && (fwidth != iv->priv->fit_w || fheight != iv->priv->fit_h))
+      {
+         iv->priv->fit_to_frame = iv->priv->fitted;
+         iv->priv->fit_pending = TRUE;
+      }
+   }
+   if (!iv->priv->fit_pending) return FALSE;
 
    gimv_image_view_get_image_frame_size (iv, &fwidth, &fheight);
    if (fwidth <= 1 || fheight <= 1) return FALSE;

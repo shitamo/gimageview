@@ -245,6 +245,10 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Image window with the information at the right: an image fitted to the
+	  window was fitted to the width before the information took its part, and
+	  ran out of the window with scrollbars.  It is now fitted again to the
+	  room left (and when the information is hidden); a zoom by hand is kept.
 	* Thumbnails of files in the trash (~/.local/share/Trash, .Trash-UID and
 	  .Trash/UID of other disks) are shown but not kept in the cache, so
 	  none is left behind when the trash is emptied.
