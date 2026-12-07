@@ -420,8 +420,12 @@ says so.
     is remembered), its thumbnail is shown so (not kept in the cache).
 
  ・ Thumbnails of files in the trash (~/.local/share/Trash, or .Trash-UID and
-    the like on other disks) are only shown, not kept in the cache, so none is
-    left behind when the trash is emptied.
+    the like on other disks), in /tmp and /var/tmp, and in a thumbnail cache
+    (~/.cache/thumbnails, ~/.gimv/thumbnail, ...) are only shown, not kept in
+    the cache: none is left behind when the trash is emptied or the temporary
+    files are gone, and no thumbnails of thumbnails are made. With the
+    freedesktop.org cache, thumbnails of files in an archive are not kept
+    either (the GImageView cache keeps them).
 
 2.3. Lists
 
@@ -4168,7 +4172,9 @@ General
     assignable.
 
  ・ Files in the trash of a file manager (trash:///, as in Thunar) can now be
-    opened; thumbnails of files in the trash are no longer kept in the cache.
+    opened; thumbnails of files in the trash, in /tmp and in a thumbnail
+    cache, and with the freedesktop.org cache of files in an archive, are no
+    longer kept in the cache.
 
  ・ Right button menus now open to the right of the pointer (a long menu does
     not scroll).

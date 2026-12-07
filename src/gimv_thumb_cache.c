@@ -125,6 +125,97 @@ gimv_thumb_cache_load (const gchar *filename,
 }
 
 
+/* TRUE if path is dir itself or inside it */
+static gboolean
+path_is_under (const gchar *path, const gchar *dir)
+{
+   gsize len;
+
+   if (!dir || !*dir) return FALSE;
+   len = strlen (dir);
+   while (len > 1 && dir[len - 1] == '/') len--;
+   return !strncmp (path, dir, len) && (path[len] == '/' || !path[len]);
+}
+
+
+/* TRUE if path is inside a thumbnail cache (no thumbnails of thumbnails) */
+static gboolean
+path_is_in_thumb_cache (const gchar *path)
+{
+   /* under the home folder */
+   static const gchar *home_dirs[] = {
+      ".thumbnails", ".gimv/thumbnail", ".gqview/thumbnails", ".ee",
+      ".kde/share/thumbnails", ".nautilus/thumbnails", NULL,
+   };
+   /* made in each folder */
+   static const gchar *each_dirs[] = {".xvpics", ".pics", ".thumbnails", NULL};
+   const gchar *home = g_get_home_dir ();
+   const gchar *p, *next;
+   gchar *dir;
+   gboolean in;
+   gint i;
+
+   dir = g_build_filename (g_get_user_cache_dir (), "thumbnails", NULL);
+   in = path_is_under (path, dir);
+   g_free (dir);
+   if (in) return TRUE;
+
+   for (i = 0; home && home_dirs[i]; i++) {
+      dir = g_build_filename (home, home_dirs[i], NULL);
+      in = path_is_under (path, dir);
+      g_free (dir);
+      if (in) return TRUE;
+   }
+
+   for (p = path; *p; p = next) {
+      while (*p == '/') p++;
+      next = strchr (p, '/');
+      if (!next) break;                     /* the last one is the file */
+      for (i = 0; each_dirs[i]; i++) {
+         gsize len = strlen (each_dirs[i]);
+         if ((gsize) (next - p) == len && !strncmp (p, each_dirs[i], len))
+            return TRUE;
+      }
+   }
+   return FALSE;
+}
+
+
+/*
+ *  gimv_thumb_cache_can_save:
+ *
+ *  Whether the thumbnail of the file may be kept on the disk.  Not for files
+ *  in the trash, temporary folders or a thumbnail cache, nor for files in an
+ *  archive unless the cache is GImageView's own (others name a file that is
+ *  not there).
+ */
+gboolean
+gimv_thumb_cache_can_save (const gchar *filename, const gchar *type,
+                           GimvImageInfo *info)
+{
+   if (!filename || !*filename) return FALSE;
+
+   if (info && gimv_image_info_is_in_archive (info)
+       && (!type || strcmp (type, "GImageView")))
+   {
+      return FALSE;
+   }
+
+   if (path_is_in_trash (filename)) return FALSE;
+
+   if (path_is_under (filename, g_get_tmp_dir ())
+       || path_is_under (filename, "/tmp")
+       || path_is_under (filename, "/var/tmp"))
+   {
+      return FALSE;
+   }
+
+   if (path_is_in_thumb_cache (filename)) return FALSE;
+
+   return TRUE;
+}
+
+
 GimvImage *
 gimv_thumb_cache_save (const gchar *filename,
                        const gchar *type,
@@ -140,8 +231,8 @@ gimv_thumb_cache_save (const gchar *filename,
    if (!thumbnail_loaders) return FALSE;
 
    if (!g_ascii_strcasecmp (type, "none")) return FALSE;
-   /* not kept for files in the trash (shown only) */
-   if (path_is_in_trash (filename)) return NULL;
+   /* not kept for files in the trash, /tmp and so on (shown only) */
+   if (!gimv_thumb_cache_can_save (filename, type, info)) return NULL;
 
    loader = g_hash_table_lookup (thumbnail_loaders, type);
    if (!loader) return FALSE;

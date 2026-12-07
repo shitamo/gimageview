@@ -3880,9 +3880,10 @@ gimv_image_view_create_thumbnail (GimvImageView *iv)
    if (gimv_thumb_cache_write_disabled ()) return;           /* not kept */
    {
       gchar *path = gimv_image_info_get_path_with_archive (iv->info);
-      gboolean trash = path_is_in_trash (path);
+      gboolean ok = gimv_thumb_cache_can_save (path, conf.cache_write_type,
+                                               iv->info);
       g_free (path);
-      if (trash) return;                                     /* not kept */
+      if (!ok) return;                                       /* not kept */
    }
 
    if (!iv->draw_area_funcs) return;

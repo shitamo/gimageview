@@ -245,6 +245,12 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Thumbnails not kept in the cache either for files in /tmp (and /var/tmp:
+	  attachments, downloads, gimv's own extracted archives), for files in a
+	  thumbnail cache (~/.cache/thumbnails, ~/.gimv/thumbnail, ...: no more
+	  thumbnails of thumbnails, nested in ~/.gimv/thumbnail), and, with the
+	  freedesktop.org cache, for files in an archive (an image opened from an
+	  archive left one for "file:///.../arc.zip/a.png", a file not there).
 	* Image window with the information at the right: an image fitted to the
 	  window was fitted to the width before the information took its part, and
 	  ran out of the window with scrollbars.  It is now fitted again to the

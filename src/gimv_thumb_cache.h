@@ -114,6 +114,9 @@ GtkWidget *gimv_thumb_cache_get_save_prefs    (const gchar   *type,
 /* the cache writing type is "none" (or not set): thumbnails are made each
    time they are shown and not kept */
 gboolean   gimv_thumb_cache_write_disabled    (void);
+gboolean   gimv_thumb_cache_can_save          (const gchar   *filename,
+                                               const gchar   *type,
+                                               GimvImageInfo *info);
 
 GList     *gimv_thumb_cache_get_loader_list   (void);
 GList     *gimv_thumb_cache_get_saver_list    (void);
