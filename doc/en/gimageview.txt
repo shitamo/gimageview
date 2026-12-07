@@ -4162,6 +4162,9 @@ General
     what that key does now. The side buttons of the mouse (back, forward) can
     be given actions.
 
+ ・ Files in the trash of a file manager (trash:///, as in Thunar) can be
+    opened.
+
  ・ Right button menus open to the right of the pointer (a long menu does not
     scroll).
 

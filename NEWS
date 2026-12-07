@@ -245,6 +245,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* A file opened from the trash of a file manager (Thunar, Nautilus, ...;
+	  a "trash:///" URI) opens: the desktop file passes URIs (%U), and the
+	  trash ones are read as the file in the trash folder.
 	* The bookmark popup works like a web browser's: "Add Bookmark" with Cancel
 	  and Save (nothing is bookmarked until Save); on a bookmark there already,
 	  "Edit Bookmark" with Remove Bookmark and Save.  Escape or a click elsewhere

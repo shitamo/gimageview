@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=GImageView
 Comment=Image Viewer
-Exec=gimv %F
+Exec=gimv %U
 Terminal=false
 Type=Application
 Icon=gimv

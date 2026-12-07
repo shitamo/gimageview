@@ -216,6 +216,109 @@ gimv_quit (void)
 }
 
 
+/*
+ * A URI given on the command line (the desktop file passes %U) to a path:
+ * file:// and the FUSE paths of GIO as they are; trash:/// (the trash of
+ * Thunar, Nautilus, ...) to the file in the trash.  NULL: not a URI.
+ */
+static gchar *
+trash_name_to_path (const gchar *name)
+{
+   GString *s;
+   const gchar *p;
+
+   if (name[0] != '\\') {
+      /* in the trash of the home folder: its name ('`' escapes a first
+         '\' or '`') */
+      if (name[0] == '`') name++;
+      return g_build_filename (g_get_user_data_dir (), "Trash", "files",
+                               name, NULL);
+   }
+
+   /* in the trash of another disk: the full path, each '/' as '\', '\'
+      and '`' escaped by '`' (as gvfs names them) */
+   s = g_string_new (NULL);
+   for (p = name; *p; p++) {
+      if (*p == '`' && p[1]) {
+         g_string_append_c (s, *++p);
+      } else if (*p == '\\') {
+         g_string_append_c (s, '/');
+      } else {
+         g_string_append_c (s, *p);
+      }
+   }
+   return g_string_free (s, FALSE);
+}
+
+
+static gchar *
+local_path_from_uri (const gchar *arg)
+{
+   gchar *scheme, *path = NULL;
+   GFile *file;
+
+   /* a file named like a URI is the file */
+   if (file_exists (arg) || isdir (arg)) return NULL;
+   scheme = g_uri_parse_scheme (arg);
+   if (!scheme) return NULL;
+
+   file = g_file_new_for_uri (arg);
+   path = g_file_get_path (file);
+   if (path && !file_exists (path) && !isdir (path))
+      g_clear_pointer (&path, g_free);
+
+   if (!path && !g_ascii_strcasecmp (scheme, "trash")) {
+      gchar *rest, *slash, *first, *top_uri, *sub = NULL;
+      GFile *top;
+      GFileInfo *info;
+
+      /* the item in the trash (the first part) and the path inside it */
+      rest = g_uri_unescape_string (arg + strlen ("trash://"), NULL);
+      first = rest;
+      while (*first == '/') first++;
+      slash = strchr (first, '/');
+      if (slash) {
+         *slash = '\0';
+         sub = slash + 1;
+      }
+
+      if (*first) {
+         /* gvfs tells where the item is ... */
+         gchar *esc = g_uri_escape_string (first, NULL, FALSE);
+         top_uri = g_strconcat ("trash:///", esc, NULL);
+         g_free (esc);
+         top = g_file_new_for_uri (top_uri);
+         info = g_file_query_info (top, G_FILE_ATTRIBUTE_STANDARD_TARGET_URI,
+                                   G_FILE_QUERY_INFO_NONE, NULL, NULL);
+         if (info) {
+            const gchar *target = g_file_info_get_attribute_string
+               (info, G_FILE_ATTRIBUTE_STANDARD_TARGET_URI);
+            if (target) path = g_filename_from_uri (target, NULL, NULL);
+            g_object_unref (info);
+         }
+         g_object_unref (top);
+         g_free (top_uri);
+
+         /* ... or, without gvfs, its name */
+         if (!path) path = trash_name_to_path (first);
+
+         if (sub && *sub) {
+            gchar *full = g_build_filename (path, sub, NULL);
+            g_free (path);
+            path = full;
+         }
+      }
+      g_free (rest);
+   }
+
+   g_object_unref (file);
+   g_free (scheme);
+
+   /* a URI not reachable as a file stays as it was (reported as before) */
+   return path ? path : g_strdup (arg);
+}
+
+
 static FilesLoader *
 get_files_from_argument (gint argc, gchar *argv[], gint remaining)
 {
@@ -511,6 +614,12 @@ main (gint argc, gchar *argv[])
 
    /* override config by argument while start up*/
    arg_parse (argc, argv, &remaining);
+
+   /* URIs (trash:///... from a file manager) to paths */
+   for (gint i = remaining; i < argc; i++) {
+      gchar *path = local_path_from_uri (argv[i]);
+      if (path) argv[i] = path;   /* kept until the end */
+   }
 
    /* one gimv: the one running opens the files (-N: another one) */
    if (!args_val.new_instance && !args_val.start_only) {
