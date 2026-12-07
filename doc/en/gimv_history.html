@@ -31,109 +31,109 @@
 <h3 class="title"><a name="history_1"></a>2026-11-06: Version 0.2.27+gtk4 (GTK 4 version), changes since 2026-09-26</h3>
 <p class="para"><b>General</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">No widgets deprecated in GTK 4.10 are used any more; GTK 4.12 and GLib 2.72 or later are needed.</p></li>
-<li><p class="para">A colour scheme to choose (the desktop theme, light or dark; Preferences &gt; Common &gt; Appearance).  The buttons use the icons of the desktop icon theme.</p></li>
-<li><p class="para">"Drawing" (auto, cairo or GL) in the preferences, to switch where the display is garbled.</p></li>
-<li><p class="para">Running gimv while gimv is running opens the files in the running one (-N starts another).</p></li>
-<li><p class="para">gimv-ctl lets scripts work the running gimv (searching images, renaming or moving many files, tags, comments, bookmarks, ...).</p></li>
-<li><p class="para">Tools &gt; Set as Wallpaper makes the selected image the desktop wallpaper (the major desktop environments).</p></li>
-<li><p class="para">Printing (File &gt; Print..., Ctrl+P): fit to the paper or at a given resolution, rotation, the file name.</p></li>
-<li><p class="para">[Edit | Keyboard Shortcuts...] changes a key by pressing it, and shows what that key does now.  The side buttons of the mouse (back, forward) can be given actions.</p></li>
-<li><p class="para">Files in the trash of a file manager (trash:///, as in Thunar) can be opened; their thumbnails are not kept in the cache.</p></li>
-<li><p class="para">Right button menus open to the right of the pointer (a long menu does not scroll).</p></li>
-<li><p class="para">Spelling of English messages and menus corrected; the buttons of the preferences and other windows translated.</p></li>
+<li><p class="para">Stopped using the widgets deprecated in GTK 4.10; GTK 4.12 and GLib 2.72 or later are now needed.</p></li>
+<li><p class="para">Made the colour scheme selectable (the desktop theme, light or dark; Preferences &gt; Common &gt; Appearance).  The buttons now use the icons of the desktop icon theme.</p></li>
+<li><p class="para">Added "Drawing" (auto, cairo or GL) to the preferences, to switch where the display is garbled.</p></li>
+<li><p class="para">Running gimv while gimv is running now opens the files in the running one (-N starts another).</p></li>
+<li><p class="para">Added gimv-ctl, to work the running gimv from scripts (searching images, renaming or moving many files, tags, comments, bookmarks, ...).</p></li>
+<li><p class="para">Added Tools &gt; Set as Wallpaper, to make the selected image the desktop wallpaper (the major desktop environments).</p></li>
+<li><p class="para">Added printing (File &gt; Print..., Ctrl+P), with fitting to the paper or a given resolution, rotation and the file name.</p></li>
+<li><p class="para">[Edit | Keyboard Shortcuts...] now changes a key by pressing it, and shows what that key does now.  Made the side buttons of the mouse (back, forward) assignable.</p></li>
+<li><p class="para">Files in the trash of a file manager (trash:///, as in Thunar) can now be opened; thumbnails of files in the trash are no longer kept in the cache.</p></li>
+<li><p class="para">Right button menus now open to the right of the pointer (a long menu does not scroll).</p></li>
+<li><p class="para">Corrected the spelling of English messages and menus; translated the buttons of the preferences and other windows.</p></li>
 <li><p class="para">Fixed a crash at startup with GTK 4.14 (Wayland) (a fix by Takuro Ashie).</p></li>
 </ul></div>
 <p class="para"><b>Thumbnail window</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Thumbnails are made in a thread and use the freedesktop.org cache shared with other programs (~/.cache/thumbnails); the part on the screen first, and the window can be used meanwhile.  They follow the EXIF orientation and the rotation done by hand.</p></li>
-<li><p class="para">A folder is read in a thread, the file names shown first: large folders do not freeze the window.</p></li>
-<li><p class="para">Folders and archives show a cover (the first image inside); those without one show the icon of the desktop icon theme.</p></li>
-<li><p class="para">Archives and multi-page TIFF files are told from images by a mark on the thumbnail and the number of pages.</p></li>
-<li><p class="para">Detail view: "Date taken" and "Bookmark" columns, also to sort by; the column widths are remembered; the image size is shown from the file header before the image is opened.</p></li>
-<li><p class="para">The sort order is per tab; sorting by name sorts numbers by value (2.jpg before 10.jpg).</p></li>
-<li><p class="para">Switching tabs keeps the scroll position and the selected image; a sort keeps the selected image in view.</p></li>
-<li><p class="para">When there are many tabs, the name of the tab shown stays readable; a middle click closes a tab.</p></li>
-<li><p class="para">Ctrl+F searches the lists (thumbnails, directory view, data tab, preferences, ...).</p></li>
-<li><p class="para">The status bar shows the path, position and size of the selected image (the count and total size for several).</p></li>
-<li><p class="para">"Copy Path" in the right button menu; the path in Properties can be selected and copied.</p></li>
-<li><p class="para">View &gt; Layout shows buttons with pictures of the layouts.</p></li>
-<li><p class="para">While typing in a text field, the editing keys such as Ctrl+A work in the field.</p></li>
+<li><p class="para">Thumbnails are now made in a thread, the part on the screen first, and the window can be used meanwhile.  They now use the freedesktop.org cache shared with other programs (~/.cache/thumbnails), and follow the EXIF orientation and the rotation done by hand.</p></li>
+<li><p class="para">Folders are now read in a thread, the file names shown first, so large folders no longer freeze the window.</p></li>
+<li><p class="para">Folders and archives now show a cover (the first image inside); those without one now show the icon of the desktop icon theme.</p></li>
+<li><p class="para">Archives and multi-page TIFF files can now be told from images by a mark on the thumbnail and the number of pages.</p></li>
+<li><p class="para">Added "Date taken" and "Bookmark" columns to the detail view, also to sort by.  The column widths are now remembered, and the image size is shown from the file header before the image is opened.</p></li>
+<li><p class="para">The sort order is now per tab; sorting by name now sorts numbers by value (2.jpg before 10.jpg).</p></li>
+<li><p class="para">Switching tabs now keeps the scroll position and the selected image; a sort now keeps the selected image in view.</p></li>
+<li><p class="para">When there are many tabs, the name of the tab shown now stays readable; a middle click now closes a tab.</p></li>
+<li><p class="para">Ctrl+F now searches the lists (thumbnails, directory view, data tab, preferences, ...).</p></li>
+<li><p class="para">The status bar now shows the path, position and size of the selected image (the count and total size for several).</p></li>
+<li><p class="para">Added "Copy Path" to the right button menu; the path in Properties can now be selected and copied.</p></li>
+<li><p class="para">View &gt; Layout now shows buttons with pictures of the layouts.</p></li>
+<li><p class="para">While typing in a text field, the editing keys such as Ctrl+A now work in the field.</p></li>
 </ul></div>
 <p class="para"><b>Directory view</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">A click on ▶ only opens or closes the folder; ← and Backspace go to the parent; "Go Up to the Parent Folder" and "Close the Parent Folder" in the right button menu.</p></li>
+<li><p class="para">A click on ▶ now only opens or closes the folder; ← and Backspace now go to the parent.  Added "Go Up to the Parent Folder" and "Close the Parent Folder" to the right button menu.</p></li>
 <li><p class="para">Fixed several tabs of the same folder opening when it was clicked more than once.</p></li>
 </ul></div>
 <p class="para"><b>Viewing images</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Two-page view (T key): right to left like manga, the cover alone, wide pages alone; layouts such as 2 × 2 can be chosen and saved by name; a click turns the page to that side.</p></li>
-<li><p class="para">The page of a book (folder or archive) read in two-page view is remembered, and it opens there next time.</p></li>
-<li><p class="para">A loupe (Ctrl and the left button, or always on with Z); + and − change its magnification.</p></li>
-<li><p class="para">[View | Information] (Shift+I) of the image window shows the data, notes and EXIF beside the image.</p></li>
-<li><p class="para">The rotation and flip of each image are remembered; the image can be copied to the clipboard (Shift+Ctrl+C).</p></li>
-<li><p class="para">Transparent parts shown as a checkerboard (View &gt; Checkerboard Behind Transparency).</p></li>
-<li><p class="para">Images of the PC-9801, X68000 and the like are shown in the aspect ratio of their screens.</p></li>
-<li><p class="para">BMP files stored upside down and CMYK JPEG files can be shown.</p></li>
-<li><p class="para">Text files with long lines get a horizontal scrollbar.</p></li>
+<li><p class="para">Added two-page view (T key): right to left like manga, the cover and wide pages alone.  Layouts such as 2 × 2 can be saved by name, and a click turns the page to that side.</p></li>
+<li><p class="para">The page of a book (folder or archive) read in two-page view is now remembered, and it opens there next time.</p></li>
+<li><p class="para">Added a loupe (Ctrl and the left button, or always on with Z; + and − change its magnification).</p></li>
+<li><p class="para">Added [View | Information] (Shift+I) to the image window, to show the data, notes and EXIF beside the image.</p></li>
+<li><p class="para">The rotation and flip of each image are now remembered; added copying the image to the clipboard (Shift+Ctrl+C).</p></li>
+<li><p class="para">Transparent parts can now be shown on a checkerboard (View &gt; Checkerboard Behind Transparency).</p></li>
+<li><p class="para">Images of the PC-9801, X68000 and the like are now shown in the aspect ratio of their screens.</p></li>
+<li><p class="para">BMP files stored upside down and CMYK JPEG files can now be shown.</p></li>
+<li><p class="para">Text files with long lines now get a horizontal scrollbar.</p></li>
 <li><p class="para">Fixed the image window, fitted to the image, showing scrollbars or not shrinking; fixed the slide show not showing the images after the first.</p></li>
 </ul></div>
 <p class="para"><b>Movies and audio</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Movies and audio are played with GStreamer, which also makes the thumbnails of movies; files in archives can be played too.</p></li>
-<li><p class="para">The time played, a preview of the frame on the seek bar, mute and volume, continuous play on or off.</p></li>
-<li><p class="para">The album art of songs is shown while playing and used as the thumbnail; the information of songs and movies (title, artist, ...) is shown in the data tab.</p></li>
+<li><p class="para">Movies and audio are now played with GStreamer, which also makes the thumbnails of movies; files in archives can be played too.</p></li>
+<li><p class="para">Added the time played, a preview of the frame on the seek bar, mute and volume, and continuous play on or off.</p></li>
+<li><p class="para">The album art of songs is now shown while playing and used as the thumbnail; the information of songs and movies (title, artist, ...) is now shown in the data tab.</p></li>
 </ul></div>
 <p class="para"><b>Image formats</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Image formats of the PC-8801, PC-9801, X68000 and others: Pi, PIC, PIC2, MAKI01, MB, MB2.</p></li>
-<li><p class="para">A multi-page TIFF opens as a list of its pages, like an archive.</p></li>
-<li><p class="para">With gexiv2 the EXIF of formats other than JPEG (HEIF, PNG, WebP, TIFF, raw files, ...) is read and its orientation used.  "Scan EXIF Data..." is now "Show EXIF Data..." and works for images in archives too.</p></li>
-<li><p class="para">The comment written in an image file (MAG, PIC, ...), its author and machine are shown in the data tab; a long comment is shown in full when selected.</p></li>
+<li><p class="para">Added the image formats of the PC-8801, PC-9801, X68000 and others: Pi, PIC, PIC2, MAKI01, MB, MB2.</p></li>
+<li><p class="para">A multi-page TIFF now opens as a list of its pages, like an archive.</p></li>
+<li><p class="para">With gexiv2 the EXIF of formats other than JPEG (HEIF, PNG, WebP, TIFF, raw files, ...) is now read and its orientation used.  Renamed "Scan EXIF Data..." to "Show EXIF Data..." and made it work for images in archives too.</p></li>
+<li><p class="para">The comment written in an image file (MAG, PIC, ...), its author and machine are now shown in the data tab; a long comment is now shown in full when selected.</p></li>
 </ul></div>
 <p class="para"><b>Archives</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Archives are read with libarchive instead of external commands; 7z, tar.xz and tar.zst too.</p></li>
-<li><p class="para">With liblhasa, LZH archives of old methods and self-extracting ones open too.</p></li>
+<li><p class="para">Archives are now read with libarchive instead of external commands; added 7z, tar.xz and tar.zst.</p></li>
+<li><p class="para">With liblhasa, LZH archives of old methods and self-extracting ones now open too.</p></li>
 <li><p class="para">Fixed an archive showing an image of the same name from another archive opened before.</p></li>
-<li><p class="para">Fixed crashes when the tab of an archive was closed; the folder tab it was opened from gets its scroll position back.</p></li>
+<li><p class="para">Fixed crashes when the tab of an archive was closed; the folder tab it was opened from now gets its scroll position back.</p></li>
 </ul></div>
 <p class="para"><b>Encodings of file names</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">File names not in UTF-8 (Shift_JIS names of old computers, ...), in folders and in archives, are shown in a guessed encoding, in italics.</p></li>
-<li><p class="para">[Edit | File Names to UTF-8...] converts such names to UTF-8 at once, after checking them.</p></li>
+<li><p class="para">File names not in UTF-8 (Shift_JIS names of old computers, ...), in folders and in archives, are now shown in a guessed encoding, in italics.</p></li>
+<li><p class="para">Added [Edit | File Names to UTF-8...], to convert such names to UTF-8 at once after checking them.</p></li>
 </ul></div>
 <p class="para"><b>Saving and sorting out files</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">File &gt; Save Image... (Ctrl+S) saves in another format (JPEG, PNG, WebP, AVIF, ...).</p></li>
-<li><p class="para">Crop (C key), save a smaller copy, and join images (such as a picture scanned in parts); all save new files and never overwrite the original.</p></li>
-<li><p class="para">Many files renamed at once (numbers, date taken, replacing text, ...), with undo.</p></li>
-<li><p class="para">Renaming keeps the extension, and does not overwrite a file of the same name.</p></li>
-<li><p class="para">Copying and moving keep the dates of the files.</p></li>
-<li><p class="para">[Tools | Find Duplicates] rewritten: it sorts them into identical, other sizes, saved again, other brightness, similar images and so on, shows them side by side, and lets you pick what to keep and what to delete.</p></li>
-<li><p class="para">[Tools | Compare Images...] compares any two images side by side or with the differences in colour.</p></li>
-<li><p class="para">The same files in different folders are found from the index, to sort them out keeping the comments and bookmarks on the image kept.</p></li>
+<li><p class="para">Added File &gt; Save Image... (Ctrl+S), to save in another format (JPEG, PNG, WebP, AVIF, ...).</p></li>
+<li><p class="para">Added cropping (C key), saving a smaller copy, and joining images (such as a picture scanned in parts); all save new files and never overwrite the original.</p></li>
+<li><p class="para">Added renaming many files at once (numbers, date taken, replacing text, ...), with undo.</p></li>
+<li><p class="para">Renaming now keeps the extension, and no longer overwrites a file of the same name.</p></li>
+<li><p class="para">Copying and moving now keep the dates of the files.</p></li>
+<li><p class="para">Rewrote [Tools | Find Duplicates]: it now sorts them into identical, other sizes, saved again, other brightness, similar images and so on, shows them side by side, and lets you pick what to keep and what to delete.</p></li>
+<li><p class="para">Added [Tools | Compare Images...], to compare any two images side by side or with the differences in colour.</p></li>
+<li><p class="para">The same files in different folders can now be found from the index, to sort them out keeping the comments and bookmarks on the image kept.</p></li>
 </ul></div>
 <p class="para"><b>Index, tags and people</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">An image index: the dates and tags of the images in the folders chosen are registered in the background, to open from the "Date" and "Tag" tabs; new images are notified.</p></li>
-<li><p class="para">Tools &gt; Search Images... finds images by tags, people and date taken; a search can be saved by name.</p></li>
-<li><p class="para">Faces are found and grouped by person (OpenCV); names are given in the "People" tab and the face list, and saved as tags too.  A broken model file is reported.</p></li>
-<li><p class="para">Tags can have levels such as "Travel/Kyoto"; drag a tag in the tag tab to move or merge it.</p></li>
-<li><p class="para">Edit Tags: × takes a tag away, a click on a tag in use adds it.  The directory view edits a folder and the folders below it at once.</p></li>
-<li><p class="para">Keywords put by other programs (XMP, IPTC) are in the index and searched like the tags you added yourself; keywords garbled by Windows Photo Gallery are put right.</p></li>
-<li><p class="para">The "Date" written in the comment is used as the date taken (for images without EXIF).</p></li>
-<li><p class="para">Data tab: a value typed is kept by Save without Enter; "Remove Item" added.</p></li>
+<li><p class="para">Added an image index: the dates and tags of the images in the folders chosen are registered in the background, to open from the "Date" and "Tag" tabs, and new images are notified.</p></li>
+<li><p class="para">Added Tools &gt; Search Images..., to find images by tags, people and date taken (a search can be saved by name).</p></li>
+<li><p class="para">Added finding faces and grouping them by person (OpenCV); names are given in the "People" tab and the face list, and saved as tags too.  A broken model file is now reported.</p></li>
+<li><p class="para">Tags can now have levels such as "Travel/Kyoto"; dragging a tag in the tag tab now moves or merges it.</p></li>
+<li><p class="para">Edit Tags now takes a tag away with × and adds a tag in use with a click.  The directory view can now edit a folder and the folders below it at once.</p></li>
+<li><p class="para">Keywords put by other programs (XMP, IPTC) are now in the index and searched like the tags you added yourself; keywords garbled by Windows Photo Gallery are now put right.</p></li>
+<li><p class="para">The "Date" written in the comment is now used as the date taken (for images without EXIF).</p></li>
+<li><p class="para">Data tab: a value typed is now kept by Save without Enter; added "Remove Item".</p></li>
 </ul></div>
 <p class="para"><b>Bookmarks</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Images, folders and archives can be bookmarked with a note ([Edit | Bookmark...]); bookmarked images show a ★; they open from the "Bookmarks" tab.</p></li>
-<li><p class="para">Bookmarks follow images moved or renamed; a bookmark whose file is lost can be put back on a likely new place.</p></li>
+<li><p class="para">Added bookmarks with a note for images, folders and archives ([Edit | Bookmark...]); bookmarked images show a ★, and they open from the "Bookmarks" tab.</p></li>
+<li><p class="para">Bookmarks now follow images moved or renamed; a bookmark whose file is lost can be put back on a likely new place.</p></li>
 </ul></div>
 <p class="para"><b>Manual</b></p>
 <div class="itemizedlist"><ul type="disc">
-<li><p class="para">Screenshots added and the text brought up to this version; a new chapter "What Do You Want to Do?" finds the way from what you want to do.</p></li>
-<li><p class="para">An English manual; languages other than Japanese show it.</p></li>
+<li><p class="para">Added screenshots and brought the text up to this version; added a new chapter "What Do You Want to Do?" to find the way from what you want to do.</p></li>
+<li><p class="para">Added an English manual; languages other than Japanese now show it.</p></li>
 </ul></div>
 </div>
 <div class="sect2">
@@ -141,17 +141,17 @@
 <div class="itemizedlist"><ul type="disc">
 <li><p class="para">Ported to GTK 4, built with Meson.</p></li>
 <li><p class="para">Removed the support for Susie plugins (Windows DLLs).</p></li>
-<li><p class="para">The bundled libexif and other code replaced by the system libraries.</p></li>
-<li><p class="para">PNM, XPM, Sun raster, WBMP, ZIM (KID98) and AK5/MSL (MASL) can be read.</p></li>
-<li><p class="para">The formats the installed gdk-pixbuf reads (WebP, AVIF, HEIF, JPEG XL, ...) are supported.</p></li>
-<li><p class="para">New movie formats (mp4, mkv, webm, flv, ...) are supported.</p></li>
-<li><p class="para">The scrollbars of the image view are shown only when the image does not fit.</p></li>
-<li><p class="para">"Show splash window" added to the preferences.</p></li>
-<li><p class="para">"Plugin Info" in Help is split by type and shows descriptions and extensions.</p></li>
-<li><p class="para">The help documents are in UTF-8; the text viewer detects the character encoding.</p></li>
-<li><p class="para">The default web browser is xdg-open.</p></li>
-<li><p class="para">Comments on the thumbnail view ("Subject" and "Comment" columns in the detail view, a tooltip in the album view).</p></li>
-<li><p class="para">The comment editor has a Close button (Esc also closes it).</p></li>
+<li><p class="para">Replaced the bundled libexif and other code by the system libraries.</p></li>
+<li><p class="para">Added reading PNM, XPM, Sun raster, WBMP, ZIM (KID98) and AK5/MSL (MASL).</p></li>
+<li><p class="para">Added the formats the installed gdk-pixbuf reads (WebP, AVIF, HEIF, JPEG XL, ...).</p></li>
+<li><p class="para">Added new movie formats (mp4, mkv, webm, flv, ...).</p></li>
+<li><p class="para">The scrollbars of the image view are now shown only when the image does not fit.</p></li>
+<li><p class="para">Added "Show splash window" to the preferences.</p></li>
+<li><p class="para">Split "Plugin Info" in Help by type; it now shows descriptions and extensions.</p></li>
+<li><p class="para">Converted the help documents to UTF-8; the text viewer now detects the character encoding.</p></li>
+<li><p class="para">Changed the default web browser to xdg-open.</p></li>
+<li><p class="para">Comments are now shown on the thumbnail view ("Subject" and "Comment" columns in the detail view, a tooltip in the album view).</p></li>
+<li><p class="para">Added a Close button to the comment editor (Esc also closes it).</p></li>
 </ul></div>
 </div>
 <div class="sect2">

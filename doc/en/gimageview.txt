@@ -4141,244 +4141,248 @@ How duplicates are found
 
 General
 
- ・ No widgets deprecated in GTK 4.10 are used any more; GTK 4.12 and GLib
-    2.72 or later are needed.
+ ・ Stopped using the widgets deprecated in GTK 4.10; GTK 4.12 and GLib 2.72
+    or later are now needed.
 
- ・ A colour scheme to choose (the desktop theme, light or dark; Preferences >
-    Common > Appearance). The buttons use the icons of the desktop icon theme.
+ ・ Made the colour scheme selectable (the desktop theme, light or dark;
+    Preferences > Common > Appearance). The buttons now use the icons of the
+    desktop icon theme.
 
- ・ "Drawing" (auto, cairo or GL) in the preferences, to switch where the
-    display is garbled.
+ ・ Added "Drawing" (auto, cairo or GL) to the preferences, to switch where
+    the display is garbled.
 
- ・ Running gimv while gimv is running opens the files in the running one (-N
-    starts another).
+ ・ Running gimv while gimv is running now opens the files in the running one
+    (-N starts another).
 
- ・ gimv-ctl lets scripts work the running gimv (searching images, renaming or
-    moving many files, tags, comments, bookmarks, ...).
+ ・ Added gimv-ctl, to work the running gimv from scripts (searching images,
+    renaming or moving many files, tags, comments, bookmarks, ...).
 
- ・ Tools > Set as Wallpaper makes the selected image the desktop wallpaper
-    (the major desktop environments).
+ ・ Added Tools > Set as Wallpaper, to make the selected image the desktop
+    wallpaper (the major desktop environments).
 
- ・ Printing (File > Print..., Ctrl+P): fit to the paper or at a given
-    resolution, rotation, the file name.
+ ・ Added printing (File > Print..., Ctrl+P), with fitting to the paper or a
+    given resolution, rotation and the file name.
 
- ・ [Edit | Keyboard Shortcuts...] changes a key by pressing it, and shows
-    what that key does now. The side buttons of the mouse (back, forward) can
-    be given actions.
+ ・ [Edit | Keyboard Shortcuts...] now changes a key by pressing it, and shows
+    what that key does now. Made the side buttons of the mouse (back, forward)
+    assignable.
 
- ・ Files in the trash of a file manager (trash:///, as in Thunar) can be
-    opened; their thumbnails are not kept in the cache.
+ ・ Files in the trash of a file manager (trash:///, as in Thunar) can now be
+    opened; thumbnails of files in the trash are no longer kept in the cache.
 
- ・ Right button menus open to the right of the pointer (a long menu does not
-    scroll).
+ ・ Right button menus now open to the right of the pointer (a long menu does
+    not scroll).
 
- ・ Spelling of English messages and menus corrected; the buttons of the
-    preferences and other windows translated.
+ ・ Corrected the spelling of English messages and menus; translated the
+    buttons of the preferences and other windows.
 
  ・ Fixed a crash at startup with GTK 4.14 (Wayland) (a fix by Takuro Ashie).
 
 Thumbnail window
 
- ・ Thumbnails are made in a thread and use the freedesktop.org cache shared
-    with other programs (~/.cache/thumbnails); the part on the screen first,
-    and the window can be used meanwhile. They follow the EXIF orientation and
-    the rotation done by hand.
+ ・ Thumbnails are now made in a thread, the part on the screen first, and the
+    window can be used meanwhile. They now use the freedesktop.org cache
+    shared with other programs (~/.cache/thumbnails), and follow the EXIF
+    orientation and the rotation done by hand.
 
- ・ A folder is read in a thread, the file names shown first: large folders do
-    not freeze the window.
+ ・ Folders are now read in a thread, the file names shown first, so large
+    folders no longer freeze the window.
 
- ・ Folders and archives show a cover (the first image inside); those without
-    one show the icon of the desktop icon theme.
+ ・ Folders and archives now show a cover (the first image inside); those
+    without one now show the icon of the desktop icon theme.
 
- ・ Archives and multi-page TIFF files are told from images by a mark on the
-    thumbnail and the number of pages.
+ ・ Archives and multi-page TIFF files can now be told from images by a mark
+    on the thumbnail and the number of pages.
 
- ・ Detail view: "Date taken" and "Bookmark" columns, also to sort by; the
-    column widths are remembered; the image size is shown from the file header
-    before the image is opened.
+ ・ Added "Date taken" and "Bookmark" columns to the detail view, also to sort
+    by. The column widths are now remembered, and the image size is shown from
+    the file header before the image is opened.
 
- ・ The sort order is per tab; sorting by name sorts numbers by value (2.jpg
-    before 10.jpg).
+ ・ The sort order is now per tab; sorting by name now sorts numbers by value
+    (2.jpg before 10.jpg).
 
- ・ Switching tabs keeps the scroll position and the selected image; a sort
-    keeps the selected image in view.
+ ・ Switching tabs now keeps the scroll position and the selected image; a
+    sort now keeps the selected image in view.
 
- ・ When there are many tabs, the name of the tab shown stays readable; a
-    middle click closes a tab.
+ ・ When there are many tabs, the name of the tab shown now stays readable; a
+    middle click now closes a tab.
 
- ・ Ctrl+F searches the lists (thumbnails, directory view, data tab,
+ ・ Ctrl+F now searches the lists (thumbnails, directory view, data tab,
     preferences, ...).
 
- ・ The status bar shows the path, position and size of the selected image
+ ・ The status bar now shows the path, position and size of the selected image
     (the count and total size for several).
 
- ・ "Copy Path" in the right button menu; the path in Properties can be
-    selected and copied.
+ ・ Added "Copy Path" to the right button menu; the path in Properties can now
+    be selected and copied.
 
- ・ View > Layout shows buttons with pictures of the layouts.
+ ・ View > Layout now shows buttons with pictures of the layouts.
 
- ・ While typing in a text field, the editing keys such as Ctrl+A work in the
-    field.
+ ・ While typing in a text field, the editing keys such as Ctrl+A now work in
+    the field.
 
 Directory view
 
- ・ A click on ▶ only opens or closes the folder; ← and Backspace go to the
-    parent; "Go Up to the Parent Folder" and "Close the Parent Folder" in the
-    right button menu.
+ ・ A click on ▶ now only opens or closes the folder; ← and Backspace now go
+    to the parent. Added "Go Up to the Parent Folder" and "Close the Parent
+    Folder" to the right button menu.
 
  ・ Fixed several tabs of the same folder opening when it was clicked more
     than once.
 
 Viewing images
 
- ・ Two-page view (T key): right to left like manga, the cover alone, wide
-    pages alone; layouts such as 2 × 2 can be chosen and saved by name; a
-    click turns the page to that side.
+ ・ Added two-page view (T key): right to left like manga, the cover and wide
+    pages alone. Layouts such as 2 × 2 can be saved by name, and a click turns
+    the page to that side.
 
- ・ The page of a book (folder or archive) read in two-page view is
+ ・ The page of a book (folder or archive) read in two-page view is now
     remembered, and it opens there next time.
 
- ・ A loupe (Ctrl and the left button, or always on with Z); + and − change
-    its magnification.
+ ・ Added a loupe (Ctrl and the left button, or always on with Z; + and −
+    change its magnification).
 
- ・ [View | Information] (Shift+I) of the image window shows the data, notes
-    and EXIF beside the image.
+ ・ Added [View | Information] (Shift+I) to the image window, to show the
+    data, notes and EXIF beside the image.
 
- ・ The rotation and flip of each image are remembered; the image can be
-    copied to the clipboard (Shift+Ctrl+C).
+ ・ The rotation and flip of each image are now remembered; added copying the
+    image to the clipboard (Shift+Ctrl+C).
 
- ・ Transparent parts shown as a checkerboard (View > Checkerboard Behind
-    Transparency).
+ ・ Transparent parts can now be shown on a checkerboard (View > Checkerboard
+    Behind Transparency).
 
- ・ Images of the PC-9801, X68000 and the like are shown in the aspect ratio
-    of their screens.
+ ・ Images of the PC-9801, X68000 and the like are now shown in the aspect
+    ratio of their screens.
 
- ・ BMP files stored upside down and CMYK JPEG files can be shown.
+ ・ BMP files stored upside down and CMYK JPEG files can now be shown.
 
- ・ Text files with long lines get a horizontal scrollbar.
+ ・ Text files with long lines now get a horizontal scrollbar.
 
  ・ Fixed the image window, fitted to the image, showing scrollbars or not
     shrinking; fixed the slide show not showing the images after the first.
 
 Movies and audio
 
- ・ Movies and audio are played with GStreamer, which also makes the
+ ・ Movies and audio are now played with GStreamer, which also makes the
     thumbnails of movies; files in archives can be played too.
 
- ・ The time played, a preview of the frame on the seek bar, mute and volume,
-    continuous play on or off.
+ ・ Added the time played, a preview of the frame on the seek bar, mute and
+    volume, and continuous play on or off.
 
- ・ The album art of songs is shown while playing and used as the thumbnail;
-    the information of songs and movies (title, artist, ...) is shown in the
-    data tab.
+ ・ The album art of songs is now shown while playing and used as the
+    thumbnail; the information of songs and movies (title, artist, ...) is now
+    shown in the data tab.
 
 Image formats
 
- ・ Image formats of the PC-8801, PC-9801, X68000 and others: Pi, PIC, PIC2,
-    MAKI01, MB, MB2.
+ ・ Added the image formats of the PC-8801, PC-9801, X68000 and others: Pi,
+    PIC, PIC2, MAKI01, MB, MB2.
 
- ・ A multi-page TIFF opens as a list of its pages, like an archive.
+ ・ A multi-page TIFF now opens as a list of its pages, like an archive.
 
  ・ With gexiv2 the EXIF of formats other than JPEG (HEIF, PNG, WebP, TIFF,
-    raw files, ...) is read and its orientation used. "Scan EXIF Data..." is
-    now "Show EXIF Data..." and works for images in archives too.
+    raw files, ...) is now read and its orientation used. Renamed "Scan EXIF
+    Data..." to "Show EXIF Data..." and made it work for images in archives
+    too.
 
  ・ The comment written in an image file (MAG, PIC, ...), its author and
-    machine are shown in the data tab; a long comment is shown in full when
-    selected.
+    machine are now shown in the data tab; a long comment is now shown in full
+    when selected.
 
 Archives
 
- ・ Archives are read with libarchive instead of external commands; 7z, tar.xz
-    and tar.zst too.
+ ・ Archives are now read with libarchive instead of external commands; added
+    7z, tar.xz and tar.zst.
 
- ・ With liblhasa, LZH archives of old methods and self-extracting ones open
-    too.
+ ・ With liblhasa, LZH archives of old methods and self-extracting ones now
+    open too.
 
  ・ Fixed an archive showing an image of the same name from another archive
     opened before.
 
  ・ Fixed crashes when the tab of an archive was closed; the folder tab it was
-    opened from gets its scroll position back.
+    opened from now gets its scroll position back.
 
 Encodings of file names
 
  ・ File names not in UTF-8 (Shift_JIS names of old computers, ...), in
-    folders and in archives, are shown in a guessed encoding, in italics.
+    folders and in archives, are now shown in a guessed encoding, in italics.
 
- ・ [Edit | File Names to UTF-8...] converts such names to UTF-8 at once,
-    after checking them.
+ ・ Added [Edit | File Names to UTF-8...], to convert such names to UTF-8 at
+    once after checking them.
 
 Saving and sorting out files
 
- ・ File > Save Image... (Ctrl+S) saves in another format (JPEG, PNG, WebP,
-    AVIF, ...).
+ ・ Added File > Save Image... (Ctrl+S), to save in another format (JPEG, PNG,
+    WebP, AVIF, ...).
 
- ・ Crop (C key), save a smaller copy, and join images (such as a picture
-    scanned in parts); all save new files and never overwrite the original.
+ ・ Added cropping (C key), saving a smaller copy, and joining images (such as
+    a picture scanned in parts); all save new files and never overwrite the
+    original.
 
- ・ Many files renamed at once (numbers, date taken, replacing text, ...),
-    with undo.
+ ・ Added renaming many files at once (numbers, date taken, replacing text,
+    ...), with undo.
 
- ・ Renaming keeps the extension, and does not overwrite a file of the same
-    name.
+ ・ Renaming now keeps the extension, and no longer overwrites a file of the
+    same name.
 
- ・ Copying and moving keep the dates of the files.
+ ・ Copying and moving now keep the dates of the files.
 
- ・ [Tools | Find Duplicates] rewritten: it sorts them into identical, other
+ ・ Rewrote [Tools | Find Duplicates]: it now sorts them into identical, other
     sizes, saved again, other brightness, similar images and so on, shows them
     side by side, and lets you pick what to keep and what to delete.
 
- ・ [Tools | Compare Images...] compares any two images side by side or with
-    the differences in colour.
+ ・ Added [Tools | Compare Images...], to compare any two images side by side
+    or with the differences in colour.
 
- ・ The same files in different folders are found from the index, to sort them
-    out keeping the comments and bookmarks on the image kept.
+ ・ The same files in different folders can now be found from the index, to
+    sort them out keeping the comments and bookmarks on the image kept.
 
 Index, tags and people
 
- ・ An image index: the dates and tags of the images in the folders chosen are
-    registered in the background, to open from the "Date" and "Tag" tabs; new
-    images are notified.
+ ・ Added an image index: the dates and tags of the images in the folders
+    chosen are registered in the background, to open from the "Date" and "Tag"
+    tabs, and new images are notified.
 
- ・ Tools > Search Images... finds images by tags, people and date taken; a
-    search can be saved by name.
+ ・ Added Tools > Search Images..., to find images by tags, people and date
+    taken (a search can be saved by name).
 
- ・ Faces are found and grouped by person (OpenCV); names are given in the
-    "People" tab and the face list, and saved as tags too. A broken model file
-    is reported.
+ ・ Added finding faces and grouping them by person (OpenCV); names are given
+    in the "People" tab and the face list, and saved as tags too. A broken
+    model file is now reported.
 
- ・ Tags can have levels such as "Travel/Kyoto"; drag a tag in the tag tab to
-    move or merge it.
+ ・ Tags can now have levels such as "Travel/Kyoto"; dragging a tag in the tag
+    tab now moves or merges it.
 
- ・ Edit Tags: × takes a tag away, a click on a tag in use adds it. The
-    directory view edits a folder and the folders below it at once.
+ ・ Edit Tags now takes a tag away with × and adds a tag in use with a click.
+    The directory view can now edit a folder and the folders below it at once.
 
- ・ Keywords put by other programs (XMP, IPTC) are in the index and searched
-    like the tags you added yourself; keywords garbled by Windows Photo
-    Gallery are put right.
+ ・ Keywords put by other programs (XMP, IPTC) are now in the index and
+    searched like the tags you added yourself; keywords garbled by Windows
+    Photo Gallery are now put right.
 
- ・ The "Date" written in the comment is used as the date taken (for images
-    without EXIF).
+ ・ The "Date" written in the comment is now used as the date taken (for
+    images without EXIF).
 
- ・ Data tab: a value typed is kept by Save without Enter; "Remove Item"
-    added.
+ ・ Data tab: a value typed is now kept by Save without Enter; added "Remove
+    Item".
 
 Bookmarks
 
- ・ Images, folders and archives can be bookmarked with a note ([Edit |
-    Bookmark...]); bookmarked images show a ★; they open from the "Bookmarks"
-    tab.
+ ・ Added bookmarks with a note for images, folders and archives ([Edit |
+    Bookmark...]); bookmarked images show a ★, and they open from the
+    "Bookmarks" tab.
 
- ・ Bookmarks follow images moved or renamed; a bookmark whose file is lost
-    can be put back on a likely new place.
+ ・ Bookmarks now follow images moved or renamed; a bookmark whose file is
+    lost can be put back on a likely new place.
 
 Manual
 
- ・ Screenshots added and the text brought up to this version; a new chapter
-    "What Do You Want to Do?" finds the way from what you want to do.
+ ・ Added screenshots and brought the text up to this version; added a new
+    chapter "What Do You Want to Do?" to find the way from what you want to
+    do.
 
- ・ An English manual; languages other than Japanese show it.
+ ・ Added an English manual; languages other than Japanese now show it.
 
 2026-09-26: Version 0.2.27+gtk4 (GTK 4 version)
 
@@ -4386,32 +4390,32 @@ Manual
 
  ・ Removed the support for Susie plugins (Windows DLLs).
 
- ・ The bundled libexif and other code replaced by the system libraries.
+ ・ Replaced the bundled libexif and other code by the system libraries.
 
- ・ PNM, XPM, Sun raster, WBMP, ZIM (KID98) and AK5/MSL (MASL) can be read.
+ ・ Added reading PNM, XPM, Sun raster, WBMP, ZIM (KID98) and AK5/MSL (MASL).
 
- ・ The formats the installed gdk-pixbuf reads (WebP, AVIF, HEIF, JPEG XL, ...)
-    are supported.
+ ・ Added the formats the installed gdk-pixbuf reads (WebP, AVIF, HEIF, JPEG
+    XL, ...).
 
- ・ New movie formats (mp4, mkv, webm, flv, ...) are supported.
+ ・ Added new movie formats (mp4, mkv, webm, flv, ...).
 
- ・ The scrollbars of the image view are shown only when the image does not
-    fit.
+ ・ The scrollbars of the image view are now shown only when the image does
+    not fit.
 
- ・ "Show splash window" added to the preferences.
+ ・ Added "Show splash window" to the preferences.
 
- ・ "Plugin Info" in Help is split by type and shows descriptions and
+ ・ Split "Plugin Info" in Help by type; it now shows descriptions and
     extensions.
 
- ・ The help documents are in UTF-8; the text viewer detects the character
-    encoding.
+ ・ Converted the help documents to UTF-8; the text viewer now detects the
+    character encoding.
 
- ・ The default web browser is xdg-open.
+ ・ Changed the default web browser to xdg-open.
 
- ・ Comments on the thumbnail view ("Subject" and "Comment" columns in the
-    detail view, a tooltip in the album view).
+ ・ Comments are now shown on the thumbnail view ("Subject" and "Comment"
+    columns in the detail view, a tooltip in the album view).
 
- ・ The comment editor has a Close button (Esc also closes it).
+ ・ Added a Close button to the comment editor (Esc also closes it).
 
 2002-11-04: Version 0.2.7
 
