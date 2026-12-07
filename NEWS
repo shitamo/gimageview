@@ -245,6 +245,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Thumbnails of files in the trash (~/.local/share/Trash, .Trash-UID and
+	  .Trash/UID of other disks) are shown but not kept in the cache, so
+	  none is left behind when the trash is emptied.
 	* A file opened from the trash of a file manager (Thunar, Nautilus, ...;
 	  a "trash:///" URI) opens: the desktop file passes URIs (%U), and the
 	  trash ones are read as the file in the trash folder.

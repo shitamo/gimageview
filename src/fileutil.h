@@ -76,4 +76,6 @@ int   fileutil_name_compare  (const char *a,
                               int         numeric,
                               int         ignore_case);
 
+gboolean    path_is_in_trash          (const gchar *path);
+
 #endif /* __FILEUTIL_H__ */

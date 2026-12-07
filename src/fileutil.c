@@ -654,3 +654,55 @@ fileutil_name_compare (const char *a, const char *b, int numeric, int ignore_cas
    /* the same but for the case */
    return ignore_case ? strcmp (a, b) : 0;
 }
+
+
+/*
+ * In a trash folder (the freedesktop.org trash: the one of the home folder,
+ * and $topdir/.Trash-$uid or $topdir/.Trash/$uid of other disks)?
+ * Thumbnails of these are not kept: they would stay after the trash is
+ * emptied.
+ */
+static gboolean
+all_digits (const gchar *s, gsize len)
+{
+   gsize i;
+
+   if (len == 0) return FALSE;
+   for (i = 0; i < len; i++)
+      if (!g_ascii_isdigit (s[i])) return FALSE;
+   return TRUE;
+}
+
+
+gboolean
+path_is_in_trash (const gchar *path)
+{
+   gchar *home_trash;
+   const gchar *p, *next;
+   gsize len;
+   gboolean in;
+
+   if (!path || !*path) return FALSE;
+
+   home_trash = g_build_filename (g_get_user_data_dir (), "Trash", NULL);
+   len = strlen (home_trash);
+   in = !strncmp (path, home_trash, len) && (path[len] == '/' || !path[len]);
+   g_free (home_trash);
+   if (in) return TRUE;
+
+   for (p = path; *p; p = next) {
+      while (*p == '/') p++;
+      next = strchr (p, '/');
+      if (!next) next = p + strlen (p);
+      len = next - p;
+
+      if (len > 7 && !strncmp (p, ".Trash-", 7) && all_digits (p + 7, len - 7))
+         return TRUE;
+      if (len == 6 && !strncmp (p, ".Trash", 6) && *next == '/') {
+         const gchar *q = next + 1, *end = strchr (q, '/');
+         if (!end) end = q + strlen (q);
+         if (all_digits (q, end - q)) return TRUE;
+      }
+   }
+   return FALSE;
+}

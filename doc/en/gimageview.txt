@@ -419,6 +419,10 @@ says so.
     the cache. When an image was turned or flipped in an image view (and that
     is remembered), its thumbnail is shown so (not kept in the cache).
 
+ ・ Thumbnails of files in the trash (~/.local/share/Trash, or .Trash-UID and
+    the like on other disks) are only shown, not kept in the cache, so none is
+    left behind when the trash is emptied.
+
 2.3. Lists
 
 Searching a list (Ctrl+F)
@@ -4163,7 +4167,7 @@ General
     be given actions.
 
  ・ Files in the trash of a file manager (trash:///, as in Thunar) can be
-    opened.
+    opened; their thumbnails are not kept in the cache.
 
  ・ Right button menus open to the right of the pointer (a long menu does not
     scroll).

@@ -140,6 +140,8 @@ gimv_thumb_cache_save (const gchar *filename,
    if (!thumbnail_loaders) return FALSE;
 
    if (!g_ascii_strcasecmp (type, "none")) return FALSE;
+   /* not kept for files in the trash (shown only) */
+   if (path_is_in_trash (filename)) return NULL;
 
    loader = g_hash_table_lookup (thumbnail_loaders, type);
    if (!loader) return FALSE;

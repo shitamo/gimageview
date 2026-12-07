@@ -3865,6 +3865,12 @@ gimv_image_view_create_thumbnail (GimvImageView *iv)
    /* two pages: not the thumbnail of the page */
    if (iv->priv->spread && iv->priv->spread_shown >= 2) return;
    if (gimv_thumb_cache_write_disabled ()) return;           /* not kept */
+   {
+      gchar *path = gimv_image_info_get_path_with_archive (iv->info);
+      gboolean trash = path_is_in_trash (path);
+      g_free (path);
+      if (trash) return;                                     /* not kept */
+   }
 
    if (!iv->draw_area_funcs) return;
    if (!iv->draw_area_funcs->create_thumbnail_fn) return;
