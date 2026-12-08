@@ -420,13 +420,14 @@ says so.
     is remembered), its thumbnail is shown so (not kept in the cache).
 
  ・ Thumbnails of files in the trash (~/.local/share/Trash, or .Trash-UID and
-    the like on other disks), in /tmp and /var/tmp, and in a thumbnail cache
-    (~/.cache/thumbnails, ~/.gimv/thumbnail, ...) are only shown, not kept in
-    the cache: none is left behind when the trash is emptied or the temporary
-    files are gone, and no thumbnails of thumbnails are made. With the
-    freedesktop.org cache, thumbnails of files in an archive are not kept
-    either (the GImageView cache keeps them). Thumbnails not wanted any more
-    are deleted with [Tools | Clean Up Thumbnail Caches...].
+    the like on other disks), in /tmp and /var/tmp (unless the home folder is
+    there too), and in a thumbnail cache (~/.cache/thumbnails, ~/.gimv/
+    thumbnail, ...) are only shown, not kept in the cache: none is left behind
+    when the trash is emptied or the temporary files are gone, and no
+    thumbnails of thumbnails are made. With the freedesktop.org cache,
+    thumbnails of files in an archive are not kept either (the GImageView
+    cache keeps them). Thumbnails not wanted any more are deleted with [Tools
+    | Clean Up Thumbnail Caches...].
 
 2.3. Lists
 

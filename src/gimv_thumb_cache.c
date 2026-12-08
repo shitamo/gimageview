@@ -186,7 +186,8 @@ path_is_in_thumb_cache (const gchar *path)
  *
  *  Why thumbnails of the file are not kept for the place it is in, or NULL:
  *  GIMV_THUMB_CACHE_PLACE_TRASH, _TEMP (/tmp, /var/tmp) or _CACHE (inside a
- *  thumbnail cache).  Only looks at the path (safe in any thread).
+ *  thumbnail cache).  /tmp is not a reason when the home folder is in it
+ *  too.  Only looks at the path (safe in any thread).
  */
 GimvThumbCachePlace
 gimv_thumb_cache_unkept_place (const gchar *filename)
@@ -195,11 +196,19 @@ gimv_thumb_cache_unkept_place (const gchar *filename)
 
    if (path_is_in_trash (filename)) return GIMV_THUMB_CACHE_PLACE_TRASH;
 
-   if (path_is_under (filename, g_get_tmp_dir ())
-       || path_is_under (filename, "/tmp")
-       || path_is_under (filename, "/var/tmp"))
    {
-      return GIMV_THUMB_CACHE_PLACE_TEMP;
+      const gchar *tmps[] = { g_get_tmp_dir (), "/tmp", "/var/tmp", NULL };
+      const gchar *home = g_get_home_dir ();
+      gint i;
+      for (i = 0; tmps[i]; i++) {
+         /* not when the home folder is there too (a home made for a test,
+            a live session, ...): everything is temporary then */
+         if (path_is_under (filename, tmps[i])
+             && !(home && path_is_under (home, tmps[i])))
+         {
+            return GIMV_THUMB_CACHE_PLACE_TEMP;
+         }
+      }
    }
 
    if (path_is_in_thumb_cache (filename)) return GIMV_THUMB_CACHE_PLACE_CACHE;

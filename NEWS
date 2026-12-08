@@ -255,7 +255,8 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	  just before, and kept if it has changed.  Empty folders of
 	  ~/.gimv/thumbnail are removed; the images are not touched.
 	* Thumbnails not kept in the cache either for files in /tmp (and /var/tmp:
-	  attachments, downloads, gimv's own extracted archives), for files in a
+	  attachments, downloads, gimv's own extracted archives; unless the home
+	  folder is there too, as for a test), for files in a
 	  thumbnail cache (~/.cache/thumbnails, ~/.gimv/thumbnail, ...: no more
 	  thumbnails of thumbnails, nested in ~/.gimv/thumbnail), and, with the
 	  freedesktop.org cache, for files in an archive (an image opened from an
