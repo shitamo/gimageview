@@ -60,6 +60,7 @@ src/gimv_compare_view.c
 src/text_viewer.c
 src/gimv_thumb.c
 src/gimv_thumb_cache.c
+src/gimv_thumb_clean.c
 src/gimv_thumb_view.c
 src/thumbnail_view_album.c
 plugins/archiver/libarchive-ext.c

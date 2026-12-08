@@ -62,6 +62,7 @@
 #include "gimv_index_missing.h"
 #include "gimv_index_search.h"
 #include "gimv_dupl_win.h"
+#include "gimv_thumb_clean.h"
 #include "gimv_dupl_compare.h"
 #endif
 
@@ -246,6 +247,9 @@ static void cb_refresh_list         (GimvThumbWin  *tw,
 static void cb_reload               (GimvThumbWin  *tw,
                                      ThumbLoadType  type,
                                      GimvMenuItem     *widget);
+static void cb_clean_caches         (GimvThumbWin  *tw,
+                                     guint          action,
+                                     GimvMenuItem  *widget);
 static void cb_clear_cache          (GimvThumbWin  *tw,
                                      CacheClearType type,
                                      GimvMenuItem     *widget);
@@ -520,6 +524,7 @@ GimvMenuEntry gimv_thumb_win_menu_items[] =
 
    {N_("/Too_ls"),                      NULL,         NULL,              0,              "<Branch>"},
    {N_("/Too_ls/_Clear All Caches"),     NULL,         cb_clear_cache,    CLEAR_CACHE_ALL, NULL},
+   {N_("/Too_ls/Clean _Up Thumbnail Caches..."), NULL, cb_clean_caches,   0,               NULL},
 #ifdef ENABLE_INDEX
    {N_("/Too_ls/_Missing Images..."),    NULL,         cb_missing_images, 0,               NULL},
    {N_("/Too_ls/_Search Images..."),     NULL,         cb_search_images,  0,               NULL},
@@ -3205,6 +3210,13 @@ cb_find_dupl_index (GimvThumbWin *tw, guint action, GimvMenuItem *widget)
    gimv_dupl_win_open_index (GTK_WINDOW (tw), NULL, NULL);
 }
 #endif
+
+
+static void
+cb_clean_caches (GimvThumbWin *tw, guint action, GimvMenuItem *widget)
+{
+   gimv_thumb_clean_open (GTK_WINDOW (tw));
+}
 
 
 static void

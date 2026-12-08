@@ -646,6 +646,21 @@ This menu exists only in the thumbnail window.
 Deletes all thumbnail caches of the format of "Cache type for saving" in [Preferences | Thumbnail Cache].
 </p>
 </dd>
+<dt><span class="term"><a name="clean_up_caches"></a>Clean Up Thumbnail Caches...</span></dt>
+<dd>
+<p class="para">
+Opens a window that finds and deletes the thumbnails not wanted any more in the caches gimv writes (~/.cache/thumbnails, freedesktop.org, and ~/.gimv/thumbnail, GImageView), both of them whatever cache type is used for saving.  They are looked for in a thread and shown as they are found, by four kinds with their number and size:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li><p class="para">The image is not there any more: it was deleted, moved or renamed.</p></li>
+<li><p class="para">The image was changed (old thumbnails): the image (or the archive of an image in it) was changed after the thumbnail was made.  A new thumbnail is made when it is shown.</p></li>
+<li><p class="para">In places not kept: images in the trash, in /tmp and /var/tmp, in a thumbnail cache, and members of archives in the freedesktop.org cache, whose thumbnails are not kept now (the thumbnails item of <a class="link" href="02.html">2</a>).</p></li>
+<li><p class="para">On disks or networks not connected now: images on a disk or a network share that seems not connected (an fstab mount point not mounted, /media, /run/media, /mnt, ...) and network places (smb:// and the like, which can not be checked).  They may be used again when it is connected, so this kind is not checked at first.</p></li>
+</ul></div>
+<p class="para">
+Selecting a kind lists it below (the image, why, the cache type, the size and the thumbnail file).  Check the kinds to delete and press "Delete the Checked...": the number and size are asked about first.  Each thumbnail is looked at again just before it is deleted, and kept if it has changed in the meantime (made again, the image back, ...).  Folders of ~/.gimv/thumbnail left empty are removed.  Only the thumbnail files are deleted, never the images or their comments; they can not be taken back, but thumbnails are made again when needed.  "Look Again" looks at the caches as they are now.
+</p>
+</dd>
 <dt><span class="term"><a name="missing_images"></a>Missing Images...</span></dt>
 <dd>
 <p class="para">

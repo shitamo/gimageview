@@ -182,6 +182,33 @@ path_is_in_thumb_cache (const gchar *path)
 
 
 /*
+ *  gimv_thumb_cache_unkept_place:
+ *
+ *  Why thumbnails of the file are not kept for the place it is in, or NULL:
+ *  GIMV_THUMB_CACHE_PLACE_TRASH, _TEMP (/tmp, /var/tmp) or _CACHE (inside a
+ *  thumbnail cache).  Only looks at the path (safe in any thread).
+ */
+GimvThumbCachePlace
+gimv_thumb_cache_unkept_place (const gchar *filename)
+{
+   if (!filename || !*filename) return GIMV_THUMB_CACHE_PLACE_NONE;
+
+   if (path_is_in_trash (filename)) return GIMV_THUMB_CACHE_PLACE_TRASH;
+
+   if (path_is_under (filename, g_get_tmp_dir ())
+       || path_is_under (filename, "/tmp")
+       || path_is_under (filename, "/var/tmp"))
+   {
+      return GIMV_THUMB_CACHE_PLACE_TEMP;
+   }
+
+   if (path_is_in_thumb_cache (filename)) return GIMV_THUMB_CACHE_PLACE_CACHE;
+
+   return GIMV_THUMB_CACHE_PLACE_NONE;
+}
+
+
+/*
  *  gimv_thumb_cache_can_save:
  *
  *  Whether the thumbnail of the file may be kept on the disk.  Not for files
@@ -201,18 +228,7 @@ gimv_thumb_cache_can_save (const gchar *filename, const gchar *type,
       return FALSE;
    }
 
-   if (path_is_in_trash (filename)) return FALSE;
-
-   if (path_is_under (filename, g_get_tmp_dir ())
-       || path_is_under (filename, "/tmp")
-       || path_is_under (filename, "/var/tmp"))
-   {
-      return FALSE;
-   }
-
-   if (path_is_in_thumb_cache (filename)) return FALSE;
-
-   return TRUE;
+   return gimv_thumb_cache_unkept_place (filename) == GIMV_THUMB_CACHE_PLACE_NONE;
 }
 
 

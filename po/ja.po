@@ -9074,3 +9074,147 @@ msgstr[0] "%'u ページ"
 #: plugins/thumbnail_view/detailview.c
 msgid "Archive file"
 msgstr "書庫"
+
+#: src/gimv_thumb_win.c
+msgid "/Too_ls/Clean _Up Thumbnail Caches..."
+msgstr "/ツール(_L)/サムネイルキャッシュの整理(_U)..."
+
+#: src/gimv_thumb_clean.c
+msgid "Clean Up Thumbnail Caches"
+msgstr "サムネイルキャッシュの整理"
+
+#: src/gimv_thumb_clean.c
+msgid "The image is not there any more"
+msgstr "元のファイルがないもの"
+
+#: src/gimv_thumb_clean.c
+msgid "The image was changed (old thumbnails)"
+msgstr "元のファイルが変わって古いもの"
+
+#: src/gimv_thumb_clean.c
+msgid "In places not kept (trash, /tmp, caches, archives)"
+msgstr "保存しない場所のもの (ゴミ箱・/tmp・キャッシュ・書庫の中)"
+
+#: src/gimv_thumb_clean.c
+msgid "On disks or networks not connected now"
+msgstr "つないでいない場所のもの (外付けディスク・ネットワーク)"
+
+#: src/gimv_thumb_clean.c
+msgid "The image was deleted, moved or renamed."
+msgstr "元のファイルが削除・移動・名前の変更をされています。"
+
+#: src/gimv_thumb_clean.c
+msgid "The image (or its archive) was changed after the thumbnail was made.  A new thumbnail is made when it is shown."
+msgstr "サムネイルを作ったあとに元のファイル (または書庫) が変わっています。表示するときに新しいサムネイルを作ります。"
+
+#: src/gimv_thumb_clean.c
+msgid "Images in the trash, in /tmp or /var/tmp, in a thumbnail cache, and, in the freedesktop.org cache, members of archives (named as files that are not there).  Their thumbnails are not kept any more."
+msgstr "ゴミ箱、/tmp と /var/tmp、サムネイルのキャッシュの中の画像と、freedesktop.org 形式のキャッシュでの書庫の中の画像 (実際にはないファイルの名前になっています) です。今はこれらのサムネイルは保存しません。"
+
+#: src/gimv_thumb_clean.c
+msgid "The images seem to be on a disk or a network share that is not connected now (or a network place, which can not be checked).  They may be there again when it is connected, so they are not checked at first."
+msgstr "今つないでいない外付けディスクやネットワークの共有フォルダの画像のようです (ネットワークの場所は確かめられません)。つなぐとまた使えるかもしれないので、最初はチェックしていません。"
+
+#: src/gimv_thumb_clean.c
+msgid "Not there"
+msgstr "ない"
+
+#: src/gimv_thumb_clean.c
+msgid "Changed"
+msgstr "変更"
+
+#: src/gimv_thumb_clean.c
+msgid "Archive changed"
+msgstr "書庫を変更"
+
+#: src/gimv_thumb_clean.c
+msgid "Trash"
+msgstr "ゴミ箱"
+
+#: src/gimv_thumb_clean.c
+msgid "Temporary folder"
+msgstr "一時フォルダ"
+
+#: src/gimv_thumb_clean.c
+msgid "Thumbnail cache"
+msgstr "サムネイルのキャッシュ"
+
+#: src/gimv_thumb_clean.c
+msgid "In an archive"
+msgstr "書庫の中"
+
+#: src/gimv_thumb_clean.c
+msgid "Not connected"
+msgstr "つないでいない"
+
+#: src/gimv_thumb_clean.c
+msgid "Network"
+msgstr "ネットワーク"
+
+#: src/gimv_thumb_clean.c
+msgid "failed"
+msgstr "作れなかった記録"
+
+#: src/gimv_thumb_clean.c
+msgid "%d (%s)"
+msgstr "%d 件 (%s)"
+
+#: src/gimv_thumb_clean.c
+msgid "Looked at %s thumbnails (%s): %d not wanted (%s)."
+msgstr "サムネイル %s 件 (%s) を調べました。要らないものは %d 件 (%s) です。"
+
+#: src/gimv_thumb_clean.c
+msgid "Looking at the thumbnails... %s (%s): %d not wanted (%s)."
+msgstr "サムネイルを調べています... %s 件 (%s)。要らないもの %d 件 (%s)。"
+
+#: src/gimv_thumb_clean.c
+msgid "Looking at the thumbnails..."
+msgstr "サムネイルを調べています..."
+
+#: src/gimv_thumb_clean.c
+msgid "Deleted %u thumbnails (%s)."
+msgstr "サムネイル %u 件 (%s) を削除しました。"
+
+#: src/gimv_thumb_clean.c
+msgid "%u were kept, as they had changed (made again, the image back, ...); Look Again shows them as they are now."
+msgstr "%u 件は状態が変わっていたので残しました (作り直された、元のファイルが戻ったなど)。「もう一度調べる」で今の状態を表示します。"
+
+#: src/gimv_thumb_clean.c
+msgid "%u could not be deleted."
+msgstr "%u 件は削除できませんでした。"
+
+#: src/gimv_thumb_clean.c
+msgid "Deleting the thumbnails..."
+msgstr "サムネイルを削除しています..."
+
+#: src/gimv_thumb_clean.c
+msgid "\nThey can not be taken back, but thumbnails are made again when they are needed.  Only the thumbnail files are deleted, not the images."
+msgstr "\n元に戻せませんが、サムネイルは必要になればまた作ります。削除するのはサムネイルのファイルだけで、画像は削除しません。"
+
+#: src/gimv_thumb_clean.c
+msgid "Delete %d thumbnails (%s)?"
+msgstr "サムネイル %d 件 (%s) を削除しますか？"
+
+#: src/gimv_thumb_clean.c
+msgid "Why"
+msgstr "理由"
+
+#: src/gimv_thumb_clean.c
+msgid "Cache"
+msgstr "キャッシュの形式"
+
+#: src/gimv_thumb_clean.c
+msgid "Thumbnail File"
+msgstr "サムネイルのファイル"
+
+#: src/gimv_thumb_clean.c
+msgid "Thumbnails not wanted any more in the caches gimv writes (%s: freedesktop.org, ~/%s: GImageView).  Check the kinds to delete; a kind is listed when it is selected."
+msgstr "gimv が書き込むサムネイルのキャッシュ (%s: freedesktop.org 形式、~/%s: GImageView 形式) の中の、要らなくなったサムネイルです。削除する種類をチェックしてください。種類を選ぶと一覧を表示します。"
+
+#: src/gimv_thumb_clean.c
+msgid "Delete the Checked..."
+msgstr "チェックしたものを削除..."
+
+#: src/gimv_thumb_clean.c
+msgid "Look Again"
+msgstr "もう一度調べる"

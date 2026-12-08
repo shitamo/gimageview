@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GImageView\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 22:21+0900\n"
+"POT-Creation-Date: 2026-12-08 12:05+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr ""
 msgid "Read dotfiles when scanning directories (use with \"-d\")"
 msgstr ""
 
-#: src/argparse.c:42 src/prefs_ui/prefs_ui_common.c:844
+#: src/argparse.c:42 src/prefs_ui/prefs_ui_common.c:873
 msgid "Ignore file name extension"
 msgstr ""
 
@@ -42,8 +42,8 @@ msgstr ""
 msgid "Image scale in the image window [%]"
 msgstr ""
 
-#: src/argparse.c:46 src/prefs_ui/prefs_ui_imagewin.c:469
-#: src/prefs_ui/prefs_ui_thumbwin.c:961
+#: src/argparse.c:46 src/prefs_ui/prefs_ui_imagewin.c:470
+#: src/prefs_ui/prefs_ui_thumbwin.c:964
 msgid "Keep the original image in memory"
 msgstr ""
 
@@ -80,26 +80,30 @@ msgid "Slideshow interval (use with \"-S\") [sec]"
 msgstr ""
 
 #: src/argparse.c:61
-msgid "Print version information"
+msgid "Start another gimv even if one is running"
 msgstr ""
 
 #: src/argparse.c:62
+msgid "Print version information"
+msgstr ""
+
+#: src/argparse.c:63
 msgid "Show this message"
 msgstr ""
 
-#: src/argparse.c:141
+#: src/argparse.c:152
 #, c-format
 msgid "Unknown option: \"-%s\"\n"
 msgstr ""
 
-#: src/argparse.c:161
+#: src/argparse.c:172
 msgid ""
 "Copyright (C) 2001 Takuro Ashie\n"
 "This is free software; see the source for copying conditions.  There is NO\n"
 "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n"
 msgstr ""
 
-#: src/argparse.c:186
+#: src/argparse.c:197
 #, c-format
 msgid ""
 "Copyright (C) 2001 Takuro Ashie\n"
@@ -108,19 +112,20 @@ msgid ""
 "\n"
 msgstr ""
 
-#: src/argparse.c:261
+#: src/argparse.c:272
 #, c-format
 msgid "Unknown option: \"--%s\"\n"
 msgstr ""
 
-#: src/argparse.c:317
+#: src/argparse.c:328
 #, c-format
 msgid "Unknown option: \"-%c\"\n"
 msgstr ""
 
-#: src/charset.c:103 src/prefs_ui/prefs_ui_imagewin.c:138
-#: src/prefs_ui/prefs_ui_thumbwin.c:136 src/prefs_ui/prefs_ui_thumbwin.c:151
-#: src/prefs_ui/prefs_ui_thumbwin.c:162 plugins/image_view/gimv_xine_post.c:135
+#: src/charset.c:103 src/gimv_bookmark_missing.c:161
+#: src/prefs_ui/prefs_ui_imagewin.c:138 src/prefs_ui/prefs_ui_thumbwin.c:136
+#: src/prefs_ui/prefs_ui_thumbwin.c:151 src/prefs_ui/prefs_ui_thumbwin.c:164
+#: plugins/image_view/gimv_xine_post.c:135
 msgid "None"
 msgstr ""
 
@@ -132,16 +137,17 @@ msgstr ""
 msgid "/Open in New Tab"
 msgstr ""
 
-#: src/dnd.c:67 src/dnd.c:71 src/gimv_image_view.c:365
-#: src/gimv_image_view.c:367 src/gimv_image_view.c:370
-#: src/gimv_image_view.c:383 src/gimv_image_view.c:399
-#: src/gimv_image_view.c:420 src/gimv_image_view.c:435
-#: src/gimv_image_view.c:437 src/gimv_image_win.c:366 src/gimv_image_win.c:376
-#: src/gimv_image_win.c:378 src/gimv_thumb_win.c:542 src/gimv_thumb_win.c:556
-#: src/gimv_thumb_win.c:571 src/gimv_thumb_win.c:592 src/gimv_thumb_win.c:594
-#: src/gimv_thumb_view.c:254 src/gimv_thumb_view.c:257
-#: src/gimv_thumb_view.c:269 src/dirview2.c:201 src/dirview2.c:205
-#: src/dirview2.c:208 src/dirview2.c:210
+#: src/dnd.c:67 src/dnd.c:71 src/gimv_image_view.c:459
+#: src/gimv_image_view.c:461 src/gimv_image_view.c:465
+#: src/gimv_image_view.c:478 src/gimv_image_view.c:501
+#: src/gimv_image_view.c:506 src/gimv_image_view.c:522
+#: src/gimv_image_view.c:543 src/gimv_image_view.c:558
+#: src/gimv_image_view.c:560 src/gimv_image_win.c:410 src/gimv_image_win.c:421
+#: src/gimv_image_win.c:423 src/gimv_thumb_win.c:560 src/gimv_thumb_win.c:574
+#: src/gimv_thumb_win.c:589 src/gimv_thumb_win.c:611 src/gimv_thumb_win.c:613
+#: src/gimv_thumb_view.c:273 src/gimv_thumb_view.c:276
+#: src/gimv_thumb_view.c:288 src/dirview2.c:208 src/dirview2.c:212
+#: src/dirview2.c:218 src/dirview2.c:220
 msgid "/---"
 msgstr ""
 
@@ -161,193 +167,334 @@ msgstr ""
 msgid "/Cancel"
 msgstr ""
 
-#: src/exif_view.c:138
+#: src/exif_view.c:88
+msgid "CCITT 1D (Modified Huffman)"
+msgstr ""
+
+#: src/exif_view.c:89
+msgid "CCITT Group 3 (fax)"
+msgstr ""
+
+#: src/exif_view.c:90
+msgid "CCITT Group 4 (fax)"
+msgstr ""
+
+#: src/exif_view.c:91
+msgid "JBIG (black and white)"
+msgstr ""
+
+#: src/exif_view.c:92
+msgid "JBIG (color)"
+msgstr ""
+
+#: src/exif_view.c:93
+msgid "Deflate/ZIP compression"
+msgstr ""
+
+#: src/exif_view.c:94
+msgid "JBIG"
+msgstr ""
+
+#: src/exif_view.c:95
+msgid "JPEG 2000"
+msgstr ""
+
+#: src/exif_view.c:96
+msgid "Lossy JPEG (DNG)"
+msgstr ""
+
+#: src/exif_view.c:97
+msgid "LZMA"
+msgstr ""
+
+#: src/exif_view.c:98
+msgid "Zstandard"
+msgstr ""
+
+#: src/exif_view.c:99
+msgid "WebP"
+msgstr ""
+
+#: src/exif_view.c:100
+msgid "JPEG XL"
+msgstr ""
+
+#: src/exif_view.c:102
+msgid "Chunky (the colors of a pixel together)"
+msgstr ""
+
+#: src/exif_view.c:103
+msgid "Planar (each color apart)"
+msgstr ""
+
+#: src/exif_view.c:104
+msgid "Black and white or gray (0 is white)"
+msgstr ""
+
+#: src/exif_view.c:105
+msgid "Black and white or gray (0 is black)"
+msgstr ""
+
+#: src/exif_view.c:106
+msgid "Palette"
+msgstr ""
+
+#: src/exif_view.c:107
+msgid "Transparency mask"
+msgstr ""
+
+#: src/exif_view.c:108
+msgid "CMYK"
+msgstr ""
+
+#: src/exif_view.c:109
+msgid "CIE L*a*b*"
+msgstr ""
+
+#: src/exif_view.c:110
+msgid "ICC L*a*b*"
+msgstr ""
+
+#: src/exif_view.c:111
+msgid "ITU L*a*b*"
+msgstr ""
+
+#: src/exif_view.c:112
+msgid "Color filter array (raw)"
+msgstr ""
+
+#: src/exif_view.c:113
+msgid "LogL"
+msgstr ""
+
+#: src/exif_view.c:114
+msgid "LogLuv"
+msgstr ""
+
+#: src/exif_view.c:115
+msgid "Linear raw"
+msgstr ""
+
+#: src/exif_view.c:161
+msgid "Page Number"
+msgstr ""
+
+#: src/exif_view.c:204
 #, c-format
 msgid "%s EXIF data"
 msgstr ""
 
-#: src/exif_view.c:149 src/gimv_index_missing.c:640
+#: src/exif_view.c:215 src/gimv_index_missing.c:640
+#: src/gimv_bookmark_missing.c:627 src/gimv_thumb_clean.c:1232
 msgid "Close"
 msgstr ""
 
-#: src/exif_view.c:227 src/gimv_index_view.c:2872
-msgid "Tag"
-msgstr ""
-
-#: src/exif_view.c:227 src/gimv_comment_view.c:919
-msgid "Value"
-msgstr ""
-
-#: src/exif_view.c:235 src/fileload.c:437 src/fileload.c:572 src/fileload.c:582
-#: src/fileload.c:703 src/gfileutil.c:486 src/gfileutil.c:500
-#: src/gfileutil.c:522 src/gfileutil.c:569 src/gfileutil.c:699
-#: src/gfileutil.c:721 src/gfileutil.c:752 src/gfileutil.c:763
-#: src/gfileutil.c:774 src/gfileutil.c:815 src/gfileutil.c:826
-#: src/gfileutil.c:1010 src/gfileutil.c:1026 src/gfileutil.c:1078
-#: src/gfileutil.c:1090 src/gfileutil.c:1105 src/gfileutil.c:1171
-#: src/gfileutil.c:1223 src/gfileutil.c:1237 src/gfileutil.c:1256
-#: src/gfileutil.c:1270 src/gfileutil.c:1524 src/gfileutil.c:1531
-#: src/gfileutil.c:1672 src/gfileutil.c:1761 src/gfileutil.c:1765
-#: src/gfileutil.c:1847 src/gfileutil.c:1867 src/gfileutil.c:1905
-#: src/gfileutil.c:1927 src/gfileutil.c:1936 src/gfileutil.c:1966
-#: src/gfileutil.c:1991 src/gtkutils.c:570 src/prefs_ui/prefs_ui_common.c:189
+#: src/exif_view.c:252 src/exif_view.c:338 src/fileload.c:460
+#: src/fileload.c:1019 src/fileload.c:1034 src/fileload.c:1169
+#: src/gfileutil.c:500 src/gfileutil.c:514 src/gfileutil.c:536
+#: src/gfileutil.c:583 src/gfileutil.c:713 src/gfileutil.c:735
+#: src/gfileutil.c:766 src/gfileutil.c:777 src/gfileutil.c:788
+#: src/gfileutil.c:829 src/gfileutil.c:840 src/gfileutil.c:1024
+#: src/gfileutil.c:1040 src/gfileutil.c:1092 src/gfileutil.c:1104
+#: src/gfileutil.c:1119 src/gfileutil.c:1133 src/gfileutil.c:1207
+#: src/gfileutil.c:1259 src/gfileutil.c:1273 src/gfileutil.c:1292
+#: src/gfileutil.c:1306 src/gfileutil.c:1560 src/gfileutil.c:1567
+#: src/gfileutil.c:1708 src/gfileutil.c:1797 src/gfileutil.c:1801
+#: src/gfileutil.c:1883 src/gfileutil.c:1903 src/gfileutil.c:1941
+#: src/gfileutil.c:1963 src/gfileutil.c:1972 src/gfileutil.c:2002
+#: src/gfileutil.c:2027 src/gimv_names_utf8.c:214 src/gimv_rename_files.c:806
+#: src/gtkutils.c:570 src/prefs_ui/prefs_ui_common.c:197
 #: src/prefs_ui/prefs_ui_etc.c:213 src/prefs_ui/prefs_ui_etc.c:219
-#: src/prefs_ui/prefs_ui_etc.c:420 src/gimv_thumb_view.c:1374
-#: src/gimv_thumb_view.c:1441 src/gimv_thumb_view.c:3705
+#: src/prefs_ui/prefs_ui_etc.c:420 src/gimv_thumb_view.c:1400
+#: src/gimv_thumb_view.c:1467 src/gimv_thumb_view.c:3972
 #: plugins/image_view/image_view_xine.c:856
 #: plugins/image_view/image_view_xine.c:868
-#: plugins/image_view/image_view_xine.c:894 src/dirview2.c:946
+#: plugins/image_view/image_view_xine.c:894 src/dirview2.c:1037
 msgid "Error!"
 msgstr ""
 
-#: src/exif_view.c:235
+#: src/exif_view.c:252 src/exif_view.c:338 src/gimv_info_panel.c:136
 msgid "EXIF data not found."
 msgstr ""
 
-#: src/exif_view.c:306 plugins/image_view/prefs_mplayer.c:295
+#: src/exif_view.c:330 src/gimv_index_view.c:3132
+msgid "Tag"
+msgstr ""
+
+#: src/exif_view.c:330 src/gimv_comment_view.c:981
+msgid "Value"
+msgstr ""
+
+#: src/exif_view.c:374 src/gimv_print.c:585 src/prefs_ui/prefs_ui_common.c:652
+#: src/prefs_ui/prefs_ui_etc.c:943 src/prefs_ui/prefs_ui_imagewin.c:403
+#: src/prefs_ui/prefs_ui_thumbwin.c:894 src/gimv_thumb_clean.c:1117
+msgid "Image"
+msgstr ""
+
+#: src/exif_view.c:375
+msgid "Thumbnail Info"
+msgstr ""
+
+#: src/exif_view.c:413 plugins/image_view/prefs_mplayer.c:295
 #: plugins/image_view/prefs_xine.c:252 plugins/image_view/image_view_gst.c:650
 msgid "Thumbnail"
 msgstr ""
 
-#: src/fileload.c:197
+#: src/fileload.c:220
 msgid "*Loading Image Files* - GImageView - "
 msgstr ""
 
-#: src/fileload.c:203
+#: src/fileload.c:226
 msgid "Opening image files..."
 msgstr ""
 
-#: src/fileload.c:216 src/gimv_thumb_win.c:2278 src/gtk_prop.c:247
+#: src/fileload.c:239 src/gimv_thumb_win.c:2357 src/gtk_prop.c:247
 #: src/gtkutils.c:779
 msgid "Skip"
 msgstr ""
 
-#: src/fileload.c:223 src/gimv_image_view.c:3542 src/gimv_image_win.c:1102
-#: src/gimv_thumb_win.c:2289
+#: src/fileload.c:246 src/gimv_image_view.c:4321 src/gimv_image_win.c:1333
+#: src/gimv_thumb_win.c:2368
 msgid "Stop"
 msgstr ""
 
-#: src/fileload.c:304 src/gfileutil.c:189 src/gfileutil.c:191
+#: src/fileload.c:327 src/fileload.c:849 src/gfileutil.c:201
+#: src/gfileutil.c:203
 #, c-format
 msgid "filename = %s\n"
 msgstr ""
 
-#: src/fileload.c:308
+#: src/fileload.c:331
 #, c-format
 msgid "The file is an archive: %s\n"
 msgstr ""
 
-#: src/fileload.c:435 src/gfileutil.c:1529 src/gfileutil.c:1846
-#: src/gfileutil.c:1904 src/gimv_thumb_view.c:1439 src/dirview2.c:943
+#: src/fileload.c:458 src/gfileutil.c:1565 src/gfileutil.c:1882
+#: src/gfileutil.c:1940 src/gimv_thumb_view.c:1465 src/dirview2.c:1034
 #, c-format
 msgid "Permission denied: %s"
 msgstr ""
 
-#: src/fileload.c:489
+#: src/fileload.c:495 src/fileload.c:680 src/fileload.c:958
+#, c-format
+msgid "Reading the folder: %s"
+msgstr ""
+
+#: src/fileload.c:530 src/fileload.c:724
 #, c-format
 msgid "No image files in this directory: %s\n"
 msgstr ""
 
-#: src/fileload.c:573
+#: src/fileload.c:582 src/fileload.c:720
+#, c-format
+msgid "No images in the folder (no tab opened): %s"
+msgstr ""
+
+#: src/fileload.c:671
+#, c-format
+msgid "%s (reading...)"
+msgstr ""
+
+#: src/fileload.c:823 src/gfileutil.c:167 src/gfileutil.c:169
+#, c-format
+msgid "scandir = %s\n"
+msgstr ""
+
+#: src/fileload.c:1020
 msgid "Command not found!\n"
 msgstr ""
 
-#: src/fileload.c:576
+#: src/fileload.c:1023
 msgid "Canceled"
 msgstr ""
 
-#: src/fileload.c:577
+#: src/fileload.c:1024
 msgid ""
 "Processing the archive file was\n"
 "canceled by the user."
 msgstr ""
 
-#: src/fileload.c:581
+#: src/fileload.c:1029 src/fileload.c:1031
 msgid "An error occurred while processing the archive file.\n"
 msgstr ""
 
-#: src/fileload.c:583
+#: src/fileload.c:1035
 msgid ""
 "An error occurred while processing\n"
 "the archive file."
 msgstr ""
 
-#: src/fileload.c:704
+#: src/fileload.c:1170
 msgid "Cannot load this archive file.\n"
 msgstr ""
 
-#: src/fileload.c:921
+#: src/fileload.c:1387
 msgid "No file name specified!\n"
 msgstr ""
 
-#: src/fileload.c:943
+#: src/fileload.c:1409
 msgid "Not an image file (or an unsupported format)!\n"
 msgstr ""
 
-#: src/fileload.c:1002
+#: src/fileload.c:1468
 msgid "Load file(s)"
 msgstr ""
 
-#: src/gfileutil.c:156 src/gfileutil.c:158
-#, c-format
-msgid "scandir = %s\n"
-msgstr ""
-
-#: src/gfileutil.c:204 src/gfileutil.c:206
+#: src/gfileutil.c:217 src/gfileutil.c:219
 #, c-format
 msgid "dirname = %s\n"
 msgstr ""
 
-#: src/gfileutil.c:484 src/gfileutil.c:761 src/gfileutil.c:1008
-#: src/gfileutil.c:1221
+#: src/gfileutil.c:498 src/gfileutil.c:775 src/gfileutil.c:1022
+#: src/gfileutil.c:1257
 #, c-format
 msgid ""
 "Can't find the source file:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:497 src/gfileutil.c:519
+#: src/gfileutil.c:511 src/gfileutil.c:533
 #, c-format
 msgid ""
 "Can't move file: %s\n"
 "Permission denied: %s\n"
 msgstr ""
 
-#: src/gfileutil.c:568 src/gfileutil.c:1024
+#: src/gfileutil.c:582 src/gfileutil.c:1038
 #, c-format
 msgid ""
 "Same file:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:576 src/gfileutil.c:1254 src/gfileutil.c:1926
+#: src/gfileutil.c:590 src/gfileutil.c:1290 src/gfileutil.c:1962
 #, c-format
 msgid "File exists: %s"
 msgstr ""
 
-#: src/gfileutil.c:577
+#: src/gfileutil.c:591
 msgid "ERROR!"
 msgstr ""
 
-#: src/gfileutil.c:581 src/gfileutil.c:1032
+#: src/gfileutil.c:595 src/gfileutil.c:1046
 #, c-format
 msgid ""
 "The file exists: %s\n"
 "Overwrite?"
 msgstr ""
 
-#: src/gfileutil.c:584 src/gfileutil.c:1035 src/gimv_thumb_view.c:3683
+#: src/gfileutil.c:598 src/gfileutil.c:1049 src/gimv_thumb_view.c:3951
 msgid "File exists!"
 msgstr ""
 
-#: src/gfileutil.c:696
+#: src/gfileutil.c:710
 #, c-format
 msgid ""
 "Failed to remove file:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:717
+#: src/gfileutil.c:731
 #, c-format
 msgid ""
 "Failed to move file:\n"
@@ -355,77 +502,77 @@ msgid ""
 "To: %s"
 msgstr ""
 
-#: src/gfileutil.c:750
+#: src/gfileutil.c:764
 #, c-format
 msgid "%s is a link!\n"
 msgstr ""
 
-#: src/gfileutil.c:772
+#: src/gfileutil.c:786
 #, c-format
 msgid "%s is not a directory!\n"
 msgstr ""
 
-#: src/gfileutil.c:811
+#: src/gfileutil.c:825
 #, c-format
 msgid ""
 "Can't copy directory: %s\n"
 "Permission denied: %s\n"
 msgstr ""
 
-#: src/gfileutil.c:824
+#: src/gfileutil.c:838
 #, c-format
 msgid "File exists: %s\n"
 msgstr ""
 
-#: src/gfileutil.c:895
+#: src/gfileutil.c:909
 msgid "Copy Directory"
 msgstr ""
 
-#: src/gfileutil.c:918 src/gfileutil.c:1427
+#: src/gfileutil.c:932 src/gfileutil.c:1463
 #, c-format
 msgid "Copying %s ..."
 msgstr ""
 
-#: src/gfileutil.c:924
+#: src/gfileutil.c:938
 msgid "Copying directory"
 msgstr ""
 
-#: src/gfileutil.c:1076
+#: src/gfileutil.c:1090
 #, c-format
 msgid ""
 "Can't open file for reading:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:1088
+#: src/gfileutil.c:1102
 #, c-format
 msgid ""
 "Can't open file for writing:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:1103
+#: src/gfileutil.c:1117 src/gfileutil.c:1131
 #, c-format
 msgid ""
 "An error occurred while copying file:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:1167
+#: src/gfileutil.c:1203
 #, c-format
 msgid ""
 "Can't copy file: %s\n"
 "Permission denied: %s\n"
 msgstr ""
 
-#: src/gfileutil.c:1234
+#: src/gfileutil.c:1270
 #, c-format
 msgid ""
 "Can't create link: %s\n"
 "Permission denied: %s\n"
 msgstr ""
 
-#: src/gfileutil.c:1266
+#: src/gfileutil.c:1302
 #, c-format
 msgid ""
 "Failed to create link:\n"
@@ -433,165 +580,165 @@ msgid ""
 "To: %s"
 msgstr ""
 
-#: src/gfileutil.c:1405
+#: src/gfileutil.c:1441
 #, c-format
 msgid "Moving %s ..."
 msgstr ""
 
-#: src/gfileutil.c:1406
+#: src/gfileutil.c:1442
 msgid "Moving files"
 msgstr ""
 
-#: src/gfileutil.c:1428
+#: src/gfileutil.c:1464
 msgid "Copying files"
 msgstr ""
 
-#: src/gfileutil.c:1465
+#: src/gfileutil.c:1501
 #, c-format
 msgid "Creating link %s ..."
 msgstr ""
 
-#: src/gfileutil.c:1466
+#: src/gfileutil.c:1502
 msgid "Creating Links"
 msgstr ""
 
-#: src/gfileutil.c:1522 src/gfileutil.c:1671 src/gfileutil.c:1965
+#: src/gfileutil.c:1558 src/gfileutil.c:1707 src/gfileutil.c:2001
 #, c-format
 msgid "Directory doesn't exist: %s"
 msgstr ""
 
-#: src/gfileutil.c:1600
+#: src/gfileutil.c:1636
 msgid "Move files to..."
 msgstr ""
 
-#: src/gfileutil.c:1601
+#: src/gfileutil.c:1637
 msgid "Move files to: "
 msgstr ""
 
-#: src/gfileutil.c:1604
+#: src/gfileutil.c:1640
 msgid "Copy files to..."
 msgstr ""
 
-#: src/gfileutil.c:1605
+#: src/gfileutil.c:1641
 msgid "Copy files to: "
 msgstr ""
 
-#: src/gfileutil.c:1608
+#: src/gfileutil.c:1644
 msgid "Link files to..."
 msgstr ""
 
-#: src/gfileutil.c:1609
+#: src/gfileutil.c:1645
 msgid "Link files to: "
 msgstr ""
 
-#: src/gfileutil.c:1679
+#: src/gfileutil.c:1715
 #, c-format
 msgid ""
 "%s is a symbolic link.\n"
 "Remove the link?"
 msgstr ""
 
-#: src/gfileutil.c:1681 src/gfileutil.c:1692 src/gfileutil.c:1703
+#: src/gfileutil.c:1717 src/gfileutil.c:1728 src/gfileutil.c:1739
 msgid "Confirm Deleting Directory"
 msgstr ""
 
-#: src/gfileutil.c:1691
+#: src/gfileutil.c:1727
 #, c-format
 msgid "Delete %s?"
 msgstr ""
 
-#: src/gfileutil.c:1700
+#: src/gfileutil.c:1736
 #, c-format
 msgid ""
 "%s is not empty.\n"
 "Delete all files under %s?"
 msgstr ""
 
-#: src/gfileutil.c:1732 src/gfileutil.c:1832
+#: src/gfileutil.c:1768 src/gfileutil.c:1868
 #, c-format
 msgid "Deleting %s ..."
 msgstr ""
 
-#: src/gfileutil.c:1759
+#: src/gfileutil.c:1795
 #, c-format
 msgid ""
 "Failed to remove directory:\n"
 "%s is not empty."
 msgstr ""
 
-#: src/gfileutil.c:1764
+#: src/gfileutil.c:1800
 #, c-format
 msgid "Failed to remove directory: %s"
 msgstr ""
 
-#: src/gfileutil.c:1797
+#: src/gfileutil.c:1833
 #, c-format
 msgid "Delete these %d files?"
 msgstr ""
 
-#: src/gfileutil.c:1799
+#: src/gfileutil.c:1835
 msgid "Confirm Deleting Files"
 msgstr ""
 
-#: src/gfileutil.c:1808
+#: src/gfileutil.c:1844
 msgid "Delete File"
 msgstr ""
 
-#: src/gfileutil.c:1809
+#: src/gfileutil.c:1845
 msgid "Deleting Files"
 msgstr ""
 
-#: src/gfileutil.c:1865
+#: src/gfileutil.c:1901
 #, c-format
 msgid ""
 "Unable to delete file:\n"
 "%s"
 msgstr ""
 
-#: src/gfileutil.c:1909
+#: src/gfileutil.c:1945
 msgid "Make Directory"
 msgstr ""
 
-#: src/gfileutil.c:1910 src/gfileutil.c:1976
+#: src/gfileutil.c:1946 src/gfileutil.c:2012
 msgid "New directory name: "
 msgstr ""
 
-#: src/gfileutil.c:1923
+#: src/gfileutil.c:1959
 #, c-format
 msgid "Directory exists: %s"
 msgstr ""
 
-#: src/gfileutil.c:1935
+#: src/gfileutil.c:1971
 #, c-format
 msgid "Failed to create directory: %s"
 msgstr ""
 
-#: src/gfileutil.c:1975
+#: src/gfileutil.c:2011
 msgid "Rename Directory"
 msgstr ""
 
-#: src/gfileutil.c:1990
+#: src/gfileutil.c:2026
 #, c-format
 msgid "Failed to rename directory: %s"
 msgstr ""
 
-#: src/gimageview.c:268
+#: src/gimageview.c:378
 msgid "No image file specified!"
 msgstr ""
 
-#: src/gimageview.c:270
+#: src/gimageview.c:380
 msgid "To scan a directory, use the \"-d\" option."
 msgstr ""
 
-#: src/gimageview.c:275
+#: src/gimageview.c:385
 msgid "No window is open! Quitting..."
 msgstr ""
 
-#: src/gimv_comment.c:81 plugins/thumbnail_view/detailview.c:141
+#: src/gimv_comment.c:81 plugins/thumbnail_view/detailview.c:143
 msgid "Subject"
 msgstr ""
 
-#: src/gimv_comment.c:82 src/gimv_index_view.c:2875
+#: src/gimv_comment.c:82 src/gimv_index_view.c:3135 src/gimv_dupl_compare.c:663
 msgid "Date"
 msgstr ""
 
@@ -627,726 +774,1064 @@ msgstr ""
 msgid "Image Size"
 msgstr ""
 
-#: src/gimv_comment.c:430
+#: src/gimv_comment.c:432
 msgid "Can't open comment file for read."
 msgstr ""
 
-#: src/gimv_comment.c:929 plugins/thumbnail/gimv_thumb.c:263
+#: src/gimv_comment.c:931 plugins/thumbnail/gimv_thumb.c:263
 msgid "Cannot create the directory\n"
 msgstr ""
 
-#: src/gimv_comment.c:935
+#: src/gimv_comment.c:937
 msgid "Can't open comment file for write."
 msgstr ""
 
-#: src/gimv_comment_view.c:284 src/gimv_save_dialog.c:460
-#: src/gimv_save_dialog.c:645 src/gimv_index_view.c:2205
-#: src/gimv_index_view.c:2265 src/gimv_index_view.c:2531
-#: src/gimv_index_tags.c:321 src/gimv_index_tags.c:1044
-#: src/gimv_index_tags.c:1233 src/gimv_index_faces_win.c:839
-#: src/gimv_index_faces_win.c:998 src/gimv_index_faces_win.c:1237
-#: src/gimv_index_faces_win.c:1584 src/gimv_index_faces_win.c:1627
-#: src/gimv_dupl_win.c:2084 src/gimv_thumb_view.c:3590
-#: src/gimv_gtk4_compat.h:186 src/gimv_index_search.c:1262
+#: src/gimv_comment_view.c:330 src/gimv_names_utf8.c:362
+#: src/gimv_save_dialog.c:460 src/gimv_save_dialog.c:645
+#: src/gimv_index_view.c:2445 src/gimv_index_view.c:2505
+#: src/gimv_index_view.c:2771 src/gimv_index_tags.c:359
+#: src/gimv_index_tags.c:1082 src/gimv_index_tags.c:1271
+#: src/gimv_index_faces_win.c:839 src/gimv_index_faces_win.c:998
+#: src/gimv_index_faces_win.c:1237 src/gimv_index_faces_win.c:1588
+#: src/gimv_index_faces_win.c:1631 src/gimv_bookmark_edit.c:195
+#: src/gimv_dupl_win.c:2812 src/gimv_ctl.c:619 src/gimv_thumb_clean.c:1008
+#: src/gimv_thumb_view.c:3762 src/gimv_gtk4_compat.h:186
+#: src/gimv_index_search.c:1272
 msgid "_Cancel"
 msgstr ""
 
-#: src/gimv_comment_view.c:284 src/gimv_index_faces_win.c:998
+#: src/gimv_comment_view.c:330 src/gimv_index_faces_win.c:998
+#: src/gimv_thumb_clean.c:1008
 msgid "_Delete"
 msgstr ""
 
-#: src/gimv_comment_view.c:294
+#: src/gimv_comment_view.c:340
 msgid "Delete the comment of this image?"
 msgstr ""
 
-#: src/gimv_comment_view.c:296
+#: src/gimv_comment_view.c:342
 msgid "The data and the note are deleted.  The tags are kept (they are edited with Edit Tags...)."
 msgstr ""
 
-#: src/gimv_comment_view.c:743
+#: src/gimv_comment_view.c:805
 #, c-format
 msgid "%s: click to show the images of the people with it and the tags below it"
 msgstr ""
 
-#: src/gimv_comment_view.c:745
+#: src/gimv_comment_view.c:807
 #, c-format
 msgid "%s: click to show the images of the people with it"
 msgstr ""
 
-#: src/gimv_comment_view.c:748
+#: src/gimv_comment_view.c:810
 #, c-format
 msgid "%s: click to show the images with it and the tags below it"
 msgstr ""
 
-#: src/gimv_comment_view.c:750
+#: src/gimv_comment_view.c:812
 #, c-format
 msgid "%s: click to show the images with it"
 msgstr ""
 
-#: src/gimv_comment_view.c:795
+#: src/gimv_comment_view.c:857
 msgid "none"
 msgstr ""
 
-#: src/gimv_comment_view.c:841
+#: src/gimv_comment_view.c:903
 msgid "A tag (put by a person, or a keyword of another program): click to show the images with it"
 msgstr ""
 
-#: src/gimv_comment_view.c:843
+#: src/gimv_comment_view.c:905
 msgid "A person in the image: click to show the images of the person"
 msgstr ""
 
-#: src/gimv_comment_view.c:844
+#: src/gimv_comment_view.c:906
 msgid "A tag of a person in the image: click to show the images of these people"
 msgstr ""
 
-#: src/gimv_comment_view.c:845
+#: src/gimv_comment_view.c:907
 msgid "An automatic tag: click to show the images with it"
 msgstr ""
 
-#: src/gimv_comment_view.c:895
+#: src/gimv_comment_view.c:957
 msgid "Tags:"
 msgstr ""
 
-#: src/gimv_comment_view.c:919
+#: src/gimv_comment_view.c:981
 msgid "Key"
 msgstr ""
 
-#: src/gimv_comment_view.c:921
+#: src/gimv_comment_view.c:983
 msgid "Data"
 msgstr ""
 
-#: src/gimv_comment_view.c:980
+#: src/gimv_comment_view.c:1042
 msgid "Key: "
 msgstr ""
 
-#: src/gimv_comment_view.c:993
+#: src/gimv_comment_view.c:1055
 msgid "Value: "
 msgstr ""
 
-#: src/gimv_comment_view.c:1005
+#: src/gimv_comment_view.c:1067
 msgid "Remove It_em"
 msgstr ""
 
-#: src/gimv_comment_view.c:1007
+#: src/gimv_comment_view.c:1069
 msgid "Remove the item selected (Delete in the list); Save keeps the change"
 msgstr ""
 
-#: src/gimv_comment_view.c:1036
+#: src/gimv_comment_view.c:1116
 msgid "Note"
 msgstr ""
 
-#: src/gimv_comment_view.c:1117
+#: src/gimv_comment_view.c:1197
 msgid "The tags are edited with Edit Tags... (the right button menu or the Edit menu)"
 msgstr ""
 
-#: src/gimv_comment_view.c:1390
+#: src/gimv_comment_view.c:1481
 #, c-format
 msgid "In File: %s"
 msgstr ""
 
-#: src/gimv_comment_view.c:1537 src/gimv_save_dialog.c:648
+#: src/gimv_comment_view.c:1652 src/gimv_save_dialog.c:648
+#: src/gimv_bookmark_edit.c:199
 msgid "_Save"
 msgstr ""
 
-#: src/gimv_comment_view.c:1543
+#: src/gimv_comment_view.c:1658
 msgid "_Reset"
 msgstr ""
 
-#: src/gimv_comment_view.c:1549
+#: src/gimv_comment_view.c:1664
 msgid "_Delete Comment..."
 msgstr ""
 
-#: src/gimv_comment_view.c:1550
+#: src/gimv_comment_view.c:1665
 msgid "Delete the data and the note of the image (the tags are kept)"
 msgstr ""
 
-#: src/gimv_comment_view.c:1596
+#: src/gimv_comment_view.c:1711
 #, c-format
 msgid "Edit Comment (%s)"
 msgstr ""
 
-#: src/gimv_comment_view.c:1613 src/gimv_save_dialog.c:380
-#: src/gimv_index_tags.c:392 src/gimv_gtk4_compat.h:188
+#: src/gimv_comment_view.c:1728 src/gimv_rename_files.c:1178
+#: src/gimv_save_dialog.c:380 src/gimv_index_tags.c:430
+#: src/gimv_dupl_compare.c:846 src/gimv_gtk4_compat.h:188
 msgid "_Close"
 msgstr ""
 
-#: src/gimv_comment_view.c:1655
+#: src/gimv_comment_view.c:1770
 msgid "_Prev"
 msgstr ""
 
-#: src/gimv_comment_view.c:1662
+#: src/gimv_comment_view.c:1777
 msgid "_Next"
 msgstr ""
 
-#: src/gimv_file_comment.c:115 src/gimv_file_comment.c:227
-#: src/gimv_file_comment.c:274 plugins/thumbnail_view/detailview.c:142
+#: src/gimv_file_comment.c:133 src/gimv_file_comment.c:184
+#: src/gimv_file_comment.c:191 src/gimv_file_comment.c:193
+#: src/gimv_file_comment.c:362 src/gimv_file_comment.c:471
+msgid "User Name"
+msgstr ""
+
+#: src/gimv_file_comment.c:137 src/gimv_file_comment.c:185
+#: src/gimv_file_comment.c:420 src/gimv_file_comment.c:449
+msgid "Machine"
+msgstr ""
+
+#: src/gimv_file_comment.c:171 src/gimv_file_comment.c:283
+#: src/gimv_file_comment.c:330 src/gimv_file_comment.c:414
+#: src/gimv_file_comment.c:440 src/gimv_file_comment.c:441
+#: src/gimv_file_comment.c:482 src/gimv_file_comment.c:506
+#: plugins/thumbnail_view/detailview.c:144
 #: plugins/image_view/image_view_gst.c:459
 msgid "Comment"
 msgstr ""
 
-#: src/gimv_file_comment.c:128 src/gimv_file_comment.c:135
-#: src/gimv_file_comment.c:137 src/gimv_file_comment.c:306
-msgid "User Name"
+#: src/gimv_file_comment.c:472 plugins/image_view/image_view_gst.c:448
+msgid "Title"
 msgstr ""
 
-#: src/gimv_file_comment.c:129
-msgid "Machine"
+#: src/gimv_file_comment.c:485
+msgid "Saver"
 msgstr ""
 
-#: src/gimv_image_view.c:360 src/gimv_image_view.c:392
-#: src/gimv_image_view.c:416 src/gimv_image_view.c:429 src/gimv_image_win.c:355
+#: src/gimv_names_utf8.c:119
+msgid "Not readable in this charset"
+msgstr ""
+
+#: src/gimv_names_utf8.c:124 src/gimv_rename_files.c:593
+msgid "A file of this name is there"
+msgstr ""
+
+#: src/gimv_names_utf8.c:126 src/gimv_rename_files.c:594
+msgid "Another file gets this name"
+msgstr ""
+
+#: src/gimv_names_utf8.c:213 src/gimv_rename_files.c:805
+#, c-format
+msgid ""
+"These files could not be renamed:\n"
+"\n"
+"%s"
+msgstr ""
+
+#: src/gimv_names_utf8.c:245 src/gimv_names_utf8.c:274
+#: src/gimv_names_utf8.c:282
+msgid "File Names to UTF-8"
+msgstr ""
+
+#: src/gimv_names_utf8.c:246
+msgid "File names can be renamed in a folder only."
+msgstr ""
+
+#: src/gimv_names_utf8.c:275
+msgid "All the file names here are in UTF-8."
+msgstr ""
+
+#: src/gimv_names_utf8.c:295
+msgid "The names of these files are not in UTF-8: in the list they are shown in italics in the charset guessed, or as %XX when they could not be read.  Check the new names and choose the charset where they are wrong.  A file whose new name is taken already is not renamed."
+msgstr ""
+
+#: src/gimv_names_utf8.c:312
+msgid "Name now (bytes)"
+msgstr ""
+
+#: src/gimv_names_utf8.c:313
+msgid "Charset"
+msgstr ""
+
+#: src/gimv_names_utf8.c:314 src/gimv_rename_files.c:1160
+msgid "New name"
+msgstr ""
+
+#: src/gimv_rename_files.c:590 src/gimv_ctl.c:452
+msgid "No change"
+msgstr ""
+
+#: src/gimv_rename_files.c:591
+msgid "The expression is wrong"
+msgstr ""
+
+#: src/gimv_rename_files.c:592
+msgid "Not a file name"
+msgstr ""
+
+#: src/gimv_rename_files.c:595
+msgid "The names go round (rename in two steps)"
+msgstr ""
+
+#: src/gimv_rename_files.c:598
+msgid "No date taken: the date of the file"
+msgstr ""
+
+#: src/gimv_rename_files.c:600
+msgid "No date taken: the date in the name"
+msgstr ""
+
+#: src/gimv_rename_files.c:699
+msgid "The extensions are kept; nothing is overwritten."
+msgstr ""
+
+#: src/gimv_rename_files.c:700
+msgid "No name changes."
+msgstr ""
+
+#: src/gimv_rename_files.c:843
+msgid "Renamed"
+msgstr ""
+
+#: src/gimv_rename_files.c:854
+msgid "_Undo"
+msgstr ""
+
+#: src/gimv_rename_files.c:960
+msgid "As in the list"
+msgstr ""
+
+#: src/gimv_rename_files.c:961
+msgid "By date taken"
+msgstr ""
+
+#: src/gimv_rename_files.c:962
+msgid "By name"
+msgstr ""
+
+#: src/gimv_rename_files.c:964
+msgid "_Name:"
+msgstr ""
+
+#: src/gimv_rename_files.c:969
+msgid "_First number:"
+msgstr ""
+
+#: src/gimv_rename_files.c:974
+msgid "_Digits:"
+msgstr ""
+
+#: src/gimv_rename_files.c:978
+msgid "_Order:"
+msgstr ""
+
+#: src/gimv_rename_files.c:994
+msgid "_Form:"
+msgstr ""
+
+#: src/gimv_rename_files.c:995
+msgid "Text _after it:"
+msgstr ""
+
+#: src/gimv_rename_files.c:996
+msgid "(none)"
+msgstr ""
+
+#: src/gimv_rename_files.c:999
+msgid ""
+"The date the image was taken (the index, EXIF), else a date in the name or the date of the file.\n"
+"Images of the same time get _2, _3 ..."
+msgstr ""
+
+#: src/gimv_rename_files.c:1012
+msgid "_Find:"
+msgstr ""
+
+#: src/gimv_rename_files.c:1013
+msgid "Replace _with:"
+msgstr ""
+
+#: src/gimv_rename_files.c:1014
+msgid "(nothing: taken out)"
+msgstr ""
+
+#: src/gimv_rename_files.c:1017
+msgid "_More"
+msgstr ""
+
+#: src/gimv_rename_files.c:1019
+msgid "Regular e_xpression"
+msgstr ""
+
+#: src/gimv_rename_files.c:1022
+msgid "Match _case"
+msgstr ""
+
+#: src/gimv_rename_files.c:1037
+msgid "_Before the name:"
+msgstr ""
+
+#: src/gimv_rename_files.c:1038
+msgid "_After the name:"
+msgstr ""
+
+#: src/gimv_rename_files.c:1039
+msgid "(before the extension)"
+msgstr ""
+
+#: src/gimv_rename_files.c:1081
+msgid "image"
+msgstr ""
+
+#: src/gimv_rename_files.c:1088
+msgid "Rename Files"
+msgstr ""
+
+#: src/gimv_rename_files.c:1110
+msgid "_Numbers"
+msgstr ""
+
+#: src/gimv_rename_files.c:1110
+msgid "trip_001.jpg, trip_002.jpg"
+msgstr ""
+
+#: src/gimv_rename_files.c:1111
+msgid "_Date Taken"
+msgstr ""
+
+#: src/gimv_rename_files.c:1112
+msgid "_Replace Text"
+msgstr ""
+
+#: src/gimv_rename_files.c:1112
+msgid "IMG_ → trip_"
+msgstr ""
+
+#: src/gimv_rename_files.c:1113
+msgid "_Add Text"
+msgstr ""
+
+#: src/gimv_rename_files.c:1113
+msgid "cover_ + name"
+msgstr ""
+
+#: src/gimv_rename_files.c:1142
+msgid "Make the extensions _lower case (.JPG → .jpg)"
+msgstr ""
+
+#: src/gimv_rename_files.c:1159
+msgid "Name now"
+msgstr ""
+
+#: src/gimv_image_view.c:452 src/gimv_image_view.c:515
+#: src/gimv_image_view.c:539 src/gimv_image_view.c:552 src/gimv_image_win.c:396
 msgid "/tear"
 msgstr ""
 
-#: src/gimv_image_view.c:361 src/gimv_image_win.c:356
+#: src/gimv_image_view.c:453 src/gimv_image_win.c:397
 msgid "/_Zoom"
 msgstr ""
 
-#: src/gimv_image_view.c:362 src/gimv_image_win.c:357
+#: src/gimv_image_view.c:454 src/gimv_image_win.c:398
 msgid "/_Rotate"
 msgstr ""
 
-#: src/gimv_image_view.c:363 src/gimv_image_win.c:358
+#: src/gimv_image_view.c:455 src/gimv_image_win.c:399
 msgid "/Ignore Alp_ha Channel"
 msgstr ""
 
-#: src/gimv_image_view.c:364 src/gimv_image_win.c:359
+#: src/gimv_image_view.c:456 src/gimv_image_win.c:400
 msgid "/_Checkerboard Behind Transparency"
 msgstr ""
 
-#: src/gimv_image_view.c:366 src/gimv_image_win.c:345
+#: src/gimv_image_view.c:457 src/gimv_image_win.c:401
+msgid "/Lo_upe"
+msgstr ""
+
+#: src/gimv_image_view.c:458 src/gimv_image_win.c:402
+msgid "/Loupe Mag_nification"
+msgstr ""
+
+#: src/gimv_image_view.c:460 src/gimv_image_win.c:386
 msgid "/M_ovie"
 msgstr ""
 
-#: src/gimv_image_view.c:368 src/gimv_image_win.c:377
+#: src/gimv_image_view.c:462 src/gimv_image_win.c:409
+msgid "/T_wo Pages"
+msgstr ""
+
+#: src/gimv_image_view.c:463 src/gimv_image_win.c:422
 msgid "/_View Modes"
 msgstr ""
 
-#: src/gimv_image_view.c:369
+#: src/gimv_image_view.c:464
 msgid "/Show _Scrollbar"
 msgstr ""
 
-#: src/gimv_image_view.c:371
+#: src/gimv_image_view.c:466
 msgid "/Create _Thumbnail"
 msgstr ""
 
-#: src/gimv_image_view.c:372 src/gimv_thumb_view.c:248
+#: src/gimv_image_view.c:467 src/gimv_thumb_view.c:267
 msgid "/Open the _Folder"
 msgstr ""
 
-#: src/gimv_image_view.c:373
+#: src/gimv_image_view.c:468
 msgid "/Copy the Image to the C_lipboard"
 msgstr ""
 
-#: src/gimv_image_view.c:374
+#: src/gimv_image_view.c:469
 msgid "/Save Image _As..."
 msgstr ""
 
-#: src/gimv_image_view.c:375
+#: src/gimv_image_view.c:470
 msgid "/Crop I_mage..."
 msgstr ""
 
-#: src/gimv_image_view.c:376 src/gimv_image_win.c:360
+#: src/gimv_image_view.c:471 src/gimv_image_win.c:403
 msgid "/Edit Faces (_People)"
 msgstr ""
 
-#: src/gimv_image_view.c:378 src/gimv_image_win.c:363 src/gimv_thumb_view.c:266
+#: src/gimv_image_view.c:473 src/gimv_image_win.c:406 src/gimv_thumb_view.c:285
 msgid "/Edit Ta_gs..."
 msgstr ""
 
-#: src/gimv_image_view.c:381 src/gimv_image_win.c:365 src/gimv_thumb_view.c:268
+#: src/gimv_image_view.c:476 src/gimv_image_win.c:408 src/gimv_thumb_view.c:287
+#: src/dirview2.c:216
 msgid "/Boo_kmark..."
 msgstr ""
 
-#: src/gimv_image_view.c:382
+#: src/gimv_image_view.c:477
 msgid "/Memory _Buffer"
 msgstr ""
 
-#: src/gimv_image_view.c:384 src/gimv_thumb_view.c:258
+#: src/gimv_image_view.c:479 src/gimv_thumb_view.c:277
 msgid "/Pr_int..."
 msgstr ""
 
-#: src/gimv_image_view.c:393
+#: src/gimv_image_view.c:488
+msgid "/100%"
+msgstr ""
+
+#: src/gimv_image_view.c:489
+msgid "/200%"
+msgstr ""
+
+#: src/gimv_image_view.c:490
+msgid "/400%"
+msgstr ""
+
+#: src/gimv_image_view.c:491
+msgid "/800%"
+msgstr ""
+
+#: src/gimv_image_view.c:492
+msgid "/1600%"
+msgstr ""
+
+#: src/gimv_image_view.c:500
+msgid "/_Two Pages"
+msgstr ""
+
+#: src/gimv_image_view.c:502
+msgid "/Page _Layout"
+msgstr ""
+
+#: src/gimv_image_view.c:503
+msgid "/_Right to Left (Manga)"
+msgstr ""
+
+#: src/gimv_image_view.c:504
+msgid "/_First Page Alone"
+msgstr ""
+
+#: src/gimv_image_view.c:505
+msgid "/_Shift One Page"
+msgstr ""
+
+#: src/gimv_image_view.c:507
+msgid "/_Edit Layouts..."
+msgstr ""
+
+#: src/gimv_image_view.c:516
 msgid "/Zoom _In"
 msgstr ""
 
-#: src/gimv_image_view.c:394
+#: src/gimv_image_view.c:517
 msgid "/Zoom _Out"
 msgstr ""
 
-#: src/gimv_image_view.c:395
+#: src/gimv_image_view.c:518
 msgid "/_Fit to Window"
 msgstr ""
 
-#: src/gimv_image_view.c:396
+#: src/gimv_image_view.c:519
 msgid "/_Fit _Width"
 msgstr ""
 
-#: src/gimv_image_view.c:397
+#: src/gimv_image_view.c:520
 msgid "/_Fit _Height"
 msgstr ""
 
-#: src/gimv_image_view.c:398
+#: src/gimv_image_view.c:521
 msgid "/Keep _Aspect Ratio"
 msgstr ""
 
-#: src/gimv_image_view.c:400
+#: src/gimv_image_view.c:523
 msgid "/10%(_1)"
 msgstr ""
 
-#: src/gimv_image_view.c:401
+#: src/gimv_image_view.c:524
 msgid "/25%(_2)"
 msgstr ""
 
-#: src/gimv_image_view.c:402
+#: src/gimv_image_view.c:525
 msgid "/50%(_3)"
 msgstr ""
 
-#: src/gimv_image_view.c:403
+#: src/gimv_image_view.c:526
 msgid "/75%(_4)"
 msgstr ""
 
-#: src/gimv_image_view.c:404
+#: src/gimv_image_view.c:527
 msgid "/100%(_5)"
 msgstr ""
 
-#: src/gimv_image_view.c:405
+#: src/gimv_image_view.c:528
 msgid "/125%(_6)"
 msgstr ""
 
-#: src/gimv_image_view.c:406
+#: src/gimv_image_view.c:529
 msgid "/150%(_7)"
 msgstr ""
 
-#: src/gimv_image_view.c:407
+#: src/gimv_image_view.c:530
 msgid "/175%(_8)"
 msgstr ""
 
-#: src/gimv_image_view.c:408
+#: src/gimv_image_view.c:531
 msgid "/200%(_9)"
 msgstr ""
 
-#: src/gimv_image_view.c:417
+#: src/gimv_image_view.c:540
 msgid "/Rotate 90 Degrees Clockwise"
 msgstr ""
 
-#: src/gimv_image_view.c:418
+#: src/gimv_image_view.c:541
 msgid "/Rotate 90 Degrees Counterclockwise"
 msgstr ""
 
-#: src/gimv_image_view.c:419
+#: src/gimv_image_view.c:542
 msgid "/Rotate 180 Degrees"
 msgstr ""
 
-#: src/gimv_image_view.c:421
+#: src/gimv_image_view.c:544
 msgid "/Flip Horizontally"
 msgstr ""
 
-#: src/gimv_image_view.c:430
+#: src/gimv_image_view.c:553
 msgid "/_Play"
 msgstr ""
 
-#: src/gimv_image_view.c:431
+#: src/gimv_image_view.c:554
 msgid "/_Stop"
 msgstr ""
 
-#: src/gimv_image_view.c:432
+#: src/gimv_image_view.c:555
 msgid "/P_ause"
 msgstr ""
 
-#: src/gimv_image_view.c:433
+#: src/gimv_image_view.c:556
 msgid "/_Forward"
 msgstr ""
 
-#: src/gimv_image_view.c:434
+#: src/gimv_image_view.c:557
 msgid "/_Reverse"
 msgstr ""
 
-#: src/gimv_image_view.c:436
+#: src/gimv_image_view.c:559
 msgid "/_Continuous Play"
 msgstr ""
 
-#: src/gimv_image_view.c:438
+#: src/gimv_image_view.c:561
 msgid "/_Eject"
 msgstr ""
 
-#: src/gimv_image_view.c:3087
+#: src/gimv_image_view.c:3857
 #, c-format
 msgid "File doesn't exist: %s\n"
 msgstr ""
 
-#: src/gimv_image_view.c:3089
+#: src/gimv_image_view.c:3859
 #, c-format
 msgid "Not an image file (or an unsupported format): %s\n"
 msgstr ""
 
-#: src/gimv_image_view.c:3185
+#: src/gimv_image_view.c:3964
 msgid "Sound on"
 msgstr ""
 
-#: src/gimv_image_view.c:3185
+#: src/gimv_image_view.c:3964
 msgid "Mute"
 msgstr ""
 
-#: src/gimv_image_view.c:3186
+#: src/gimv_image_view.c:3965
 #, c-format
 msgid "Volume: %d%%%s"
 msgstr ""
 
-#: src/gimv_image_view.c:3187
+#: src/gimv_image_view.c:3966
 msgid " (muted)"
 msgstr ""
 
-#: src/gimv_image_view.c:3527
+#: src/gimv_image_view.c:4306
 msgid "Reverse"
 msgstr ""
 
-#: src/gimv_image_view.c:3534 src/gimv_image_win.c:1092
+#: src/gimv_image_view.c:4313 src/gimv_image_win.c:1323
 msgid "Play"
 msgstr ""
 
-#: src/gimv_image_view.c:3549
+#: src/gimv_image_view.c:4328
 msgid "Forward"
 msgstr ""
 
-#: src/gimv_image_view.c:3556
+#: src/gimv_image_view.c:4335
 msgid "Eject"
+msgstr ""
+
+#: src/gimv_image_view.c:6349 src/gimv_image_win.c:1226
+msgid "Two Pages"
+msgstr ""
+
+#: src/gimv_image_view.c:6353
+msgid "Four Pages"
+msgstr ""
+
+#: src/gimv_image_view.c:6920
+msgid "◀ Next"
+msgstr ""
+
+#: src/gimv_image_view.c:6920
+msgid "◀ Previous"
+msgstr ""
+
+#: src/gimv_image_view.c:6921
+msgid "Next ▶"
+msgstr ""
+
+#: src/gimv_image_view.c:6921
+msgid "Previous ▶"
+msgstr ""
+
+#: src/gimv_image_view.c:7209 src/gimv_image_view.c:7234
+#, c-format
+msgid "%s %d-%d / %d"
+msgstr ""
+
+#: src/gimv_image_view.c:7212 src/gimv_image_view.c:7235
+#, c-format
+msgid "%s %d alone / %d"
 msgstr ""
 
 #: src/gimv_image_view.h:40
 msgid "Default Image Viewer"
 msgstr ""
 
-#: src/gimv_image_win.c:313 src/gimv_thumb_win.c:439
+#: src/gimv_image_win.c:354 src/gimv_thumb_win.c:454
 msgid "/_File"
 msgstr ""
 
-#: src/gimv_image_win.c:314 src/gimv_thumb_win.c:440
+#: src/gimv_image_win.c:355 src/gimv_thumb_win.c:455
 msgid "/_File/_Open..."
 msgstr ""
 
-#: src/gimv_image_win.c:315
+#: src/gimv_image_win.c:356
 msgid "/_File/Open _Image Window"
 msgstr ""
 
-#: src/gimv_image_win.c:316
+#: src/gimv_image_win.c:357
 msgid "/_File/Open _Thumbnail Window"
 msgstr ""
 
-#: src/gimv_image_win.c:317 src/gimv_image_win.c:319 src/gimv_image_win.c:322
-#: src/gimv_thumb_win.c:444 src/gimv_thumb_win.c:446
+#: src/gimv_image_win.c:358 src/gimv_image_win.c:360 src/gimv_image_win.c:363
+#: src/gimv_thumb_win.c:459 src/gimv_thumb_win.c:461
 msgid "/_File/---"
 msgstr ""
 
-#: src/gimv_image_win.c:318
+#: src/gimv_image_win.c:359
 msgid "/_File/Memory _Buffer"
 msgstr ""
 
-#: src/gimv_image_win.c:320
+#: src/gimv_image_win.c:361
 msgid "/_File/_Save Image..."
 msgstr ""
 
-#: src/gimv_image_win.c:321 src/gimv_thumb_win.c:445
+#: src/gimv_image_win.c:362 src/gimv_thumb_win.c:460
 msgid "/_File/_Print..."
 msgstr ""
 
-#: src/gimv_image_win.c:323
+#: src/gimv_image_win.c:364
 msgid "/_File/_Close"
 msgstr ""
 
-#: src/gimv_image_win.c:324 src/gimv_thumb_win.c:449
+#: src/gimv_image_win.c:365 src/gimv_thumb_win.c:464
 msgid "/_File/_Quit"
 msgstr ""
 
-#: src/gimv_image_win.c:326 src/gimv_thumb_win.c:451
+#: src/gimv_image_win.c:367 src/gimv_thumb_win.c:466
 msgid "/_Edit"
 msgstr ""
 
-#: src/gimv_image_win.c:327
+#: src/gimv_image_win.c:368
 msgid "/_Edit/Edit _Comment..."
 msgstr ""
 
-#: src/gimv_image_win.c:328
+#: src/gimv_image_win.c:369
 msgid "/_Edit/Show E_XIF Data..."
 msgstr ""
 
-#: src/gimv_image_win.c:330 src/gimv_thumb_win.c:470
+#: src/gimv_image_win.c:371 src/gimv_thumb_win.c:486
 msgid "/_Edit/Edit Ta_gs..."
 msgstr ""
 
-#: src/gimv_image_win.c:332
+#: src/gimv_image_win.c:373
 msgid "/_Edit/Create _Thumbnail"
 msgstr ""
 
-#: src/gimv_image_win.c:333
+#: src/gimv_image_win.c:374
 msgid "/_Edit/Copy the Image to the C_lipboard"
 msgstr ""
 
-#: src/gimv_image_win.c:334
+#: src/gimv_image_win.c:375
 msgid "/_Edit/Crop I_mage..."
 msgstr ""
 
-#: src/gimv_image_win.c:336 src/gimv_thumb_win.c:472
+#: src/gimv_image_win.c:377 src/gimv_thumb_win.c:488
 msgid "/_Edit/Boo_kmark..."
 msgstr ""
 
-#: src/gimv_image_win.c:337 src/gimv_thumb_win.c:454 src/gimv_thumb_win.c:458
-#: src/gimv_thumb_win.c:467 src/gimv_thumb_win.c:473
+#: src/gimv_image_win.c:378 src/gimv_thumb_win.c:469 src/gimv_thumb_win.c:473
+#: src/gimv_thumb_win.c:483 src/gimv_thumb_win.c:489
 msgid "/_Edit/---"
 msgstr ""
 
-#: src/gimv_image_win.c:338 src/gimv_thumb_win.c:474
+#: src/gimv_image_win.c:379 src/gimv_thumb_win.c:490
 msgid "/_Edit/_Options..."
 msgstr ""
 
-#: src/gimv_image_win.c:339 src/gimv_thumb_win.c:475
+#: src/gimv_image_win.c:380 src/gimv_thumb_win.c:491
 msgid "/_Edit/Keyboard S_hortcuts..."
 msgstr ""
 
-#: src/gimv_image_win.c:341 src/gimv_thumb_win.c:477
+#: src/gimv_image_win.c:382 src/gimv_thumb_win.c:493
 msgid "/_View"
 msgstr ""
 
-#: src/gimv_image_win.c:343
+#: src/gimv_image_win.c:384
 msgid "/_Go"
 msgstr ""
 
-#: src/gimv_image_win.c:347 src/gimv_thumb_win.c:523
+#: src/gimv_image_win.c:388 src/gimv_thumb_win.c:541
 msgid "/_Help"
 msgstr ""
 
-#: src/gimv_image_win.c:367 src/gimv_thumb_win.c:560
+#: src/gimv_image_win.c:411 src/gimv_thumb_win.c:578
 msgid "/_Menubar"
 msgstr ""
 
-#: src/gimv_image_win.c:368
+#: src/gimv_image_win.c:412
 msgid "/_Toolbar"
 msgstr ""
 
-#: src/gimv_image_win.c:369
+#: src/gimv_image_win.c:413
 msgid "/S_lideshow Player"
 msgstr ""
 
-#: src/gimv_image_win.c:370 src/gimv_thumb_win.c:563
+#: src/gimv_image_win.c:414 src/gimv_thumb_win.c:581
 msgid "/St_atusbar"
 msgstr ""
 
-#: src/gimv_image_win.c:371
+#: src/gimv_image_win.c:415
+msgid "/_Information"
+msgstr ""
+
+#: src/gimv_image_win.c:416
 msgid "/_Scrollbar"
 msgstr ""
 
-#: src/gimv_image_win.c:372
+#: src/gimv_image_win.c:417
 msgid "/Pla_yer"
 msgstr ""
 
-#: src/gimv_image_win.c:373
+#: src/gimv_image_win.c:418
 msgid "/Pla_yer/_Show"
 msgstr ""
 
-#: src/gimv_image_win.c:374
+#: src/gimv_image_win.c:419
 msgid "/Pla_yer/_Hide"
 msgstr ""
 
-#: src/gimv_image_win.c:375
+#: src/gimv_image_win.c:420
 msgid "/Pla_yer/_Auto"
 msgstr ""
 
-#: src/gimv_image_win.c:379
+#: src/gimv_image_win.c:424
 msgid "/_Fit to Image"
 msgstr ""
 
-#: src/gimv_image_win.c:380 src/gimv_thumb_win.c:573
+#: src/gimv_image_win.c:425 src/gimv_thumb_win.c:591
 msgid "/Ma_ximize"
 msgstr ""
 
-#: src/gimv_image_win.c:381
+#: src/gimv_image_win.c:426
 msgid "/F_ullscreen"
 msgstr ""
 
-#: src/gimv_image_win.c:388
+#: src/gimv_image_win.c:433
 msgid "/_Next"
 msgstr ""
 
-#: src/gimv_image_win.c:389
+#: src/gimv_image_win.c:434
 msgid "/_Previous"
 msgstr ""
 
-#: src/gimv_image_win.c:390
+#: src/gimv_image_win.c:435
 msgid "/_First"
 msgstr ""
 
-#: src/gimv_image_win.c:391
+#: src/gimv_image_win.c:436
 msgid "/_Last"
 msgstr ""
 
-#: src/gimv_image_win.c:613 src/gimv_thumb_win.c:789
+#: src/gimv_image_win.c:679 src/gimv_thumb_win.c:811
 msgid "New Window"
 msgstr ""
 
-#: src/gimv_image_win.c:896 src/prefs_ui/prefs_ui_imagewin.c:60
+#: src/gimv_image_win.c:1063 src/gimv_image_win.c:1238
+#, c-format
+msgid "Two Pages: %s (T)"
+msgstr ""
+
+#: src/gimv_image_win.c:1082 src/prefs_ui/prefs_ui_imagewin.c:60
 msgid "90 degrees counterclockwise"
 msgstr ""
 
-#: src/gimv_image_win.c:897 src/prefs_ui/prefs_ui_imagewin.c:59
+#: src/gimv_image_win.c:1083 src/prefs_ui/prefs_ui_imagewin.c:59
 msgid "0 degrees"
 msgstr ""
 
-#: src/gimv_image_win.c:898 src/prefs_ui/prefs_ui_imagewin.c:62
+#: src/gimv_image_win.c:1084 src/prefs_ui/prefs_ui_imagewin.c:62
 msgid "90 degrees clockwise"
 msgstr ""
 
-#: src/gimv_image_win.c:899 src/prefs_ui/prefs_ui_imagewin.c:61
+#: src/gimv_image_win.c:1085 src/prefs_ui/prefs_ui_imagewin.c:61
 msgid "180 degrees"
 msgstr ""
 
-#: src/gimv_image_win.c:909 src/gimv_thumb_win.c:2224
-#: src/gimv_index_view.c:1782 src/gimv_index_newimg.c:240
+#: src/gimv_image_win.c:1095 src/gimv_thumb_win.c:2303
+#: src/gimv_index_view.c:2008 src/gimv_index_newimg.c:240
 msgid "Open"
 msgstr ""
 
-#: src/gimv_image_win.c:910 src/gimv_thumb_win.c:2225
+#: src/gimv_image_win.c:1096 src/gimv_thumb_win.c:2304
 msgid "Open File"
 msgstr ""
 
-#: src/gimv_image_win.c:918 src/gimv_thumb_win.c:2234
+#: src/gimv_image_win.c:1104 src/gimv_thumb_win.c:2313
 msgid "Prefs"
 msgstr ""
 
-#: src/gimv_image_win.c:919 src/gimv_prefs_win.c:653 src/gimv_thumb_win.c:2235
+#: src/gimv_image_win.c:1105 src/gimv_prefs_win.c:654 src/gimv_thumb_win.c:2314
 #: src/prefs_ui/prefs_ui_etc.c:605
 msgid "Preferences"
 msgstr ""
 
-#: src/gimv_image_win.c:929 src/gimv_image_win.c:1082 src/gimv_thumb_win.c:2246
+#: src/gimv_image_win.c:1115 src/gimv_image_win.c:1313
+#: src/gimv_thumb_win.c:2325
 msgid "Prev"
 msgstr ""
 
-#: src/gimv_image_win.c:930
+#: src/gimv_image_win.c:1116
 msgid "Previous Image"
 msgstr ""
 
-#: src/gimv_image_win.c:940 src/gimv_image_win.c:1112 src/gimv_image_win.c:1113
-#: src/gimv_thumb_win.c:2256
+#: src/gimv_image_win.c:1126 src/gimv_image_win.c:1343
+#: src/gimv_image_win.c:1344 src/gimv_thumb_win.c:2335
 msgid "Next"
 msgstr ""
 
-#: src/gimv_image_win.c:941
+#: src/gimv_image_win.c:1127
 msgid "Next Image"
 msgstr ""
 
-#: src/gimv_image_win.c:953 src/gimv_image_win.c:954
+#: src/gimv_image_win.c:1139 src/gimv_image_win.c:1140
 msgid "No Zoom"
 msgstr ""
 
-#: src/gimv_image_win.c:962 src/gimv_image_win.c:963
-#: src/prefs_ui/prefs_ui_imagewin.c:142 src/prefs_ui/prefs_ui_thumbwin.c:168
+#: src/gimv_image_win.c:1148 src/gimv_image_win.c:1149
+#: src/prefs_ui/prefs_ui_imagewin.c:142 src/prefs_ui/prefs_ui_thumbwin.c:170
 msgid "Zoom in"
 msgstr ""
 
-#: src/gimv_image_win.c:971 src/gimv_image_win.c:972
-#: src/prefs_ui/prefs_ui_imagewin.c:143 src/prefs_ui/prefs_ui_thumbwin.c:169
+#: src/gimv_image_win.c:1157 src/gimv_image_win.c:1158
+#: src/prefs_ui/prefs_ui_imagewin.c:143 src/prefs_ui/prefs_ui_thumbwin.c:171
 msgid "Zoom out"
 msgstr ""
 
-#: src/gimv_image_win.c:980 src/gimv_image_win.c:981
+#: src/gimv_image_win.c:1166 src/gimv_image_win.c:1167
 msgid "Zoom to fit"
 msgstr ""
 
-#: src/gimv_image_win.c:998
+#: src/gimv_image_win.c:1184
 msgid "X Scale"
 msgstr ""
 
-#: src/gimv_image_win.c:1011
+#: src/gimv_image_win.c:1197
 msgid "Y Scale"
 msgstr ""
 
-#: src/gimv_image_win.c:1017 src/gimv_image_win.c:1018
+#: src/gimv_image_win.c:1203 src/gimv_image_win.c:1204
 msgid "Zoom"
 msgstr ""
 
-#: src/gimv_image_win.c:1029
+#: src/gimv_image_win.c:1246
+msgid "Two Pages: Settings"
+msgstr ""
+
+#: src/gimv_image_win.c:1260
 msgid "Rotate the image"
 msgstr ""
 
-#: src/gimv_image_win.c:1037
+#: src/gimv_image_win.c:1268
 msgid "Resize"
 msgstr ""
 
-#: src/gimv_image_win.c:1038
+#: src/gimv_image_win.c:1269
 msgid "Fit Window Size to Image"
 msgstr ""
 
-#: src/gimv_image_win.c:1047
+#: src/gimv_image_win.c:1278
 msgid "Full"
 msgstr ""
 
-#: src/gimv_image_win.c:1048
+#: src/gimv_image_win.c:1279
 msgid "Fullscreen"
 msgstr ""
 
-#: src/gimv_image_win.c:1072 src/gimv_image_win.c:1073
+#: src/gimv_image_win.c:1303 src/gimv_image_win.c:1304
 msgid "First"
 msgstr ""
 
-#: src/gimv_image_win.c:1083
+#: src/gimv_image_win.c:1314
 msgid "Previous"
 msgstr ""
 
-#: src/gimv_image_win.c:1093
+#: src/gimv_image_win.c:1324
 msgid "Play Slideshow"
 msgstr ""
 
-#: src/gimv_image_win.c:1103
+#: src/gimv_image_win.c:1334
 msgid "Stop Slideshow"
 msgstr ""
 
-#: src/gimv_image_win.c:1122 src/gimv_image_win.c:1123
+#: src/gimv_image_win.c:1353 src/gimv_image_win.c:1354
 msgid "Last"
 msgstr ""
 
-#: src/gimv_image_win.c:1229
+#: src/gimv_image_win.c:1591
 #, c-format
 msgid "%s (%s) - %s - "
 msgstr ""
 
-#: src/gimv_image_win.c:1232
+#: src/gimv_image_win.c:1594
 #, c-format
 msgid "* %s (%s) - %s - *"
 msgstr ""
 
-#: src/gimv_image_win.c:1237
+#: src/gimv_image_win.c:1599
 #, c-format
 msgid "- %s -"
 msgstr ""
 
-#: src/gimv_image_win.c:1239
+#: src/gimv_image_win.c:1601
 #, c-format
 msgid "* - %s - *"
 msgstr ""
 
-#: src/gimv_image_win.c:1253
+#: src/gimv_image_win.c:1615
 msgid "NONE"
 msgstr ""
 
-#: src/gimv_image_win.c:1254
+#: src/gimv_image_win.c:1616
 msgid "UNKNOWN"
 msgstr ""
 
-#: src/gimv_image_win.c:1280
+#: src/gimv_image_win.c:1642
 #, c-format
 msgid "%s (Buffer ON)"
 msgstr ""
 
-#: src/gimv_image_win.c:1282
+#: src/gimv_image_win.c:1644
 #, c-format
 msgid "%s (Buffer OFF)"
 msgstr ""
 
-#: src/gimv_image_win.c:1287
+#: src/gimv_image_win.c:1649
 msgid "(Buffer ON)"
 msgstr ""
 
-#: src/gimv_image_win.c:1289
+#: src/gimv_image_win.c:1651
 msgid "(Buffer OFF)"
 msgstr ""
 
@@ -1420,7 +1905,7 @@ msgstr ""
 msgid "Select Directory"
 msgstr ""
 
-#: src/gimv_prefs_ui_utils.c:423 src/prefs_ui/prefs_ui_thumbwin.c:708
+#: src/gimv_prefs_ui_utils.c:423 src/prefs_ui/prefs_ui_thumbwin.c:711
 msgid "Directory"
 msgstr ""
 
@@ -1585,7 +2070,8 @@ msgstr ""
 msgid "Cannot load %s"
 msgstr ""
 
-#: src/gimv_print.c:474 src/thumbnail_view_album.c:1019
+#: src/gimv_print.c:474 src/gimv_thumb_clean.c:1120
+#: src/thumbnail_view_album.c:1040
 msgid "Size"
 msgstr ""
 
@@ -1609,7 +2095,7 @@ msgstr ""
 msgid "Print the file _name"
 msgstr ""
 
-#: src/gimv_print.c:548 src/gimv_print.c:574 src/gimv_thumb_win.c:2944
+#: src/gimv_print.c:548 src/gimv_print.c:574 src/gimv_thumb_win.c:3073
 msgid "Print"
 msgstr ""
 
@@ -1619,12 +2105,6 @@ msgstr ""
 
 #: src/gimv_print.c:574
 msgid "There are no images to print."
-msgstr ""
-
-#: src/gimv_print.c:585 src/prefs_ui/prefs_ui_common.c:644
-#: src/prefs_ui/prefs_ui_etc.c:943 src/prefs_ui/prefs_ui_imagewin.c:402
-#: src/prefs_ui/prefs_ui_thumbwin.c:891
-msgid "Image"
 msgstr ""
 
 #: src/gimv_save_dialog.c:205
@@ -1713,391 +2193,415 @@ msgstr ""
 msgid "No image saver plugin is there."
 msgstr ""
 
-#: src/gimv_thumb_win.c:441
+#: src/gimv_thumb_win.c:456
 msgid "/_File/New _Image Window"
 msgstr ""
 
-#: src/gimv_thumb_win.c:442
+#: src/gimv_thumb_win.c:457
 msgid "/_File/New _Window"
 msgstr ""
 
-#: src/gimv_thumb_win.c:443
+#: src/gimv_thumb_win.c:458
 msgid "/_File/New _Tab"
 msgstr ""
 
-#: src/gimv_thumb_win.c:447
+#: src/gimv_thumb_win.c:462
 msgid "/_File/Close Ta_b"
 msgstr ""
 
-#: src/gimv_thumb_win.c:448
+#: src/gimv_thumb_win.c:463
 msgid "/_File/_Close Window"
 msgstr ""
 
-#: src/gimv_thumb_win.c:452
+#: src/gimv_thumb_win.c:467
 msgid "/_Edit/_Select All"
 msgstr ""
 
-#: src/gimv_thumb_win.c:453
+#: src/gimv_thumb_win.c:468
 msgid "/_Edit/U_nselect All"
 msgstr ""
 
-#: src/gimv_thumb_win.c:455
+#: src/gimv_thumb_win.c:470
 msgid "/_Edit/_Refresh List"
 msgstr ""
 
-#: src/gimv_thumb_win.c:456
+#: src/gimv_thumb_win.c:471
 msgid "/_Edit/Reload _Cache"
 msgstr ""
 
-#: src/gimv_thumb_win.c:457
+#: src/gimv_thumb_win.c:472
 msgid "/_Edit/_Update All Thumbnails"
 msgstr ""
 
-#: src/gimv_thumb_win.c:462
+#: src/gimv_thumb_win.c:477
 msgid "/_Edit/R_ename..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:463
+#: src/gimv_thumb_win.c:478
+msgid "/_Edit/File Names to _UTF-8..."
+msgstr ""
+
+#: src/gimv_thumb_win.c:479
 msgid "/_Edit/Co_py Files To..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:464
+#: src/gimv_thumb_win.c:480
 msgid "/_Edit/_Move Files To..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:465
+#: src/gimv_thumb_win.c:481
 msgid "/_Edit/_Link Files To..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:466
+#: src/gimv_thumb_win.c:482
 msgid "/_Edit/Remo_ve Files..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:479 src/gimv_thumb_win.c:564
+#: src/gimv_thumb_win.c:495 src/gimv_thumb_win.c:582
 msgid "/_Tab"
 msgstr ""
 
-#: src/gimv_thumb_win.c:480
+#: src/gimv_thumb_win.c:496
 msgid "/_Tab/_Tab Position"
 msgstr ""
 
-#: src/gimv_thumb_win.c:481
+#: src/gimv_thumb_win.c:497
 msgid "/_Tab/_Tab Position/_Top"
 msgstr ""
 
-#: src/gimv_thumb_win.c:482
+#: src/gimv_thumb_win.c:498
 msgid "/_Tab/_Tab Position/_Bottom"
 msgstr ""
 
-#: src/gimv_thumb_win.c:483
+#: src/gimv_thumb_win.c:499
 msgid "/_Tab/_Tab Position/_Left"
 msgstr ""
 
-#: src/gimv_thumb_win.c:484
+#: src/gimv_thumb_win.c:500
 msgid "/_Tab/_Tab Position/_Right"
 msgstr ""
 
-#: src/gimv_thumb_win.c:485 src/gimv_thumb_win.c:490
+#: src/gimv_thumb_win.c:501 src/gimv_thumb_win.c:506
 msgid "/_Tab/---"
 msgstr ""
 
-#: src/gimv_thumb_win.c:486
+#: src/gimv_thumb_win.c:502
 msgid "/_Tab/_First Page"
 msgstr ""
 
-#: src/gimv_thumb_win.c:487
+#: src/gimv_thumb_win.c:503
 msgid "/_Tab/_Last Page"
 msgstr ""
 
-#: src/gimv_thumb_win.c:488
+#: src/gimv_thumb_win.c:504
 msgid "/_Tab/_Next Page"
 msgstr ""
 
-#: src/gimv_thumb_win.c:489
+#: src/gimv_thumb_win.c:505
 msgid "/_Tab/_Previous Page"
 msgstr ""
 
-#: src/gimv_thumb_win.c:491
+#: src/gimv_thumb_win.c:507
 msgid "/_Tab/Move Tab For_ward"
 msgstr ""
 
-#: src/gimv_thumb_win.c:492
+#: src/gimv_thumb_win.c:508
 msgid "/_Tab/Move Tab _Backward"
 msgstr ""
 
-#: src/gimv_thumb_win.c:493
+#: src/gimv_thumb_win.c:509
 msgid "/_Tab/_Detach Tab"
 msgstr ""
 
-#: src/gimv_thumb_win.c:495
+#: src/gimv_thumb_win.c:511
 msgid "/_Action"
 msgstr ""
 
-#: src/gimv_thumb_win.c:496
+#: src/gimv_thumb_win.c:512
 msgid "/_Action/_Focus"
 msgstr ""
 
-#: src/gimv_thumb_win.c:497
+#: src/gimv_thumb_win.c:513
 msgid "/_Action/_Focus/_Directory View"
 msgstr ""
 
-#: src/gimv_thumb_win.c:498
+#: src/gimv_thumb_win.c:514
 msgid "/_Action/_Focus/_Thumbnail View"
 msgstr ""
 
-#: src/gimv_thumb_win.c:499
+#: src/gimv_thumb_win.c:515
 msgid "/_Action/_Focus/_Preview"
 msgstr ""
 
-#: src/gimv_thumb_win.c:500
+#: src/gimv_thumb_win.c:516
 msgid "/_Action/_Focus/_Location Entry"
 msgstr ""
 
-#: src/gimv_thumb_win.c:502
+#: src/gimv_thumb_win.c:518
 msgid "/_Action/_Directory View"
 msgstr ""
 
-#: src/gimv_thumb_win.c:503
+#: src/gimv_thumb_win.c:519
 msgid "/_Action/_Thumbnail View"
 msgstr ""
 
-#: src/gimv_thumb_win.c:504
+#: src/gimv_thumb_win.c:520
 msgid "/_Action/_Preview"
 msgstr ""
 
-#: src/gimv_thumb_win.c:505
+#: src/gimv_thumb_win.c:521
 msgid "/_Action/_Preview/_Next"
 msgstr ""
 
-#: src/gimv_thumb_win.c:506
+#: src/gimv_thumb_win.c:522
 msgid "/_Action/_Preview/_Previous"
 msgstr ""
 
-#: src/gimv_thumb_win.c:509
+#: src/gimv_thumb_win.c:525
 msgid "/Too_ls"
 msgstr ""
 
-#: src/gimv_thumb_win.c:510
+#: src/gimv_thumb_win.c:526
 msgid "/Too_ls/_Clear All Caches"
 msgstr ""
 
-#: src/gimv_thumb_win.c:512
+#: src/gimv_thumb_win.c:527
+msgid "/Too_ls/Clean _Up Thumbnail Caches..."
+msgstr ""
+
+#: src/gimv_thumb_win.c:529
 msgid "/Too_ls/_Missing Images..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:513
+#: src/gimv_thumb_win.c:530
 msgid "/Too_ls/_Search Images..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:515 src/gimv_thumb_win.c:520
+#: src/gimv_thumb_win.c:532 src/gimv_thumb_win.c:538
 msgid "/Too_ls/---"
 msgstr ""
 
-#: src/gimv_thumb_win.c:516
+#: src/gimv_thumb_win.c:533
 msgid "/Too_ls/_Find Duplicates..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:518
+#: src/gimv_thumb_win.c:535
 msgid "/Too_ls/Find Duplicates in the _Index..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:521
-msgid "/Too_ls/Set as _Wallpaper"
-msgstr ""
-
-#: src/gimv_thumb_win.c:531
-msgid "/_Sort File List"
-msgstr ""
-
-#: src/gimv_thumb_win.c:532
-msgid "/_Layout"
-msgstr ""
-
-#: src/gimv_thumb_win.c:533
-msgid "/_Layout/Layout_0"
-msgstr ""
-
-#: src/gimv_thumb_win.c:534
-msgid "/_Layout/Layout_1"
-msgstr ""
-
-#: src/gimv_thumb_win.c:535
-msgid "/_Layout/Layout_2"
-msgstr ""
-
-#: src/gimv_thumb_win.c:536
-msgid "/_Layout/Layout_3"
-msgstr ""
-
 #: src/gimv_thumb_win.c:537
-msgid "/_Layout/Layout_4"
-msgstr ""
-
-#: src/gimv_thumb_win.c:538
-msgid "/_Layout/_Custom"
+msgid "/Too_ls/C_ompare Images..."
 msgstr ""
 
 #: src/gimv_thumb_win.c:539
-msgid "/_Layout/---"
+msgid "/Too_ls/Set as _Wallpaper"
 msgstr ""
 
-#: src/gimv_thumb_win.c:540
-msgid "/_Layout/Window _Composition"
-msgstr ""
-
-#: src/gimv_thumb_win.c:544
-msgid "/S_lideshow"
-msgstr ""
-
-#: src/gimv_thumb_win.c:545
-msgid "/Slideshow Opt_ions"
-msgstr ""
-
-#: src/gimv_thumb_win.c:546
-msgid "/Slideshow Opt_ions/Start from the _First"
-msgstr ""
-
-#: src/gimv_thumb_win.c:547
-msgid "/Slideshow Opt_ions/Start from the Se_lected"
-msgstr ""
-
-#: src/gimv_thumb_win.c:548
-msgid "/Slideshow Opt_ions/_Random Order"
-msgstr ""
-
-#: src/gimv_thumb_win.c:549 src/gimv_thumb_win.c:551
-msgid "/Slideshow Opt_ions/---"
+#: src/gimv_thumb_win.c:549
+msgid "/_Sort File List"
 msgstr ""
 
 #: src/gimv_thumb_win.c:550
-msgid "/Slideshow Opt_ions/_Selected Only"
+msgid "/_Layout"
+msgstr ""
+
+#: src/gimv_thumb_win.c:551
+msgid "/_Layout/Layout_0"
 msgstr ""
 
 #: src/gimv_thumb_win.c:552
-msgid "/Slideshow Opt_ions/Images _and Movies"
+msgid "/_Layout/Layout_1"
 msgstr ""
 
 #: src/gimv_thumb_win.c:553
-msgid "/Slideshow Opt_ions/_Images Only"
+msgid "/_Layout/Layout_2"
 msgstr ""
 
 #: src/gimv_thumb_win.c:554
-msgid "/Slideshow Opt_ions/_Movies Only"
+msgid "/_Layout/Layout_3"
+msgstr ""
+
+#: src/gimv_thumb_win.c:555
+msgid "/_Layout/Layout_4"
+msgstr ""
+
+#: src/gimv_thumb_win.c:556
+msgid "/_Layout/_Custom"
+msgstr ""
+
+#: src/gimv_thumb_win.c:557
+msgid "/_Layout/---"
 msgstr ""
 
 #: src/gimv_thumb_win.c:558
-msgid "/_Directory View"
-msgstr ""
-
-#: src/gimv_thumb_win.c:559
-msgid "/_Preview"
-msgstr ""
-
-#: src/gimv_thumb_win.c:561
-msgid "/T_oolbar"
+msgid "/_Layout/Window _Composition"
 msgstr ""
 
 #: src/gimv_thumb_win.c:562
-msgid "/Dir_View Toolbar"
+msgid "/S_lideshow"
+msgstr ""
+
+#: src/gimv_thumb_win.c:563
+msgid "/Slideshow Opt_ions"
+msgstr ""
+
+#: src/gimv_thumb_win.c:564
+msgid "/Slideshow Opt_ions/Start from the _First"
 msgstr ""
 
 #: src/gimv_thumb_win.c:565
-msgid "/Ta_b (Preview)"
+msgid "/Slideshow Opt_ions/Start from the Se_lected"
 msgstr ""
 
 #: src/gimv_thumb_win.c:566
-msgid "/_Player"
+msgid "/Slideshow Opt_ions/_Random Order"
 msgstr ""
 
-#: src/gimv_thumb_win.c:567
-msgid "/_Player/_Show"
+#: src/gimv_thumb_win.c:567 src/gimv_thumb_win.c:569
+msgid "/Slideshow Opt_ions/---"
 msgstr ""
 
 #: src/gimv_thumb_win.c:568
-msgid "/_Player/_Hide"
+msgid "/Slideshow Opt_ions/_Selected Only"
 msgstr ""
 
-#: src/gimv_thumb_win.c:569
-msgid "/_Player/_Auto"
+#: src/gimv_thumb_win.c:570
+msgid "/Slideshow Opt_ions/Images _and Movies"
 msgstr ""
 
-#: src/gimv_thumb_win.c:582
-msgid "/by _Name"
+#: src/gimv_thumb_win.c:571
+msgid "/Slideshow Opt_ions/_Images Only"
+msgstr ""
+
+#: src/gimv_thumb_win.c:572
+msgid "/Slideshow Opt_ions/_Movies Only"
+msgstr ""
+
+#: src/gimv_thumb_win.c:576
+msgid "/_Directory View"
+msgstr ""
+
+#: src/gimv_thumb_win.c:577
+msgid "/_Preview"
+msgstr ""
+
+#: src/gimv_thumb_win.c:579
+msgid "/T_oolbar"
+msgstr ""
+
+#: src/gimv_thumb_win.c:580
+msgid "/Dir_View Toolbar"
 msgstr ""
 
 #: src/gimv_thumb_win.c:583
-msgid "/by _Access Time"
+msgid "/Ta_b (Preview)"
 msgstr ""
 
 #: src/gimv_thumb_win.c:584
-msgid "/by _Modification Time"
+msgid "/_Player"
 msgstr ""
 
 #: src/gimv_thumb_win.c:585
-msgid "/by Date Ta_ken"
+msgid "/_Player/_Show"
 msgstr ""
 
 #: src/gimv_thumb_win.c:586
-msgid "/by _Change Time"
+msgid "/_Player/_Hide"
 msgstr ""
 
 #: src/gimv_thumb_win.c:587
+msgid "/_Player/_Auto"
+msgstr ""
+
+#: src/gimv_thumb_win.c:600
+msgid "/by _Name"
+msgstr ""
+
+#: src/gimv_thumb_win.c:601
+msgid "/by _Access Time"
+msgstr ""
+
+#: src/gimv_thumb_win.c:602
+msgid "/by _Modification Time"
+msgstr ""
+
+#: src/gimv_thumb_win.c:603
+msgid "/by Date Ta_ken"
+msgstr ""
+
+#: src/gimv_thumb_win.c:604
+msgid "/by _Change Time"
+msgstr ""
+
+#: src/gimv_thumb_win.c:605
 msgid "/by _Size"
 msgstr ""
 
-#: src/gimv_thumb_win.c:588
+#: src/gimv_thumb_win.c:606
 msgid "/by _Type"
 msgstr ""
 
-#: src/gimv_thumb_win.c:589
+#: src/gimv_thumb_win.c:607
 msgid "/by Image _Width"
 msgstr ""
 
-#: src/gimv_thumb_win.c:590
+#: src/gimv_thumb_win.c:608
 msgid "/by Image _Height"
 msgstr ""
 
-#: src/gimv_thumb_win.c:591
+#: src/gimv_thumb_win.c:609
 msgid "/by Image Ar_ea"
 msgstr ""
 
-#: src/gimv_thumb_win.c:593
+#: src/gimv_thumb_win.c:610
+msgid "/by _Bookmark"
+msgstr ""
+
+#: src/gimv_thumb_win.c:612
 msgid "/_Reverse Order"
 msgstr ""
 
-#: src/gimv_thumb_win.c:595
+#: src/gimv_thumb_win.c:614
 msgid "/Case _Insensitive"
 msgstr ""
 
-#: src/gimv_thumb_win.c:596
+#: src/gimv_thumb_win.c:615
 msgid "/Mix _Directories and Files"
 msgstr ""
 
-#: src/gimv_thumb_win.c:1112
+#: src/gimv_thumb_win.c:616
+msgid "/_Numbers by Value"
+msgstr ""
+
+#: src/gimv_thumb_win.c:839
+msgid "The preview shows two pages (the right button menu: Two Pages, T)"
+msgstr ""
+
+#: src/gimv_thumb_win.c:1157
 #, c-format
 msgid "Composition %d"
 msgstr ""
 
-#: src/gimv_thumb_win.c:1570
+#: src/gimv_thumb_win.c:1615
 msgid "Set as Wallpaper"
 msgstr ""
 
-#: src/gimv_thumb_win.c:1636
+#: src/gimv_thumb_win.c:1681
 msgid "Cannot extract the image from the archive."
 msgstr ""
 
-#: src/gimv_thumb_win.c:1650
+#: src/gimv_thumb_win.c:1695
 msgid "Cannot load the image."
 msgstr ""
 
-#: src/gimv_thumb_win.c:1681
+#: src/gimv_thumb_win.c:1726
 #, c-format
 msgid ""
 "Cannot write %s:\n"
 "%s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:1757
+#: src/gimv_thumb_win.c:1802
 #, c-format
 msgid ""
 "Failed to set the wallpaper (%s):\n"
@@ -2106,7 +2610,7 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:1761
+#: src/gimv_thumb_win.c:1806
 #, c-format
 msgid ""
 "Failed to set the wallpaper (%s):\n"
@@ -2115,110 +2619,110 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:1789
+#: src/gimv_thumb_win.c:1834
 msgid "Select an image first."
 msgstr ""
 
-#: src/gimv_thumb_win.c:1894
+#: src/gimv_thumb_win.c:1939
 #, c-format
 msgid ""
 "No wallpaper command for this desktop (%s).\n"
 "Choose one from the menu, or add one to \"wallpaper_menu\" in ~/.gimv/gimvrc."
 msgstr ""
 
-#: src/gimv_thumb_win.c:1917
+#: src/gimv_thumb_win.c:1962
 msgid "This Desktop"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2247
+#: src/gimv_thumb_win.c:2326
 msgid "Go to previous page"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2257
+#: src/gimv_thumb_win.c:2336
 msgid "Go to next page"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2268
+#: src/gimv_thumb_win.c:2347
 msgid "Reload"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2269
+#: src/gimv_thumb_win.c:2348
 msgid "Reload Cache"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2279
+#: src/gimv_thumb_win.c:2358
 msgid "Skip creating the current thumbnail table"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2290
+#: src/gimv_thumb_win.c:2369
 msgid "Stop creating thumbnails"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2306 src/prefs_ui/prefs_ui_thumbwin.c:744
+#: src/gimv_thumb_win.c:2385 src/prefs_ui/prefs_ui_thumbwin.c:747
 msgid "Thumbnail Size"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2316
+#: src/gimv_thumb_win.c:2395
 msgid "Quit"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2317
+#: src/gimv_thumb_win.c:2396
 msgid "Exit this program"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2571 src/gimv_thumb_win.c:2573 src/gimv_index_view.c:95
+#: src/gimv_thumb_win.c:2650 src/gimv_thumb_win.c:2652 src/gimv_index_view.c:98
 msgid "Folders"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2795 src/prefs_ui/prefs_ui_thumbwin.c:452
+#: src/gimv_thumb_win.c:2922 src/prefs_ui/prefs_ui_thumbwin.c:455
 msgid "Preview"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2944
+#: src/gimv_thumb_win.c:3073
 msgid "Select images to print."
 msgstr ""
 
-#: src/gimv_thumb_win.c:4481
+#: src/gimv_thumb_win.c:4683
 msgid "Empty"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4488 src/gimv_thumb_win.c:4677
+#: src/gimv_thumb_win.c:4690 src/gimv_thumb_win.c:4902
 msgid "%'d/%'d files"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4522
+#: src/gimv_thumb_win.c:4724
 #, c-format
 msgid "Dir View: %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4524
+#: src/gimv_thumb_win.c:4726
 #, c-format
 msgid "Archive View: %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4539
+#: src/gimv_thumb_win.c:4741
 msgid "Collection View"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4549
+#: src/gimv_thumb_win.c:4751
 msgid "Loading in another tab..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:4603
+#: src/gimv_thumb_win.c:4805
 #, c-format
 msgid "%'u selected  %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4610
+#: src/gimv_thumb_win.c:4812
 #, c-format
 msgid "%'u / %'u  %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:5013
+#: src/gimv_thumb_win.c:5242
 msgid "New Tab"
 msgstr ""
 
-#: src/gimv_thumb_win.c:5063
+#: src/gimv_thumb_win.c:5292
 #, c-format
 msgid "New Tab %d"
 msgstr ""
@@ -2419,341 +2923,355 @@ msgstr ""
 msgid "exit status %d"
 msgstr ""
 
-#: src/gimv_index_view.c:95
+#: src/gimv_index_view.c:98
 #, c-format
 msgid "Folder: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:96
+#: src/gimv_index_view.c:99
 msgid "Cameras"
 msgstr ""
 
-#: src/gimv_index_view.c:96
+#: src/gimv_index_view.c:99
 #, c-format
 msgid "Camera: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:97
+#: src/gimv_index_view.c:100
 msgid "Shape"
-msgstr ""
-
-#: src/gimv_index_view.c:97
-#, c-format
-msgid "Shape: %s"
-msgstr ""
-
-#: src/gimv_index_view.c:100 src/gimv_index_search.c:743
-msgid "Tags of People"
 msgstr ""
 
 #: src/gimv_index_view.c:100
 #, c-format
+msgid "Shape: %s"
+msgstr ""
+
+#: src/gimv_index_view.c:103 src/gimv_index_search.c:753
+msgid "Tags of People"
+msgstr ""
+
+#: src/gimv_index_view.c:103
+#, c-format
 msgid "People: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:115
+#: src/gimv_index_view.c:118
 msgid "Portrait"
 msgstr ""
 
-#: src/gimv_index_view.c:116
+#: src/gimv_index_view.c:119
 msgid "Landscape"
 msgstr ""
 
-#: src/gimv_index_view.c:117
+#: src/gimv_index_view.c:120
 msgid "Square shape"
 msgstr ""
 
-#: src/gimv_index_view.c:228
+#: src/gimv_index_view.c:231
 #, c-format
 msgid "%s (Name)"
 msgstr ""
 
-#: src/gimv_index_view.c:230 src/gimv_index_view.c:233
+#: src/gimv_index_view.c:233 src/gimv_index_view.c:236
 #, c-format
 msgid "%s (Tag)"
 msgstr ""
 
-#: src/gimv_index_view.c:564
+#: src/gimv_index_view.c:570
 msgid "Maybe (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:565 src/gimv_index_faces_win.c:1054
-#: src/gimv_index_faces_win.c:1899 src/gimv_face_panel.c:86
+#: src/gimv_index_view.c:571 src/gimv_index_view.c:592
+#: src/gimv_index_faces_win.c:1054 src/gimv_index_faces_win.c:1903
+#: src/gimv_face_panel.c:86
 #, c-format
 msgid "%s?"
 msgstr ""
 
-#: src/gimv_index_view.c:645
+#: src/gimv_index_view.c:591
+#, c-format
+msgid "%s? (%'d)"
+msgstr ""
+
+#: src/gimv_index_view.c:674
 msgid "Unnamed groups (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:649
+#: src/gimv_index_view.c:678
 #, c-format
 msgid "Group %d (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:650 src/gimv_index_faces_win.c:1900
+#: src/gimv_index_view.c:679 src/gimv_index_faces_win.c:1904
 #, c-format
 msgid "Group %d"
 msgstr ""
 
-#: src/gimv_index_view.c:659
+#: src/gimv_index_view.c:688
 msgid "Other faces (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:660 src/gimv_index_faces_win.c:964
+#: src/gimv_index_view.c:689 src/gimv_index_faces_win.c:964
 msgid "Other faces"
 msgstr ""
 
-#: src/gimv_index_view.c:664
+#: src/gimv_index_view.c:693
 msgid "Ignored (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:665
+#: src/gimv_index_view.c:694
 msgid "Ignored faces"
 msgstr ""
 
-#: src/gimv_index_view.c:942
+#: src/gimv_index_view.c:971
 msgid "Names of People"
 msgstr ""
 
-#: src/gimv_index_view.c:1132 src/gtk_prop.c:248
+#: src/gimv_index_view.c:1302 src/gtk_prop.c:248
 msgid "All"
 msgstr ""
 
-#: src/gimv_index_view.c:1135
+#: src/gimv_index_view.c:1305
 msgid "Today"
 msgstr ""
 
-#: src/gimv_index_view.c:1135
+#: src/gimv_index_view.c:1305
 msgid "Yesterday"
 msgstr ""
 
-#: src/gimv_index_view.c:1136
+#: src/gimv_index_view.c:1306
 msgid "This Week"
 msgstr ""
 
-#: src/gimv_index_view.c:1151
+#: src/gimv_index_view.c:1321
 msgid "%B %Y"
 msgstr ""
 
-#: src/gimv_index_view.c:1160
+#: src/gimv_index_view.c:1330
 msgid "With a Note"
 msgstr ""
 
-#: src/gimv_index_view.c:1161
+#: src/gimv_index_view.c:1331
 msgid "Without a Note"
 msgstr ""
 
-#: src/gimv_index_view.c:1165
+#: src/gimv_index_view.c:1334
+msgid "Folders and Archives"
+msgstr ""
+
+#: src/gimv_index_view.c:1351
 msgid "Not Found"
 msgstr ""
 
-#: src/gimv_index_view.c:1408 src/gimv_index_view.c:1483
+#: src/gimv_index_view.c:1603 src/gimv_index_view.c:1681
 #, c-format
 msgid "%s (People)"
 msgstr ""
 
-#: src/gimv_index_view.c:1485
+#: src/gimv_index_view.c:1683
 #, c-format
 msgid "%s (Bookmarks)"
 msgstr ""
 
-#: src/gimv_index_view.c:1489
+#: src/gimv_index_view.c:1687
 #, c-format
 msgid "%s (Date)"
 msgstr ""
 
-#: src/gimv_index_view.c:1783
+#: src/gimv_index_view.c:2009
 msgid "Open in New Tab"
 msgstr ""
 
-#: src/gimv_index_view.c:1785
+#: src/gimv_index_view.c:2011
 msgid "Show the Faces..."
 msgstr ""
 
-#: src/gimv_index_view.c:1787
+#: src/gimv_index_view.c:2013
 msgid "Rename... (F2)"
 msgstr ""
 
-#: src/gimv_index_view.c:1789
+#: src/gimv_index_view.c:2015
 msgid "Do Not Make This Folder Name a Tag"
 msgstr ""
 
-#: src/gimv_index_view.c:2036
+#: src/gimv_index_view.c:2016
+msgid "Close the Group"
+msgstr ""
+
+#: src/gimv_index_view.c:2276
 msgid "The tag could not be renamed."
 msgstr ""
 
-#: src/gimv_index_view.c:2063
+#: src/gimv_index_view.c:2303
 msgid "The tag cannot be renamed now."
 msgstr ""
 
-#: src/gimv_index_view.c:2064
+#: src/gimv_index_view.c:2304
 msgid "The indexer does not run (the index is off, or another GImageView makes it)."
 msgstr ""
 
-#: src/gimv_index_view.c:2183
+#: src/gimv_index_view.c:2423
 msgid "A tag cannot have a tab or a new line in it."
 msgstr ""
 
-#: src/gimv_index_view.c:2203 src/gimv_index_view.c:2264
+#: src/gimv_index_view.c:2443 src/gimv_index_view.c:2504
 #, c-format
 msgid "The tag \"%s\" is there already."
 msgstr ""
 
-#: src/gimv_index_view.c:2205 src/gimv_index_view.c:2265
+#: src/gimv_index_view.c:2445 src/gimv_index_view.c:2505
 msgid "_Merge Them"
 msgstr ""
 
-#: src/gimv_index_view.c:2206
+#: src/gimv_index_view.c:2446
 #, c-format
 msgid "The people with \"%s\" get \"%s\" instead, and \"%s\" goes."
 msgstr ""
 
-#: src/gimv_index_view.c:2258
+#: src/gimv_index_view.c:2498
 msgid "A tag cannot have a comma in it."
 msgstr ""
 
-#: src/gimv_index_view.c:2260
+#: src/gimv_index_view.c:2500
 msgid "Tags starting with \"person/\" are the names of faces."
 msgstr ""
 
-#: src/gimv_index_view.c:2261
+#: src/gimv_index_view.c:2501
 msgid "They are written by GImageView from the names given in the faces window."
 msgstr ""
 
-#: src/gimv_index_view.c:2266
+#: src/gimv_index_view.c:2506
 #, c-format
 msgid "The images with \"%s\" get \"%s\" instead, and \"%s\" goes."
 msgstr ""
 
-#: src/gimv_index_view.c:2516
+#: src/gimv_index_view.c:2756
 #, c-format
 msgid "Move Below \"%s\" (%s)"
 msgstr ""
 
-#: src/gimv_index_view.c:2522
+#: src/gimv_index_view.c:2762
 #, c-format
 msgid "Merge Into \"%s\""
 msgstr ""
 
-#: src/gimv_index_view.c:2526
+#: src/gimv_index_view.c:2766
 #, c-format
 msgid "Move to the Top (%s)"
 msgstr ""
 
-#: src/gimv_index_view.c:2873 src/gimv_index_tags.c:1182
-#: src/gimv_index_search.c:742
+#: src/gimv_index_view.c:3133 src/gimv_index_tags.c:1220
+#: src/gimv_index_search.c:752
 msgid "People"
 msgstr ""
 
-#: src/gimv_index_view.c:2874
+#: src/gimv_index_view.c:3134
 msgid "Bookmarks"
 msgstr ""
 
-#: src/gimv_index_tags.c:260
+#: src/gimv_index_tags.c:298
 msgid "The names of people (person/...) are given to the faces, in the faces window or the faces panel (P) of the image."
 msgstr ""
 
-#: src/gimv_index_tags.c:321 src/gimv_dupl_win.c:2343
+#: src/gimv_index_tags.c:359 src/gimv_dupl_win.c:3090
 msgid "_Stop"
 msgstr ""
 
-#: src/gimv_index_tags.c:328
+#: src/gimv_index_tags.c:366
 msgid "Writing: %'u / %'u"
 msgstr ""
 
-#: src/gimv_index_tags.c:329
+#: src/gimv_index_tags.c:367
 msgid "Checking: %'u / %'u"
 msgstr ""
 
-#: src/gimv_index_tags.c:355
+#: src/gimv_index_tags.c:393
 #, c-format
 msgid "Too many tags for %s: a comment line holds up to 4096 bytes."
 msgstr ""
 
-#: src/gimv_index_tags.c:386
+#: src/gimv_index_tags.c:424
 msgid "Stopped: %'u of %'u images done, the others are as they were."
 msgstr ""
 
-#: src/gimv_index_tags.c:547
+#: src/gimv_index_tags.c:585
 msgid "Only some of the images have it: click to put it on all of them"
 msgstr ""
 
-#: src/gimv_index_tags.c:550
+#: src/gimv_index_tags.c:588
 msgid "Take the tag away"
 msgstr ""
 
-#: src/gimv_index_tags.c:551
+#: src/gimv_index_tags.c:589
 msgid "Take the tag away from all of them"
 msgstr ""
 
-#: src/gimv_index_tags.c:617 src/gimv_index_faces_win.c:1544
+#: src/gimv_index_tags.c:655 src/gimv_index_faces_win.c:1548
 #, c-format
 msgid "Click to pick from the tags below %s"
 msgstr ""
 
-#: src/gimv_index_tags.c:863
+#: src/gimv_index_tags.c:901
 #, c-format
 msgid "Tags of %s"
 msgstr ""
 
-#: src/gimv_index_tags.c:866
+#: src/gimv_index_tags.c:904
 #, c-format
 msgid "Tags of %u images"
 msgstr ""
 
-#: src/gimv_index_tags.c:994
+#: src/gimv_index_tags.c:1032
 #, c-format
 msgid "Looking for the images in %s and the folders in it: %'d"
 msgstr ""
 
-#: src/gimv_index_tags.c:1026 src/gimv_index_tags.c:1133
+#: src/gimv_index_tags.c:1064 src/gimv_index_tags.c:1171
 msgid "Edit Tags"
 msgstr ""
 
-#: src/gimv_index_tags.c:1062
+#: src/gimv_index_tags.c:1100
 msgid "No images in the folder."
 msgstr ""
 
-#: src/gimv_index_tags.c:1063
+#: src/gimv_index_tags.c:1101
 #, c-format
 msgid "%s and the folders in it have no images."
 msgstr ""
 
-#: src/gimv_index_tags.c:1071
+#: src/gimv_index_tags.c:1109
 #, c-format
 msgid "Tags of the %'u images in \"%s\" and the folders in it"
 msgstr ""
 
-#: src/gimv_index_tags.c:1164
+#: src/gimv_index_tags.c:1202
 msgid "A tag to add, Enter (several: separated by commas)"
 msgstr ""
 
-#: src/gimv_index_tags.c:1170 src/gimv_index_missing.c:613
-#: src/gimv_index_search.c:741
+#: src/gimv_index_tags.c:1208 src/gimv_index_missing.c:613
+#: src/gimv_index_search.c:751
 msgid "Tags"
 msgstr ""
 
-#: src/gimv_index_tags.c:1173
+#: src/gimv_index_tags.c:1211
 msgid "No tags"
 msgstr ""
 
-#: src/gimv_index_tags.c:1190
+#: src/gimv_index_tags.c:1228
 msgid "Names are given to the faces (the faces window, or the faces panel (P) of the image); they are kept here."
 msgstr ""
 
-#: src/gimv_index_tags.c:1204
+#: src/gimv_index_tags.c:1242
 msgid "Tags in use: click to add"
 msgstr ""
 
-#: src/gimv_index_tags.c:1212
+#: src/gimv_index_tags.c:1250
 msgid "Tags in Use"
 msgstr ""
 
-#: src/gimv_index_tags.c:1237 src/gimv_index_faces_win.c:1238
-#: src/gimv_index_faces_win.c:1585 src/gtkutils.c:1243
-#: src/gimv_thumb_view.c:3449 src/gimv_thumb_view.c:3594
+#: src/gimv_index_tags.c:1275 src/gimv_index_faces_win.c:1238
+#: src/gimv_index_faces_win.c:1589 src/gtkutils.c:1243
+#: src/gimv_thumb_view.c:3587 src/gimv_thumb_view.c:3766
 #: src/gimv_gtk4_compat.h:185
 msgid "_OK"
 msgstr ""
@@ -2863,7 +3381,7 @@ msgstr ""
 msgid "Log:"
 msgstr ""
 
-#: src/gimv_index_missing.c:611
+#: src/gimv_index_missing.c:611 src/gimv_bookmark_missing.c:601
 msgid "Path"
 msgstr ""
 
@@ -2875,11 +3393,11 @@ msgstr ""
 msgid "Moved To"
 msgstr ""
 
-#: src/gimv_index_missing.c:615
+#: src/gimv_index_missing.c:615 src/gimv_ctl.c:605
 msgid "State"
 msgstr ""
 
-#: src/gimv_index_missing.c:632
+#: src/gimv_index_missing.c:632 src/gimv_bookmark_missing.c:621
 msgid "Put on Where It Went"
 msgstr ""
 
@@ -2893,6 +3411,54 @@ msgstr ""
 
 #: src/gimv_index_missing.c:635
 msgid "Remove from the Log"
+msgstr ""
+
+#: src/gimv_info_panel.c:281
+msgid "EXIF"
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:196
+msgid "Looking for where they went in the index..."
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:239 src/gimv_bookmark_missing.c:480
+msgid "Every bookmarked file and folder is there."
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:402
+msgid "Where the Bookmark Goes"
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:486
+msgid "Without the index, where they went is not looked for."
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:580
+msgid "Bookmarks Not Found"
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:592
+msgid "Bookmarked files and folders that are not found (moved, renamed or deleted while gimv was not looking, or on a drive not mounted). Put the bookmark on where it went, or remove it."
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:602
+msgid "Added"
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:603
+msgid "Note of the Bookmark"
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:604
+msgid "Where It May Have Gone"
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:622
+msgid "Put on Another..."
+msgstr ""
+
+#: src/gimv_bookmark_missing.c:623
+msgid "Remove the Bookmark"
 msgstr ""
 
 #: src/gimv_index_faces.c:178
@@ -3000,130 +3566,130 @@ msgstr ""
 msgid "Remove this tag"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1483
+#: src/gimv_index_faces_win.c:1487
 #, c-format
 msgid "The Tags of \"%s\""
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1498
+#: src/gimv_index_faces_win.c:1502
 msgid "Tags of the person (the group, ...): they go with every image the person is named in."
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1509
+#: src/gimv_index_faces_win.c:1513
 msgid "A new tag (Enter adds it)"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1511
+#: src/gimv_index_faces_win.c:1515
 msgid "\"/\" puts a tag below another: \"Family/Parents\" is below \"Family\""
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1517
+#: src/gimv_index_faces_win.c:1521
 msgid "Tags other people have (a click adds it):"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1627 src/gimv_index_faces_win.c:2254
+#: src/gimv_index_faces_win.c:1631 src/gimv_index_faces_win.c:2258
 msgid "_Remove the Name"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1633
+#: src/gimv_index_faces_win.c:1637
 #, c-format
 msgid "This face is not \"%s\"?"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:1634
+#: src/gimv_index_faces_win.c:1638
 #, c-format
 msgid "These faces are not \"%s\"?"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2077
+#: src/gimv_index_faces_win.c:2081
 msgid "Find a Name"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2098
+#: src/gimv_index_faces_win.c:2102
 msgid "The people named, each with the faces that may be the person (\"Name?\"), then the groups of faces without a name: a click shows the faces"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2172
+#: src/gimv_index_faces_win.c:2176
 msgid "Change the name"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2185
+#: src/gimv_index_faces_win.c:2189
 msgid "The tags of the person (the group, ...)"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2193
+#: src/gimv_index_faces_win.c:2197
 msgid "Delete the person: the name goes from all its faces..."
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2204
+#: src/gimv_index_faces_win.c:2208
 msgid "Oldest First"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2204
+#: src/gimv_index_faces_win.c:2208
 msgid "Newest First"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2205
+#: src/gimv_index_faces_win.c:2209
 msgid "Least Like the Person First"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2213
+#: src/gimv_index_faces_win.c:2217
 msgid "The order of the faces. \"Least like the person first\": the faces most unlike the others of the person (or the group) come first, to find the ones named wrong."
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2244
+#: src/gimv_index_faces_win.c:2248
 msgid "Select _All"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2244
+#: src/gimv_index_faces_win.c:2248
 msgid "Select all the faces (Ctrl+A)"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2247
+#: src/gimv_index_faces_win.c:2251
 msgid "_Name..."
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2247
+#: src/gimv_index_faces_win.c:2251
 msgid "Give a name to the faces selected"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2249
+#: src/gimv_index_faces_win.c:2253
 msgid "_Right"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2249
+#: src/gimv_index_faces_win.c:2253
 msgid "These faces are of this person"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2251
+#: src/gimv_index_faces_win.c:2255
 msgid "Not This _Person"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2252
+#: src/gimv_index_faces_win.c:2256
 msgid "These faces are not of this person, and are not guessed so again"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2254
+#: src/gimv_index_faces_win.c:2258
 msgid "The faces selected have no name again"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2256
+#: src/gimv_index_faces_win.c:2260
 msgid "_Ignore"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2257
+#: src/gimv_index_faces_win.c:2261
 msgid "Not to be named (not a face, a stranger): left out of the groups"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2259
+#: src/gimv_index_faces_win.c:2263
 msgid "Do Not _Ignore"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2261
+#: src/gimv_index_faces_win.c:2265
 msgid "_Open the Image"
 msgstr ""
 
-#: src/gimv_index_faces_win.c:2261
+#: src/gimv_index_faces_win.c:2265
 msgid "Open the image of the face (double click)"
 msgstr ""
 
@@ -3215,24 +3781,32 @@ msgstr ""
 msgid "Add a face not found: drag over it on the image"
 msgstr ""
 
-#: src/gimv_bookmark.c:426 src/gimv_bookmark_edit.c:123
-msgid "Bookmarked"
-msgstr ""
-
-#: src/gimv_bookmark_edit.c:123
-msgid "Bookmark"
+#: src/gimv_bookmark.c:460
+msgid "In the bookmarks"
 msgstr ""
 
 #: src/gimv_bookmark_edit.c:146
+msgid "Edit Bookmark"
+msgstr ""
+
+#: src/gimv_bookmark_edit.c:146
+msgid "Add Bookmark"
+msgstr ""
+
+#: src/gimv_bookmark_edit.c:176
+msgid "_Note:"
+msgstr ""
+
+#: src/gimv_bookmark_edit.c:181
 msgid "Note (may be left empty)"
 msgstr ""
 
-#: src/gimv_bookmark_edit.c:153
-msgid "_Remove"
+#: src/gimv_bookmark_edit.c:192
+msgid "_Remove Bookmark"
 msgstr ""
 
-#: src/gimv_bookmark_edit.c:154
-msgid "Remove the bookmark"
+#: src/gimv_bookmark_edit.c:192
+msgid "_Remove Bookmarks"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_index.c:78
@@ -3311,7 +3885,7 @@ msgstr ""
 msgid "The keywords of other programs (XMP, IPTC, sidecar files)"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_index.c:212 src/gimv_index_search.c:744
+#: src/prefs_ui/prefs_ui_index.c:212 src/gimv_index_search.c:754
 msgid "Automatic Tags"
 msgstr ""
 
@@ -3520,7 +4094,7 @@ msgid "Skip all"
 msgstr ""
 
 #: src/gtkutils.c:1356 src/prefs_ui/prefs_ui_etc.c:1021
-#: src/prefs_ui/prefs_ui_imagewin.c:349 src/prefs_ui/prefs_ui_imagewin.c:371
+#: src/prefs_ui/prefs_ui_imagewin.c:350 src/prefs_ui/prefs_ui_imagewin.c:372
 msgid "Choose Color"
 msgstr ""
 
@@ -3688,24 +4262,24 @@ msgstr ""
 msgid "About %s"
 msgstr ""
 
-#: src/prefs.c:585
+#: src/prefs.c:608
 #, c-format
 msgid ""
 "Can't open rc file: %s\n"
 "Using the default settings..."
 msgstr ""
 
-#: src/prefs.c:667
+#: src/prefs.c:729
 #, c-format
 msgid "Directory \"%s\" not found. Creating it..."
 msgstr ""
 
-#: src/prefs.c:670
+#: src/prefs.c:732
 #, c-format
 msgid "\"%s\" found, but it's not a directory. Not creating it."
 msgstr ""
 
-#: src/prefs.c:679
+#: src/prefs.c:741
 msgid "Can't open rc file for writing."
 msgstr ""
 
@@ -3730,216 +4304,240 @@ msgid "Dark"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_common.c:87
-msgid "Nearest"
+msgid "Automatic"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_common.c:88
-msgid "Tiles"
+msgid "cairo (CPU)"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_common.c:89
-msgid "Bilinear"
+msgid "GL"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:90
-msgid "Hyperbolic"
+#: src/prefs_ui/prefs_ui_common.c:95
+msgid "Nearest"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_common.c:96
-msgid "Never convert"
+msgid "Tiles"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_common.c:97
-msgid "Locale"
+msgid "Bilinear"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_common.c:98
+msgid "Hyperbolic"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_common.c:104
+msgid "Never convert"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_common.c:105
+msgid "Locale"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_common.c:106
 msgid "Auto detect"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:99
+#: src/prefs_ui/prefs_ui_common.c:107
 msgid "Any"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:146 src/prefs_ui/prefs_ui_common.c:154
-#: src/prefs_ui/prefs_ui_common.c:161 src/prefs_ui/prefs_ui_etc.c:190
+#: src/prefs_ui/prefs_ui_common.c:154 src/prefs_ui/prefs_ui_common.c:162
+#: src/prefs_ui/prefs_ui_common.c:169 src/prefs_ui/prefs_ui_etc.c:190
 #: src/prefs_ui/prefs_ui_etc.c:198 src/prefs_ui/prefs_ui_etc.c:205
 #: plugins/image_view/image_view_gst.c:1303
 msgid "Error"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:147
+#: src/prefs_ui/prefs_ui_common.c:155
 msgid ""
 "The string contains an invalid character!\n"
 "Only ASCII is allowed."
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:155 src/prefs_ui/prefs_ui_etc.c:199
+#: src/prefs_ui/prefs_ui_common.c:163 src/prefs_ui/prefs_ui_etc.c:199
 msgid "Sorry, cannot include \",\" character!"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:162 src/prefs_ui/prefs_ui_etc.c:206
+#: src/prefs_ui/prefs_ui_common.c:170 src/prefs_ui/prefs_ui_etc.c:206
 msgid "Sorry, cannot include \";\" character!"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:188 src/prefs_ui/prefs_ui_etc.c:419
+#: src/prefs_ui/prefs_ui_common.c:196 src/prefs_ui/prefs_ui_etc.c:419
 #, c-format
 msgid "\"%s\" is already defined."
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:250 src/prefs_ui/prefs_ui_common.c:288
-#: src/prefs_ui/prefs_ui_common.c:810 src/prefs_ui/prefs_ui_etc.c:720
+#: src/prefs_ui/prefs_ui_common.c:258 src/prefs_ui/prefs_ui_common.c:296
+#: src/prefs_ui/prefs_ui_common.c:839 src/prefs_ui/prefs_ui_etc.c:720
 msgid "Enable"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:250 src/prefs_ui/prefs_ui_common.c:291
-#: src/prefs_ui/prefs_ui_common.c:809 src/prefs_ui/prefs_ui_common.c:810
+#: src/prefs_ui/prefs_ui_common.c:258 src/prefs_ui/prefs_ui_common.c:299
+#: src/prefs_ui/prefs_ui_common.c:838 src/prefs_ui/prefs_ui_common.c:839
 msgid "Disable"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:251 src/prefs_ui/prefs_ui_common.c:434
+#: src/prefs_ui/prefs_ui_common.c:259 src/prefs_ui/prefs_ui_common.c:442
 #: src/prefs_ui/prefs_ui_etc.c:280 src/prefs_ui/prefs_ui_etc.c:449
 msgid "System defined"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:295 src/prefs_ui/prefs_ui_common.c:437
+#: src/prefs_ui/prefs_ui_common.c:303 src/prefs_ui/prefs_ui_common.c:445
 #: src/prefs_ui/prefs_ui_etc.c:278 src/prefs_ui/prefs_ui_etc.c:452
 msgid "User defined"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:554
+#: src/prefs_ui/prefs_ui_common.c:562
 msgid "Default Open Window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:566
+#: src/prefs_ui/prefs_ui_common.c:574
 msgid "File Open Window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:576
+#: src/prefs_ui/prefs_ui_common.c:584
 msgid "Directory Open Window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:586
+#: src/prefs_ui/prefs_ui_common.c:594
 msgid "Archive Open Window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:600
+#: src/prefs_ui/prefs_ui_common.c:608
 msgid "Directory Scan"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:603
+#: src/prefs_ui/prefs_ui_common.c:611
 msgid "Scan directories recursively"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:610
+#: src/prefs_ui/prefs_ui_common.c:618
 msgid "Follow symbolic links"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:613
+#: src/prefs_ui/prefs_ui_common.c:621
 msgid "Do not follow symbolic links"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:617
+#: src/prefs_ui/prefs_ui_common.c:625
 msgid "Do not follow links to parent directories"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:650
+#: src/prefs_ui/prefs_ui_common.c:658
 msgid "Interpolation type for scaling"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:660
+#: src/prefs_ui/prefs_ui_common.c:668
 msgid "Appearance"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:665
+#: src/prefs_ui/prefs_ui_common.c:673
 msgid "Color scheme"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:672
+#: src/prefs_ui/prefs_ui_common.c:680
 msgid "Always show the scrollbars"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:676
+#: src/prefs_ui/prefs_ui_common.c:684
 msgid "Off: the scrollbars of GTK 4 show only while the pointer is near them, over the contents"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:680
+#: src/prefs_ui/prefs_ui_common.c:688
 msgid "Use icons of the desktop icon theme for buttons"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:686
+#: src/prefs_ui/prefs_ui_common.c:694
 msgid "Windows opened after the change use it."
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:695
+#: src/prefs_ui/prefs_ui_common.c:704
+msgid "Drawing"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_common.c:710
+msgid "Automatic: as GTK chooses (GL on X11).  When a part of a text changed is left (in some environments, more with GL), try cairo."
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_common.c:715
+msgid "Used from the next start (GSK_RENDERER comes first)."
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_common.c:724
 msgid "Startup"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:698
+#: src/prefs_ui/prefs_ui_common.c:727
 msgid "Open thumbnail window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:705
+#: src/prefs_ui/prefs_ui_common.c:734
 msgid "Ignore directories given on the command line"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:712
+#: src/prefs_ui/prefs_ui_common.c:741
 msgid "No warning"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:720
+#: src/prefs_ui/prefs_ui_common.c:749
 msgid "Show splash window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:745
+#: src/prefs_ui/prefs_ui_common.c:774
 msgid "Extension"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:745
+#: src/prefs_ui/prefs_ui_common.c:774
 msgid "File Type"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:745 src/prefs_ui/prefs_ui_etc.c:651
+#: src/prefs_ui/prefs_ui_common.c:774 src/prefs_ui/prefs_ui_etc.c:651
 msgid "Status"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:754
+#: src/prefs_ui/prefs_ui_common.c:783
 msgid "File Types"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:775
+#: src/prefs_ui/prefs_ui_common.c:804
 msgid "Extension: "
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:793
+#: src/prefs_ui/prefs_ui_common.c:822
 msgid "File Type: "
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:836
+#: src/prefs_ui/prefs_ui_common.c:865
 msgid "Read dotfiles"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:873
+#: src/prefs_ui/prefs_ui_common.c:902
 msgid "Common"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:883
+#: src/prefs_ui/prefs_ui_common.c:912
 msgid "Locale character set: "
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:896
+#: src/prefs_ui/prefs_ui_common.c:925
 msgid "Internal character set: "
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:909
+#: src/prefs_ui/prefs_ui_common.c:938
 msgid "Language for auto detecting"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:920
+#: src/prefs_ui/prefs_ui_common.c:949
 msgid "File name"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_common.c:925
+#: src/prefs_ui/prefs_ui_common.c:954
 msgid "Character set of file name"
 msgstr ""
 
@@ -4006,7 +4604,7 @@ msgid "Displayed Name"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_etc.c:652 src/prefs_ui/prefs_ui_etc.c:728
-#: src/prefs_ui/prefs_ui_imagewin.c:313 src/prefs_ui/prefs_ui_thumbwin.c:518
+#: src/prefs_ui/prefs_ui_imagewin.c:314 src/prefs_ui/prefs_ui_thumbwin.c:521
 msgid "Auto"
 msgstr ""
 
@@ -4086,9 +4684,9 @@ msgstr ""
 msgid "Repeat slideshow"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:913 src/prefs_ui/prefs_ui_imagewin.c:240
-#: src/prefs_ui/prefs_ui_thumbwin.c:429 src/prefs_ui/prefs_ui_thumbwin.c:702
-#: src/prefs_ui/prefs_ui_thumbwin.c:810
+#: src/prefs_ui/prefs_ui_etc.c:913 src/prefs_ui/prefs_ui_imagewin.c:241
+#: src/prefs_ui/prefs_ui_thumbwin.c:432 src/prefs_ui/prefs_ui_thumbwin.c:705
+#: src/prefs_ui/prefs_ui_thumbwin.c:813
 msgid "Show/Hide"
 msgstr ""
 
@@ -4096,7 +4694,7 @@ msgstr ""
 msgid "Show menubar"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:922 src/prefs_ui/prefs_ui_thumbwin.c:813
+#: src/prefs_ui/prefs_ui_etc.c:922 src/prefs_ui/prefs_ui_thumbwin.c:816
 msgid "Show toolbar"
 msgstr ""
 
@@ -4108,32 +4706,32 @@ msgstr ""
 msgid "Show statusbar"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:952 src/prefs_ui/prefs_ui_imagewin.c:411
-#: src/prefs_ui/prefs_ui_thumbwin.c:900
+#: src/prefs_ui/prefs_ui_etc.c:952 src/prefs_ui/prefs_ui_imagewin.c:412
+#: src/prefs_ui/prefs_ui_thumbwin.c:903
 msgid "Zoom:"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:965 src/prefs_ui/prefs_ui_imagewin.c:424
-#: src/prefs_ui/prefs_ui_thumbwin.c:913
+#: src/prefs_ui/prefs_ui_etc.c:965 src/prefs_ui/prefs_ui_imagewin.c:425
+#: src/prefs_ui/prefs_ui_thumbwin.c:916
 msgid "Rotation:"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:978 src/prefs_ui/prefs_ui_imagewin.c:444
-#: src/prefs_ui/prefs_ui_thumbwin.c:929
+#: src/prefs_ui/prefs_ui_etc.c:978 src/prefs_ui/prefs_ui_imagewin.c:445
+#: src/prefs_ui/prefs_ui_thumbwin.c:932
 msgid "Keep aspect ratio"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:988 src/prefs_ui/prefs_ui_imagewin.c:454
-#: src/prefs_ui/prefs_ui_thumbwin.c:939
+#: src/prefs_ui/prefs_ui_etc.c:988 src/prefs_ui/prefs_ui_imagewin.c:455
+#: src/prefs_ui/prefs_ui_thumbwin.c:942
 msgid "Default Image Scale"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:999 src/prefs_ui/prefs_ui_imagewin.c:465
-#: src/prefs_ui/prefs_ui_thumbwin.c:949
+#: src/prefs_ui/prefs_ui_etc.c:999 src/prefs_ui/prefs_ui_imagewin.c:466
+#: src/prefs_ui/prefs_ui_thumbwin.c:952
 msgid "%"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_etc.c:1009 src/prefs_ui/prefs_ui_imagewin.c:336
+#: src/prefs_ui/prefs_ui_etc.c:1009 src/prefs_ui/prefs_ui_imagewin.c:337
 msgid "Background"
 msgstr ""
 
@@ -4185,128 +4783,132 @@ msgstr ""
 msgid "Fit image to height"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:139 src/prefs_ui/prefs_ui_thumbwin.c:163
+#: src/prefs_ui/prefs_ui_imagewin.c:139 src/prefs_ui/prefs_ui_thumbwin.c:165
 msgid "Next image"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:140 src/prefs_ui/prefs_ui_thumbwin.c:164
+#: src/prefs_ui/prefs_ui_imagewin.c:140 src/prefs_ui/prefs_ui_thumbwin.c:166
 msgid "Previous image"
 msgstr ""
 
 #: src/prefs_ui/prefs_ui_imagewin.c:141 src/prefs_ui/prefs_ui_thumbwin.c:137
-#: src/prefs_ui/prefs_ui_thumbwin.c:154 src/prefs_ui/prefs_ui_thumbwin.c:167
+#: src/prefs_ui/prefs_ui_thumbwin.c:154 src/prefs_ui/prefs_ui_thumbwin.c:169
 msgid "Popup menu"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:144 src/prefs_ui/prefs_ui_thumbwin.c:170
+#: src/prefs_ui/prefs_ui_imagewin.c:144 src/prefs_ui/prefs_ui_thumbwin.c:172
 msgid "Fit image size to frame"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:145 src/prefs_ui/prefs_ui_thumbwin.c:171
+#: src/prefs_ui/prefs_ui_imagewin.c:145 src/prefs_ui/prefs_ui_thumbwin.c:173
 msgid "Rotate CCW"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:146 src/prefs_ui/prefs_ui_thumbwin.c:172
+#: src/prefs_ui/prefs_ui_imagewin.c:146 src/prefs_ui/prefs_ui_thumbwin.c:174
 msgid "Rotate CW"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:147 src/prefs_ui/prefs_ui_thumbwin.c:173
+#: src/prefs_ui/prefs_ui_imagewin.c:147 src/prefs_ui/prefs_ui_thumbwin.c:175
 msgid "Open the navigation window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:148 src/prefs_ui/prefs_ui_thumbwin.c:174
+#: src/prefs_ui/prefs_ui_imagewin.c:148 src/prefs_ui/prefs_ui_thumbwin.c:176
 msgid "Scroll up"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:149 src/prefs_ui/prefs_ui_thumbwin.c:175
+#: src/prefs_ui/prefs_ui_imagewin.c:149 src/prefs_ui/prefs_ui_thumbwin.c:177
 msgid "Scroll down"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:150 src/prefs_ui/prefs_ui_thumbwin.c:176
+#: src/prefs_ui/prefs_ui_imagewin.c:150 src/prefs_ui/prefs_ui_thumbwin.c:178
 msgid "Scroll left"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:151 src/prefs_ui/prefs_ui_thumbwin.c:177
+#: src/prefs_ui/prefs_ui_imagewin.c:151 src/prefs_ui/prefs_ui_thumbwin.c:179
 msgid "Scroll right"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:175 src/prefs_ui/prefs_ui_thumbwin.c:383
+#: src/prefs_ui/prefs_ui_imagewin.c:152 src/prefs_ui/prefs_ui_thumbwin.c:181
+msgid "Loupe (while pressed)"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_imagewin.c:176 src/prefs_ui/prefs_ui_thumbwin.c:386
 msgid "Window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:178 src/prefs_ui/prefs_ui_thumbwin.c:386
+#: src/prefs_ui/prefs_ui_imagewin.c:179 src/prefs_ui/prefs_ui_thumbwin.c:389
 msgid "Save window state on exit"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:189
+#: src/prefs_ui/prefs_ui_imagewin.c:190
 msgid "Initial window size: "
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:192 src/prefs_ui/prefs_ui_thumbwin.c:396
+#: src/prefs_ui/prefs_ui_imagewin.c:193 src/prefs_ui/prefs_ui_thumbwin.c:399
 msgid "width"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:204 src/prefs_ui/prefs_ui_thumbwin.c:407
+#: src/prefs_ui/prefs_ui_imagewin.c:205 src/prefs_ui/prefs_ui_thumbwin.c:410
 msgid "height"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:217
+#: src/prefs_ui/prefs_ui_imagewin.c:218
 msgid "Auto resize to image size"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:224
+#: src/prefs_ui/prefs_ui_imagewin.c:225
 msgid "Open each file in separate window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:231
+#: src/prefs_ui/prefs_ui_imagewin.c:232
 msgid "Raise the window when opening an image in the shared window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:255 src/prefs_ui/prefs_ui_thumbwin.c:468
+#: src/prefs_ui/prefs_ui_imagewin.c:256 src/prefs_ui/prefs_ui_thumbwin.c:471
 msgid "Menubar"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:263 src/prefs_ui/prefs_ui_thumbwin.c:476
+#: src/prefs_ui/prefs_ui_imagewin.c:264 src/prefs_ui/prefs_ui_thumbwin.c:479
 msgid "Toolbar"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:271
+#: src/prefs_ui/prefs_ui_imagewin.c:272
 msgid "Slideshow player"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:279 src/prefs_ui/prefs_ui_thumbwin.c:484
+#: src/prefs_ui/prefs_ui_imagewin.c:280 src/prefs_ui/prefs_ui_thumbwin.c:487
 msgid "Statusbar"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:287
+#: src/prefs_ui/prefs_ui_imagewin.c:288
 msgid "Scrollbar"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:295 src/prefs_ui/prefs_ui_thumbwin.c:500
+#: src/prefs_ui/prefs_ui_imagewin.c:296 src/prefs_ui/prefs_ui_thumbwin.c:503
 msgid "Player toolbar:"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:299 src/prefs_ui/prefs_ui_thumbwin.c:504
+#: src/prefs_ui/prefs_ui_imagewin.c:300 src/prefs_ui/prefs_ui_thumbwin.c:507
 msgid "Show"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:306 src/prefs_ui/prefs_ui_thumbwin.c:511
+#: src/prefs_ui/prefs_ui_imagewin.c:307 src/prefs_ui/prefs_ui_thumbwin.c:514
 msgid "Hide"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:343
+#: src/prefs_ui/prefs_ui_imagewin.c:344
 msgid "Specify the background color"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:354
+#: src/prefs_ui/prefs_ui_imagewin.c:355
 msgid "Show a checkerboard behind transparent parts of images"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:365
+#: src/prefs_ui/prefs_ui_imagewin.c:366
 msgid "Specify the background color in fullscreen"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_imagewin.c:437
+#: src/prefs_ui/prefs_ui_imagewin.c:438
 msgid "Remember the rotation and flip of each image (saved with its comment)"
 msgstr ""
 
@@ -4504,11 +5106,11 @@ msgstr ""
 msgid "Open in preview (Force)"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:142 src/prefs_ui/prefs_ui_thumbwin.c:166
+#: src/prefs_ui/prefs_ui_thumbwin.c:142 src/prefs_ui/prefs_ui_thumbwin.c:168
 msgid "Open in new window"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:143 src/prefs_ui/prefs_ui_thumbwin.c:165
+#: src/prefs_ui/prefs_ui_thumbwin.c:143 src/prefs_ui/prefs_ui_thumbwin.c:167
 msgid "Open in shared window"
 msgstr ""
 
@@ -4516,7 +5118,7 @@ msgstr ""
 msgid "Open in shared window (Force)"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:145 src/prefs_ui/prefs_ui_thumbwin.c:178
+#: src/prefs_ui/prefs_ui_thumbwin.c:145 src/prefs_ui/prefs_ui_thumbwin.c:180
 msgid "Open the folder (collections)"
 msgstr ""
 
@@ -4536,359 +5138,966 @@ msgstr ""
 msgid "Load recursively in a tab"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:419
+#: src/prefs_ui/prefs_ui_thumbwin.c:157
+msgid "Go to the parent folder"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_thumbwin.c:158
+msgid "Close the parent folder"
+msgstr ""
+
+#: src/prefs_ui/prefs_ui_thumbwin.c:422
 msgid "Default Layout"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:444
+#: src/prefs_ui/prefs_ui_thumbwin.c:447
 msgid "Directory view"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:460
+#: src/prefs_ui/prefs_ui_thumbwin.c:463
 msgid "Preview Tab"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:492 src/prefs_ui/prefs_ui_thumbwin.c:623
+#: src/prefs_ui/prefs_ui_thumbwin.c:495 src/prefs_ui/prefs_ui_thumbwin.c:626
 msgid "Tab"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:539
+#: src/prefs_ui/prefs_ui_thumbwin.c:542
 msgid "Raise window when opening thumbnails"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:552
+#: src/prefs_ui/prefs_ui_thumbwin.c:555
 msgid "Toolbar Style"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:562
+#: src/prefs_ui/prefs_ui_thumbwin.c:565
 msgid "Loading"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:565
+#: src/prefs_ui/prefs_ui_thumbwin.c:568
 msgid "Show detail of loading progress"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:590
+#: src/prefs_ui/prefs_ui_thumbwin.c:593
 msgid "Not implemented yet."
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:628
+#: src/prefs_ui/prefs_ui_thumbwin.c:631
 msgid "Tab Position"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:641
+#: src/prefs_ui/prefs_ui_thumbwin.c:644
 msgid "Move to new tab automatically"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:648
+#: src/prefs_ui/prefs_ui_thumbwin.c:651
 msgid "Show close button"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:658
+#: src/prefs_ui/prefs_ui_thumbwin.c:661
 msgid "Show full path"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:668
+#: src/prefs_ui/prefs_ui_thumbwin.c:671
 msgid "Open a new tab even if the directory has no images"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:715
+#: src/prefs_ui/prefs_ui_thumbwin.c:718
 msgid "Archive"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:728
+#: src/prefs_ui/prefs_ui_thumbwin.c:731
 msgid "Default display mode"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:820
+#: src/prefs_ui/prefs_ui_thumbwin.c:823
 msgid "Show dotfiles"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:827
+#: src/prefs_ui/prefs_ui_thumbwin.c:830
 msgid "Show the \".\" directory even when dotfiles are hidden"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:834
+#: src/prefs_ui/prefs_ui_thumbwin.c:837
 msgid "Show the \"..\" directory even when dotfiles are hidden"
 msgstr ""
 
-#: src/prefs_ui/prefs_ui_thumbwin.c:953
+#: src/prefs_ui/prefs_ui_thumbwin.c:956
 msgid "Show scrollbar"
 msgstr ""
 
-#: src/gimv_dupl_win.c:171
+#: src/gimv_dupl_win.c:188
 msgid "Identical"
 msgstr ""
 
-#: src/gimv_dupl_win.c:172
+#: src/gimv_dupl_win.c:189
 msgid "Other Sizes"
 msgstr ""
 
-#: src/gimv_dupl_win.c:173
-msgid "Similar"
+#: src/gimv_dupl_win.c:190
+msgid "Same Pixels"
 msgstr ""
 
-#: src/gimv_dupl_win.c:183
+#: src/gimv_dupl_win.c:191
+msgid "Saved Again"
+msgstr ""
+
+#: src/gimv_dupl_win.c:192
+msgid "Brightness, Colours"
+msgstr ""
+
+#: src/gimv_dupl_win.c:193
+msgid "Partly Different"
+msgstr ""
+
+#: src/gimv_dupl_win.c:194
+msgid "Alike, Other Pictures"
+msgstr ""
+
+#: src/gimv_dupl_win.c:204
+msgid "Identical (the same files)"
+msgstr ""
+
+#: src/gimv_dupl_win.c:205
+msgid "Other sizes"
+msgstr ""
+
+#: src/gimv_dupl_win.c:206
+msgid "Same pixels (other metadata)"
+msgstr ""
+
+#: src/gimv_dupl_win.c:207
+msgid "Saved again (quality, format)"
+msgstr ""
+
+#: src/gimv_dupl_win.c:208
+msgid "Brightness, colours"
+msgstr ""
+
+#: src/gimv_dupl_win.c:209
+msgid "Partly different (difference pictures, writing)"
+msgstr ""
+
+#: src/gimv_dupl_win.c:210
+msgid "Alike, other pictures"
+msgstr ""
+
+#: src/gimv_dupl_win.c:220
 msgid "The same files (the same bytes)."
 msgstr ""
 
-#: src/gimv_dupl_win.c:185
+#: src/gimv_dupl_win.c:222
 msgid "The same picture in other sizes (and its copies)."
 msgstr ""
 
-#: src/gimv_dupl_win.c:187
-msgid "Similar pictures: edited, saved again, or other shots.  None is chosen to keep."
+#: src/gimv_dupl_win.c:224
+msgid "The same pixels: only the metadata (or the format) differs.  None is marked: choose what to delete."
 msgstr ""
 
-#: src/gimv_dupl_win.c:603
+#: src/gimv_dupl_win.c:227
+msgid "The same picture saved again: another quality, format or size.  None is marked: choose what to delete."
+msgstr ""
+
+#: src/gimv_dupl_win.c:230
+msgid "The same picture, the whole of it a little brighter, darker or of other colours.  None is chosen to keep."
+msgstr ""
+
+#: src/gimv_dupl_win.c:233
+msgid "A part differs: a difference picture (another face, clothes), writing, a mark.  Usually kept as other pictures."
+msgstr ""
+
+#: src/gimv_dupl_win.c:236
+msgid "Alike, but other pictures: pages, shots one after another.  None is chosen to keep."
+msgstr ""
+
+#: src/gimv_dupl_win.c:251
+#, c-format
+msgid "Suggested to keep: %s (the largest file: the most metadata)."
+msgstr ""
+
+#: src/gimv_dupl_win.c:255
+#, c-format
+msgid "Suggested to keep: %s (it keeps the pixels; the JPEG ones are likely saved from it)."
+msgstr ""
+
+#: src/gimv_dupl_win.c:259
+#, c-format
+msgid "Suggested to keep: %s (JPEG quality %d; the others %d at most)."
+msgstr ""
+
+#: src/gimv_dupl_win.c:263
+#, c-format
+msgid "Suggested to keep: %s (the most pixels)."
+msgstr ""
+
+#: src/gimv_dupl_win.c:278
+msgid "The same pixels as the first"
+msgstr ""
+
+#: src/gimv_dupl_win.c:279
+msgid "Saved again"
+msgstr ""
+
+#: src/gimv_dupl_win.c:280
+msgid "Another size"
+msgstr ""
+
+#: src/gimv_dupl_win.c:281
+msgid "Brightness or colours differ"
+msgstr ""
+
+#: src/gimv_dupl_win.c:282
+msgid "A part differs"
+msgstr ""
+
+#: src/gimv_dupl_win.c:283
+msgid "Another picture"
+msgstr ""
+
+#: src/gimv_dupl_win.c:706
 #, c-format
 msgid "To delete: %u images (%s)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:611 src/gimv_dupl_win.c:2051
+#: src/gimv_dupl_win.c:714 src/gimv_dupl_win.c:2779
 msgid "Every image of this group is marked to delete."
 msgstr ""
 
-#: src/gimv_dupl_win.c:638
+#: src/gimv_dupl_win.c:741
 #, c-format
 msgid "Moves the images marked Delete of all the %u groups to the trash: %u images (%s)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:716 src/gimv_dupl_win.c:1036
+#: src/gimv_dupl_win.c:856 src/gimv_dupl_win.c:1407
 #, c-format
 msgid "<b>%s</b>  %u images"
 msgstr ""
 
-#: src/gimv_dupl_win.c:727
+#: src/gimv_dupl_win.c:867
 msgid "All to delete!"
 msgstr ""
 
-#: src/gimv_dupl_win.c:730
+#: src/gimv_dupl_win.c:870
 #, c-format
 msgid "Delete %u (%s)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:733
+#: src/gimv_dupl_win.c:873
 msgid "Keep all"
 msgstr ""
 
-#: src/gimv_dupl_win.c:926
-msgid "Click to show it in the thumbnail window"
-msgstr ""
-
-#: src/gimv_dupl_win.c:927
-msgid "Click to open it"
-msgstr ""
-
-#: src/gimv_dupl_win.c:962
-msgid "Suggested to keep"
-msgstr ""
-
-#: src/gimv_dupl_win.c:964
+#: src/gimv_dupl_win.c:1133 src/gimv_dupl_win.c:1314 src/gimv_dupl_win.c:1316
 msgid "The same file as the first"
 msgstr ""
 
-#: src/gimv_dupl_win.c:966
+#: src/gimv_dupl_win.c:1134 src/gimv_dupl_win.c:1318
 #, c-format
 msgid "%.1f%% alike the first"
 msgstr ""
 
-#: src/gimv_dupl_win.c:984
+#: src/gimv_dupl_win.c:1261
+msgid "Click to show it in the thumbnail window"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1262
+msgid "Click to open it"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1288 src/gimv_dupl_compare.c:104
+#, c-format
+msgid "%s · quality %d"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1302
+msgid "Looks like an enlarged copy"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1304
+msgid "It has no more detail than a smaller one of the group: only made larger"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1309
+msgid "Suggested to keep"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1336
 msgid "Has a comment"
 msgstr ""
 
-#: src/gimv_dupl_win.c:993
+#: src/gimv_dupl_win.c:1345 src/gimv_dupl_compare.c:623
 msgid "Keep"
 msgstr ""
 
-#: src/gimv_dupl_win.c:994 src/gimv_elist.c:753 src/gimv_dlist.c:462
+#: src/gimv_dupl_win.c:1346 src/gimv_dupl_compare.c:624 src/gimv_elist.c:753
+#: src/gimv_dlist.c:462
 msgid "Delete"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1055
+#: src/gimv_dupl_win.c:1358 src/gimv_dupl_compare.c:724
+msgid "Compare"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1366
+msgid "Compare it with the next one, side by side and more"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1367
+msgid "Compare it with the first one, side by side and more"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1433
 #, c-format
 msgid "and %u more, not shown: to delete"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1056
+#: src/gimv_dupl_win.c:1434
 #, c-format
 msgid "and %u more, not shown: to keep"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1116
+#: src/gimv_dupl_win.c:1596
 msgid "No groups are left."
 msgstr ""
 
-#: src/gimv_dupl_win.c:1116 src/gimv_dupl_win.c:2294
+#: src/gimv_dupl_win.c:1596 src/gimv_dupl_win.c:3041
 msgid "No duplicates were found."
 msgstr ""
 
-#: src/gimv_dupl_win.c:1159
+#: src/gimv_dupl_win.c:1639
 #, c-format
 msgid "Comparing the files of the same size (%u/%u)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1163
+#: src/gimv_dupl_win.c:1643
 #, c-format
 msgid "Reading the images (%u/%u)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1166
+#: src/gimv_dupl_win.c:1646
 #, c-format
 msgid "Comparing the images (%u/%u)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1276
+#: src/gimv_dupl_win.c:1649
+#, c-format
+msgid "Looking at how the similar ones differ (%u/%u)"
+msgstr ""
+
+#: src/gimv_dupl_win.c:1760
 msgid "The index cannot be read (it is not made yet?)."
 msgstr ""
 
-#: src/gimv_dupl_win.c:1394
+#: src/gimv_dupl_win.c:1880
 #, c-format
 msgid "Done: %u groups"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1395
+#: src/gimv_dupl_win.c:1881
 #, c-format
 msgid "Stopped: %u groups"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1404
+#: src/gimv_dupl_win.c:1890
 #, c-format
 msgid "%s: the index is still looking for the same files (%d%%); open this again later for the rest"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1409
+#: src/gimv_dupl_win.c:1895
 msgid "The index has not looked for the same files yet."
 msgstr ""
 
-#: src/gimv_dupl_win.c:1410
+#: src/gimv_dupl_win.c:1896
 msgid "The index does not look for the same files: turn on \"Look for the same files\" in [Preferences | Index]."
 msgstr ""
 
-#: src/gimv_dupl_win.c:1422
+#: src/gimv_dupl_win.c:1908
 #, c-format
 msgid "%s (%d in archives not compared)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1519
+#: src/gimv_dupl_win.c:2012
+#, c-format
+msgid "Looking for enlarged copies: %u of %u groups"
+msgstr ""
+
+#: src/gimv_dupl_win.c:2247
 msgid "Reading the index..."
 msgstr ""
 
-#: src/gimv_dupl_win.c:1544
+#: src/gimv_dupl_win.c:2272
 #, c-format
 msgid "Find Duplicates - \"%s\" and the folders in it"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1547
+#: src/gimv_dupl_win.c:2275
 msgid "Find Duplicates - the same files as the images selected"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1549
+#: src/gimv_dupl_win.c:2277
 msgid "Find Duplicates - all the indexed images"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1691
+#: src/gimv_dupl_win.c:2419
 msgid "the link could not be made, left as it is"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1707
+#: src/gimv_dupl_win.c:2435
 msgid "in the trash, but the link could not be put in its place"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1742
+#: src/gimv_dupl_win.c:2470
 msgid "not the same as the image kept any more (changed or gone): left as it is"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1857
+#: src/gimv_dupl_win.c:2585
 #, c-format
 msgid "Moved to the trash: %u images (links to the images kept in their places: %u)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1860
+#: src/gimv_dupl_win.c:2588
 #, c-format
 msgid "Moved to the trash: %u images (the comments and bookmarks of %u to the images kept)"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1862
+#: src/gimv_dupl_win.c:2590
 #, c-format
 msgid "Moved to the trash: %u images"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1885
+#: src/gimv_dupl_win.c:2613
 msgid "Some could not be moved to the trash"
 msgstr ""
 
-#: src/gimv_dupl_win.c:1962
+#: src/gimv_dupl_win.c:2690
 msgid "Moving to the trash..."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2031
+#: src/gimv_dupl_win.c:2759
 #, c-format
 msgid "Move %u images (%s) of %u groups to the trash?"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2034
+#: src/gimv_dupl_win.c:2762
 #, c-format
 msgid "Move %u images (%s) of this group to the trash?"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2046
+#: src/gimv_dupl_win.c:2774
 #, c-format
 msgid "and %u more"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2055
+#: src/gimv_dupl_win.c:2783
 #, c-format
 msgid "%u groups with every image marked to delete are left out: move those one group at a time."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2062
+#: src/gimv_dupl_win.c:2790
 #, c-format
 msgid "%u of them have comments (tags) or bookmarks. They can go to the image kept of the group: a comment moves when that one has none, else its tags are added to those of that one; a bookmark moves when that one has none."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2073
+#: src/gimv_dupl_win.c:2801
 msgid "\"Trash and Leave Links\": each name stays, as a link to the image kept (a hard link on the same file system, else a symbolic link); its comment and bookmark stay with it."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2079
+#: src/gimv_dupl_win.c:2807
 msgid "Each one is compared with the image kept again first. They can be put back from the trash."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2086
+#: src/gimv_dupl_win.c:2814
 msgid "Move to Trash _Only"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2087
+#: src/gimv_dupl_win.c:2815
 msgid "_Move Them to the Kept Ones and Trash"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2090
+#: src/gimv_dupl_win.c:2818
 msgid "_Move to Trash"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2096
+#: src/gimv_dupl_win.c:2824
 msgid "Trash and Leave _Links"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2118
+#: src/gimv_dupl_win.c:2846
 msgid "Looking at the images to delete..."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2227
+#: src/gimv_dupl_win.c:2964
 msgid "Find Duplicates - Results"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2281
+#: src/gimv_dupl_win.c:3028
 msgid "Move to _Trash..."
 msgstr ""
 
-#: src/gimv_dupl_win.c:2283
+#: src/gimv_dupl_win.c:3030
 msgid "Moves the images of this group marked Delete to the trash"
 msgstr ""
 
-#: src/gimv_dupl_win.c:2337
+#: src/gimv_dupl_win.c:3084
 msgid "Move _All Marked to Trash..."
+msgstr ""
+
+#: src/gimv_dupl_compare.c:164
+msgid "Compare Images"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:168
+#, c-format
+msgid "Compare: %s ⇔ %s"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:503
+msgid "The Image of A"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:503
+msgid "The Image of B"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:505
+msgid "Images"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:510
+msgid "All Files"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:635
+msgid "Open A..."
+msgstr ""
+
+#: src/gimv_dupl_compare.c:635
+msgid "Open B..."
+msgstr ""
+
+#: src/gimv_dupl_compare.c:636
+msgid "Choose the image of A (or drop it on the left)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:637
+msgid "Choose the image of B (or drop it on the right)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:645
+msgid "The previous image of the group as B (Left)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:650
+msgid "The next image of the group as B (Right)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:663 src/thumbnail_view_album.c:1039
+#: plugins/thumbnail_view/detailview.c:131
+msgid "Name"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:663
+msgid "Pixels"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:663
+msgid "File"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:663 src/gimv_ctl.c:611
+msgid "Folder"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:663
+msgid "How"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:744
+msgid "_Side by Side"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:745
+msgid "A and B side by side; zooming and moving one moves the other (1)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:748
+msgid "_Blink"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:749
+msgid "A and B at the same place, one after the other: Space or a click (2)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:752
+msgid "S_wipe"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:753
+msgid "A left of the divider, B right of it: drag the divider (3)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:755
+msgid "_Differences"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:756
+msgid "Where B differs from A (4)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:759
+msgid "_Actual Pixels"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:760
+msgid "Each at its own pixels (otherwise B as large as A)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:765
+msgid "_Automatically"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:767
+msgid "A and B by turns, by themselves"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:775
+msgid "_Over A"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:776
+msgid "The differences in red over A"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:777
+msgid "Differences _Only"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:778
+msgid "Only the differences: the larger, the brighter"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:786
+msgid "Strength"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:793
+msgid "Small differences shown more strongly"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:802
+msgid "_Fit"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:803
+msgid "The whole pictures (0)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:807
+msgid "A at its actual size (1:1)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:836
+msgid "Swap A and B: A becomes B and B becomes A (X)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:848
+msgid "Close this window (Esc)"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:936
+msgid "Drop the image of A here, or [Open A...]"
+msgstr ""
+
+#: src/gimv_dupl_compare.c:938
+msgid "Drop the image of B here, or [Open B...]"
+msgstr ""
+
+#: src/gimv_ctl.c:159
+#, c-format
+msgid "%s needs a value.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:168
+#, c-format
+msgid "Unknown option: %s\n"
+msgstr ""
+
+#: src/gimv_ctl.c:449
+msgid "To be moved"
+msgstr ""
+
+#: src/gimv_ctl.c:450
+msgid "To the trash"
+msgstr ""
+
+#: src/gimv_ctl.c:451
+msgid "To be renamed"
+msgstr ""
+
+#: src/gimv_ctl.c:453
+msgid "No new name"
+msgstr ""
+
+#: src/gimv_ctl.c:454
+msgid "Not found"
+msgstr ""
+
+#: src/gimv_ctl.c:455
+msgid "Not a name"
+msgstr ""
+
+#: src/gimv_ctl.c:456
+msgid "Another folder"
+msgstr ""
+
+#: src/gimv_ctl.c:457
+msgid "The name is taken"
+msgstr ""
+
+#: src/gimv_ctl.c:458
+msgid "The same name twice"
+msgstr ""
+
+#: src/gimv_ctl.c:459
+msgid "Names going round"
+msgstr ""
+
+#: src/gimv_ctl.c:474
+msgid "Cancelled in gimv: nothing done.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:557
+msgid "Move Files (gimv-ctl)"
+msgstr ""
+
+#: src/gimv_ctl.c:558
+msgid "Move Files to the Trash (gimv-ctl)"
+msgstr ""
+
+#: src/gimv_ctl.c:559
+msgid "Rename from a List (gimv-ctl)"
+msgstr ""
+
+#: src/gimv_ctl.c:595
+msgid "The files can be taken back from the trash; their tags, notes and bookmarks are kept for them."
+msgstr ""
+
+#: src/gimv_ctl.c:597
+msgid "The tags given by hand, the notes, the bookmarks and the thumbnails go with the files.  No file is overwritten."
+msgstr ""
+
+#: src/gimv_ctl.c:606
+msgid "Name Now"
+msgstr ""
+
+#: src/gimv_ctl.c:609
+msgid "Move To"
+msgstr ""
+
+#: src/gimv_ctl.c:609
+msgid "New Name"
+msgstr ""
+
+#: src/gimv_ctl.c:665
+msgid "Usage: gimv-ctl rename [--dry-run] PATH NEW-NAME\n"
+msgstr ""
+
+#: src/gimv_ctl.c:700
+msgid "Usage: gimv-ctl rename-list [--yes] [--dry-run] LIST|-\n"
+msgstr ""
+
+#: src/gimv_ctl.c:733
+msgid "Nothing to rename.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:752
+msgid "Usage: gimv-ctl undo\n"
+msgstr ""
+
+#: src/gimv_ctl.c:757
+msgid "Nothing to undo.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:841
+msgid "Usage: gimv-ctl move [--yes] [--dry-run] PATH... FOLDER\n"
+msgstr ""
+
+#: src/gimv_ctl.c:842
+msgid "Usage: gimv-ctl trash [--yes] [--dry-run] PATH...\n"
+msgstr ""
+
+#: src/gimv_ctl.c:850
+#, c-format
+msgid "Not a folder: %s\n"
+msgstr ""
+
+#: src/gimv_ctl.c:865
+msgid "Nothing to do.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:911
+msgid "Usage: gimv-ctl tag-add --tag TAG... PATH...\n"
+msgstr ""
+
+#: src/gimv_ctl.c:912
+msgid "Usage: gimv-ctl tag-remove --tag TAG... PATH...\n"
+msgstr ""
+
+#: src/gimv_ctl.c:913
+msgid "Usage: gimv-ctl tags PATH...\n"
+msgstr ""
+
+#: src/gimv_ctl.c:923
+#, c-format
+msgid "Not a tag to put by hand: %s (the names of people are given to the faces; no commas)\n"
+msgstr ""
+
+#: src/gimv_ctl.c:966
+msgid "too many tags (a line holds 4096 bytes)"
+msgstr ""
+
+#: src/gimv_ctl.c:977 src/gimv_ctl.c:1263
+msgid "This gimv is built without the index.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:991
+msgid "Usage: gimv-ctl comment-set PATH TEXT|-\n"
+msgstr ""
+
+#: src/gimv_ctl.c:992
+msgid "Usage: gimv-ctl comment PATH\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1062
+msgid "Usage: gimv-ctl bookmarks\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1076
+msgid "Usage: gimv-ctl bookmark-add PATH...\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1077
+msgid "Usage: gimv-ctl bookmark-remove PATH...\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1141
+msgid "The index is not made."
+msgstr ""
+
+#: src/gimv_ctl.c:1205
+msgid "The index is turned off ([Preferences | Index]).\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1211
+msgid "Usage: gimv-ctl find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME] [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1523
+#, c-format
+msgid "This gimv is not for it (%s %s).\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1550
+#, c-format
+msgid "No such file: %s\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1560
+#, c-format
+msgid "Not an image (by its name): %s\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1592
+msgid "Usage: gimv-ctl wait ID\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1662
+msgid "No command.  See gimv-ctl --help.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1700
+#, c-format
+msgid "Unknown command: %s.  See gimv-ctl --help.\n"
+msgstr ""
+
+#: src/gimv_ctl.c:1773
+#, c-format
+msgid "gimv: the gimv running did not answer (%s); starting another one.\n"
+msgstr ""
+
+#: src/ctl/gimv_ctl_client.c:31
+msgid ""
+"Usage: gimv-ctl COMMAND [OPTION...] [ARGUMENT...]\n"
+"\n"
+"Asks the gimv running to do something, as gimv does it: the tags given by\n"
+"hand, the notes, the bookmarks and the thumbnails go with a file renamed,\n"
+"the index follows, no file is overwritten.  gimv must be running.\n"
+"\n"
+"Commands:\n"
+"  rename [--dry-run] PATH NEW-NAME\n"
+"      Renames a file (in its folder).\n"
+"  rename-list [--yes] [--dry-run] LIST|-\n"
+"      Renames the files of a list: a line a file, the path and the new name\n"
+"      separated by a tab (more columns are left alone; lines starting with\n"
+"      \"#\" and lines whose new name is the name now are left out).  The list\n"
+"      is shown in gimv to be confirmed; --yes renames without asking.\n"
+"  move [--yes] [--dry-run] PATH... FOLDER\n"
+"      Moves files into a folder (more than one: confirmed in gimv unless\n"
+"      --yes).\n"
+"  trash [--yes] [--dry-run] PATH...\n"
+"      Moves files to the trash (confirmed in gimv unless --yes).\n"
+"  undo\n"
+"      Gives back the last renaming or moving of gimv-ctl.\n"
+"  find [--name GLOB] [--tag TAG] [--not-tag TAG] [--person NAME]\n"
+"       [--auto-tag TAG] [--dir DIR] [--from DATE] [--to DATE]\n"
+"      Prints the paths of the images of the index that match all the\n"
+"      conditions (DATE: 2026, 2026-11, 2026-11-29 ...).\n"
+"  tags PATH...\n"
+"      Prints the tags of each image (a line: the path and the tags).\n"
+"  tag-add --tag TAG [--tag TAG]... PATH...\n"
+"  tag-remove --tag TAG [--tag TAG]... PATH...\n"
+"      Puts tags on images or takes them away.\n"
+"  comment PATH\n"
+"  comment-set PATH TEXT|-\n"
+"      Prints or sets the note of an image (\"\": none; -: the standard input).\n"
+"  bookmarks\n"
+"  bookmark-add PATH...\n"
+"  bookmark-remove PATH...\n"
+"      Prints the bookmarks (the path and the note), adds or removes them.\n"
+"  open [--dir] [--recursive] [--dot] [--ignore-ext] [--image|--thumbnail]\n"
+"       [--imagewin] [--thumbwin] [--wait] [PATH...]\n"
+"      Opens files and folders as \"gimv PATH...\" does (the options of\n"
+"      gimv -d -R -D -e -i -t -I -w); --wait: ends when the windows and\n"
+"      tabs showing the files are closed.\n"
+"  version\n"
+"      Prints the version of the gimv running.\n"
+"\n"
+"  --dry-run  shows what would be done, does nothing.\n"
+"\n"
+"Output: a line a file, a word and the paths separated by tabs:\n"
+"  renamed OLD NEW, moved OLD NEW, trashed PATH, tagged PATH, bookmarked PATH,\n"
+"  opened PATH, not-image PATH,\n"
+"  same PATH (nothing to change), error OLD NEW REASON, and what keeps a file\n"
+"  from being done: exists, twice, round, missing, bad-name, other-folder,\n"
+"  no-name (with the line of the list).\n"
+"\n"
+"Exit status: 0 done, 1 some could not be done, 2 wrong usage,\n"
+"3 gimv is not running, 4 cancelled in gimv.\n"
+msgstr ""
+
+#: src/ctl/gimv_ctl_client.c:106
+msgid "gimv-ctl: gimv is not running.  Start gimv, then run it again.\n"
+msgstr ""
+
+#: src/gimv_compare_view.c:330
+msgid "Cannot read the image"
+msgstr ""
+
+#: src/gimv_compare_view.c:330
+msgid "Loading..."
+msgstr ""
+
+#: src/gimv_compare_view.c:402
+msgid "Finding the differences..."
 msgstr ""
 
 #: src/text_viewer.c:74
@@ -4900,154 +6109,327 @@ msgstr ""
 msgid "File Name: "
 msgstr ""
 
-#: src/gimv_thumb_view.c:245
+#: src/gimv_thumb.c:349
+#, c-format
+msgid "%up"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:663
+msgid "The image is not there any more"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:664
+msgid "The image was changed (old thumbnails)"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:665
+msgid "In places not kept (trash, /tmp, caches, archives)"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:666
+msgid "On disks or networks not connected now"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:676
+msgid "The image was deleted, moved or renamed."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:678
+msgid "The image (or its archive) was changed after the thumbnail was made.  A new thumbnail is made when it is shown."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:681
+msgid "Images in the trash, in /tmp or /var/tmp, in a thumbnail cache, and, in the freedesktop.org cache, members of archives (named as files that are not there).  Their thumbnails are not kept any more."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:685
+msgid "The images seem to be on a disk or a network share that is not connected now (or a network place, which can not be checked).  They may be there again when it is connected, so they are not checked at first."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:697
+msgid "Not there"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:698
+msgid "Changed"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:699
+msgid "Archive changed"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:700
+msgid "Trash"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:701
+msgid "Temporary folder"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:702
+msgid "Thumbnail cache"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:703
+msgid "In an archive"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:704
+msgid "Not connected"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:705
+msgid "Network"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:720
+msgid "failed"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:748
+#, c-format
+msgid "%d (%s)"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:807
+#, c-format
+msgid "Looked at %s thumbnails (%s): %d not wanted (%s)."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:808
+#, c-format
+msgid "Looking at the thumbnails... %s (%s): %d not wanted (%s)."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:886
+msgid "Looking at the thumbnails..."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:935
+#, c-format
+msgid "Deleted %u thumbnails (%s)."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:938
+#, c-format
+msgid "%u were kept, as they had changed (made again, the image back, ...); Look Again shows them as they are now."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:944
+#, c-format
+msgid "%u could not be deleted."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:990
+msgid "Deleting the thumbnails..."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1029
+msgid ""
+"\n"
+"They can not be taken back, but thumbnails are made again when they are needed.  Only the thumbnail files are deleted, not the images."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1036
+#, c-format
+msgid "Delete %d thumbnails (%s)?"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1118
+msgid "Why"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1119
+msgid "Cache"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1121
+msgid "Thumbnail File"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1164
+msgid "Clean Up Thumbnail Caches"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1177
+#, c-format
+msgid "Thumbnails not wanted any more in the caches gimv writes (%s: freedesktop.org, ~/%s: GImageView).  Check the kinds to delete; a kind is listed when it is selected."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1226
+msgid "Delete the Checked..."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1229
+msgid "Look Again"
+msgstr ""
+
+#: src/gimv_thumb_view.c:263
 msgid "/_Open"
 msgstr ""
 
-#: src/gimv_thumb_view.c:246
+#: src/gimv_thumb_view.c:264
 msgid "/Open in New _Window"
 msgstr ""
 
-#: src/gimv_thumb_view.c:247
+#: src/gimv_thumb_view.c:265
+msgid "/Open the _First Page in New Window"
+msgstr ""
+
+#: src/gimv_thumb_view.c:266
 msgid "/Open in S_hared Window"
 msgstr ""
 
-#: src/gimv_thumb_view.c:250
+#: src/gimv_thumb_view.c:269
 msgid "/Fin_d the Same Files"
 msgstr ""
 
-#: src/gimv_thumb_view.c:252
+#: src/gimv_thumb_view.c:271
 msgid "/Open in Ex_ternal Program"
 msgstr ""
 
-#: src/gimv_thumb_view.c:253
+#: src/gimv_thumb_view.c:272
 msgid "/_Scripts"
 msgstr ""
 
-#: src/gimv_thumb_view.c:255
+#: src/gimv_thumb_view.c:274
 msgid "/_Update Thumbnail"
 msgstr ""
 
-#: src/gimv_thumb_view.c:256
+#: src/gimv_thumb_view.c:275
 msgid "/Remo_ve from List"
 msgstr ""
 
-#: src/gimv_thumb_view.c:259 src/dirview2.c:209
+#: src/gimv_thumb_view.c:278 src/dirview2.c:219
 msgid "/_Properties..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:260
+#: src/gimv_thumb_view.c:279
 msgid "/Copy P_ath"
 msgstr ""
 
-#: src/gimv_thumb_view.c:262
+#: src/gimv_thumb_view.c:281
 msgid "/Show E_XIF Data..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:264
+#: src/gimv_thumb_view.c:283
 msgid "/_Edit Comment..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:270
+#: src/gimv_thumb_view.c:289
 msgid "/Re_name..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:271
+#: src/gimv_thumb_view.c:290
+msgid "/File Names to _UTF-8..."
+msgstr ""
+
+#: src/gimv_thumb_view.c:291
 msgid "/_Copy Files To..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:272
+#: src/gimv_thumb_view.c:292
 msgid "/_Move Files To..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:273
+#: src/gimv_thumb_view.c:293
 msgid "/_Link Files To..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:274
+#: src/gimv_thumb_view.c:294
 msgid "/Save S_maller..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:275
+#: src/gimv_thumb_view.c:295
 msgid "/_Join Images..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:276
+#: src/gimv_thumb_view.c:296
 msgid "/_Remove Files..."
 msgstr ""
 
-#: src/gimv_thumb_view.c:633
+#: src/gimv_thumb_view.c:653
 msgid "Execute command"
 msgstr ""
 
-#: src/gimv_thumb_view.c:634 src/gimv_thumb_view.c:703
+#: src/gimv_thumb_view.c:654 src/gimv_thumb_view.c:723
 msgid "Please enter options:"
 msgstr ""
 
-#: src/gimv_thumb_view.c:702
+#: src/gimv_thumb_view.c:722
 msgid "Execute script"
 msgstr ""
 
-#: src/gimv_thumb_view.c:1374
+#: src/gimv_thumb_view.c:1400
 msgid "No files specified!"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3449
+#: src/gimv_thumb_view.c:3338
+msgid "_Open the Archive"
+msgstr ""
+
+#: src/gimv_thumb_view.c:3587
 msgid "Rename _without It"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3532
+#: src/gimv_thumb_view.c:3697
 msgid "Rename a File"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3553
+#: src/gimv_thumb_view.c:3718
 msgid "_New file name:"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3568
+#: src/gimv_thumb_view.c:3733
 msgid "Change the _extension too"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3574
+#: src/gimv_thumb_view.c:3739
 #, c-format
 msgid "The new name has no extension of an image (it had %s): the file will not be shown as an image.  Rename it so?"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3576
+#: src/gimv_thumb_view.c:3741
 msgid "The new name has no extension of an image: the file will not be shown as an image.  Rename it so?"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3676
-#, c-format
-msgid ""
-"File exists: %s\n"
-"\n"
-"Overwrite?"
+#: src/gimv_thumb_view.c:3752
+msgid "A file of this name is there: choose another name (nothing is overwritten)."
 msgstr ""
 
-#: src/gimv_thumb_view.c:3699
+#: src/gimv_thumb_view.c:3814 src/gimv_thumb_view.c:3861
+#: src/gimv_image_info.c:992
+#, c-format
+msgid "Failed to rename cache file: %s\n"
+msgstr ""
+
+#: src/gimv_thumb_view.c:3824 src/gimv_thumb_view.c:3873
+#: src/gimv_image_info.c:1002
+#, c-format
+msgid "Failed to rename comment file: %s\n"
+msgstr ""
+
+#: src/gimv_thumb_view.c:3948
+#, c-format
+msgid ""
+"A file of this name is there: %s\n"
+"\n"
+"Nothing is overwritten."
+msgstr ""
+
+#: src/gimv_thumb_view.c:3966
 #, c-format
 msgid ""
 "Failed to rename file:\n"
 "%s"
 msgstr ""
 
-#: src/gimv_thumb_view.c:3718 src/gimv_image_info.c:852
-#, c-format
-msgid "Failed to rename cache file: %s\n"
-msgstr ""
-
-#: src/gimv_thumb_view.c:3728 src/gimv_image_info.c:862
-#, c-format
-msgid "Failed to rename comment file: %s\n"
-msgstr ""
-
-#: src/gimv_thumb_view.c:5066 src/gimv_thumb_view.c:5142
+#: src/gimv_thumb_view.c:5543 src/gimv_thumb_view.c:5690
 #, c-format
 msgid "Collection %d"
 msgstr ""
 
-#: src/gimv_thumb_view.c:5136
+#: src/gimv_thumb_view.c:5684
 #, c-format
 msgid "%s (Collection)"
 msgstr ""
@@ -5060,47 +6442,46 @@ msgstr ""
 msgid "Album 3"
 msgstr ""
 
-#: src/thumbnail_view_album.c:944
+#: src/thumbnail_view_album.c:961
 #, c-format
 msgid "Name: %s"
 msgstr ""
 
-#: src/thumbnail_view_album.c:963
+#: src/thumbnail_view_album.c:982
 #, c-format
 msgid "Size: %s bytes"
 msgstr ""
 
-#: src/thumbnail_view_album.c:965
+#: src/thumbnail_view_album.c:984
 #, c-format
 msgid "%s bytes"
 msgstr ""
 
-#: src/thumbnail_view_album.c:981
+#: src/thumbnail_view_album.c:1002
 msgid "Time: "
 msgstr ""
 
-#: src/thumbnail_view_album.c:1000
+#: src/thumbnail_view_album.c:1021
 #, c-format
 msgid "Type: %s"
 msgstr ""
 
-#: src/thumbnail_view_album.c:1018 plugins/thumbnail_view/detailview.c:129
-msgid "Name"
-msgstr ""
-
-#: src/thumbnail_view_album.c:1020
+#: src/thumbnail_view_album.c:1041
 msgid "Time"
 msgstr ""
 
-#: src/thumbnail_view_album.c:1021 plugins/thumbnail_view/detailview.c:131
+#: src/thumbnail_view_album.c:1042 plugins/thumbnail_view/detailview.c:133
 msgid "Type"
 msgstr ""
 
-#: plugins/archiver/libarchive-ext.c:121
+#: plugins/archiver/libarchive-ext.c:130
 msgid "Archive support (libarchive)"
 msgstr ""
 
-#: plugins/archiver/libarchive-ext.c:123 plugins/image_loader/pnm.c:95
+#: plugins/archiver/libarchive-ext.c:132 plugins/archiver/tiff-pages.c:84
+#: plugins/image_loader/maki.c:95 plugins/image_loader/mb.c:132
+#: plugins/image_loader/pi.c:100 plugins/image_loader/pic.c:101
+#: plugins/image_loader/pic2.c:113 plugins/image_loader/pnm.c:95
 #: plugins/image_loader/xpm.c:75 plugins/image_loader/zim.c:91
 #: plugins/image_loader/ak5.c:115 plugins/image_loader/wbmp.c:73
 #: plugins/image_loader/ras.c:94 plugins/image_saver/pixbuf_saver.c:51
@@ -5108,8 +6489,16 @@ msgstr ""
 msgid "shitamo"
 msgstr ""
 
-#: plugins/archiver/libarchive-ext.c:124
+#: plugins/archiver/libarchive-ext.c:133
 msgid "Reads zip, rar, 7z, lha, tar and other archives with libarchive"
+msgstr ""
+
+#: plugins/archiver/tiff-pages.c:82
+msgid "TIFF pages"
+msgstr ""
+
+#: plugins/archiver/tiff-pages.c:85
+msgid "Opens a TIFF file of several pages as an archive of its pages"
 msgstr ""
 
 #: plugins/image_loader/bmp.c:103 plugins/image_loader/bmp.c:110
@@ -5121,7 +6510,7 @@ msgstr ""
 msgid "Windows Bitmap Image Loader"
 msgstr ""
 
-#: plugins/image_loader/bmp.c:132 plugins/image_loader/mag.c:95
+#: plugins/image_loader/bmp.c:132 plugins/image_loader/mag.c:96
 #: plugins/image_loader/mng.c:136 plugins/image_loader/pcx.c:94
 #: plugins/image_loader/png_loader.c:76 plugins/image_loader/svg.c:79
 #: plugins/image_loader/tga.c:112 plugins/image_loader/wmf.c:80
@@ -5132,12 +6521,12 @@ msgstr ""
 #: plugins/thumbnail/ee.c:111 plugins/thumbnail/gimv_thumb.c:101
 #: plugins/thumbnail/gqview.c:109 plugins/thumbnail/konqueror-old.c:107
 #: plugins/thumbnail/nautilus.c:80 plugins/thumbnail/nautilus-2.0.c:82
-#: plugins/thumbnail/xvpics.c:85 plugins/thumbnail_view/detailview.c:101
+#: plugins/thumbnail/xvpics.c:85 plugins/thumbnail_view/detailview.c:102
 #: plugins/image_loader/jpeg_loader.c:117
 msgid "Takuro Ashie"
 msgstr ""
 
-#: plugins/image_loader/mag.c:93
+#: plugins/image_loader/mag.c:94
 msgid "MAG Image Loader"
 msgstr ""
 
@@ -5147,6 +6536,70 @@ msgstr ""
 
 #: plugins/image_loader/pcx.c:92
 msgid "PCX Image Loader"
+msgstr ""
+
+#: plugins/image_loader/maki.c:80
+msgid "The MAKI image format"
+msgstr ""
+
+#: plugins/image_loader/maki.c:93
+msgid "MAKI Image Loader"
+msgstr ""
+
+#: plugins/image_loader/maki.c:96
+msgid "MAKI01 images (PC-9801, before MAG)"
+msgstr ""
+
+#: plugins/image_loader/mb.c:110
+msgid "The MB image format (PC-8801)"
+msgstr ""
+
+#: plugins/image_loader/mb.c:117
+msgid "The MB2 image format (PC-9801)"
+msgstr ""
+
+#: plugins/image_loader/mb.c:130
+msgid "MB Image Loader"
+msgstr ""
+
+#: plugins/image_loader/mb.c:133
+msgid "MB images (PC-8801) and MB2 (PC-9801)"
+msgstr ""
+
+#: plugins/image_loader/pi.c:85
+msgid "The Pi image format"
+msgstr ""
+
+#: plugins/image_loader/pi.c:98
+msgid "Pi Image Loader"
+msgstr ""
+
+#: plugins/image_loader/pi.c:101
+msgid "Pi images (PC-9801, X68000)"
+msgstr ""
+
+#: plugins/image_loader/pic.c:86
+msgid "The PIC image format (X68000)"
+msgstr ""
+
+#: plugins/image_loader/pic.c:99
+msgid "PIC Image Loader"
+msgstr ""
+
+#: plugins/image_loader/pic.c:102
+msgid "PIC images (X68000, FM TOWNS, PC-88VA)"
+msgstr ""
+
+#: plugins/image_loader/pic2.c:98
+msgid "The PIC2 image format (X68000)"
+msgstr ""
+
+#: plugins/image_loader/pic2.c:111
+msgid "PIC2 Image Loader"
+msgstr ""
+
+#: plugins/image_loader/pic2.c:114
+msgid "PIC2 images (X68000)"
 msgstr ""
 
 #: plugins/image_loader/pnm.c:59 plugins/image_loader/pixbuf_loader.c:170
@@ -5550,63 +7003,71 @@ msgstr ""
 msgid "XV thumbnail support"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:43
+#: plugins/thumbnail_view/detailview.c:44
 msgid "Detail"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:60
+#: plugins/thumbnail_view/detailview.c:61
 msgid "Detail + Icon"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:77
+#: plugins/thumbnail_view/detailview.c:78
 msgid "Detail + Thumbnail"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:99
+#: plugins/thumbnail_view/detailview.c:100
 msgid "Thumbnail View Detail Mode"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:130
+#: plugins/thumbnail_view/detailview.c:132
 msgid "Size (byte)"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:132
+#: plugins/thumbnail_view/detailview.c:134
 msgid "Cache type"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:133
+#: plugins/thumbnail_view/detailview.c:135
 msgid "Access time"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:134
+#: plugins/thumbnail_view/detailview.c:136
 msgid "Modification time"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:135
+#: plugins/thumbnail_view/detailview.c:137
 msgid "Change time"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:136
+#: plugins/thumbnail_view/detailview.c:138
 msgid "User"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:137
+#: plugins/thumbnail_view/detailview.c:139
 msgid "Group"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:138
+#: plugins/thumbnail_view/detailview.c:140
 msgid "Mode"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:139
+#: plugins/thumbnail_view/detailview.c:141
 msgid "Image size"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:144
+#: plugins/thumbnail_view/detailview.c:146
 msgid "Date taken"
 msgstr ""
 
-#: plugins/thumbnail_view/detailview.c:536
+#: plugins/thumbnail_view/detailview.c:148
+msgid "Bookmark"
+msgstr ""
+
+#: plugins/thumbnail_view/detailview.c:541
+msgid "Archive file"
+msgstr ""
+
+#: plugins/thumbnail_view/detailview.c:547
 msgid "Unknown"
 msgstr ""
 
@@ -5630,7 +7091,7 @@ msgstr ""
 msgid "Show Column Title"
 msgstr ""
 
-#: src/gimv_elist.c:702 src/dirview2.c:1309 src/dirview2.c:1310
+#: src/gimv_elist.c:702 src/dirview2.c:1486 src/dirview2.c:1487
 #: src/gimv_dlist.c:480
 msgid "Up"
 msgstr ""
@@ -5668,60 +7129,82 @@ msgstr ""
 msgid "Post video plugin"
 msgstr ""
 
-#: src/dirview2.c:197
+#: src/dirview2.c:204
 msgid "/_Load Thumbnails"
 msgstr ""
 
-#: src/dirview2.c:198
+#: src/dirview2.c:205
 msgid "/Load Thumbnails Re_cursively"
 msgstr ""
 
-#: src/dirview2.c:199
+#: src/dirview2.c:206
 msgid "/Load Thumbnails Recursively in _One Tab"
 msgstr ""
 
-#: src/dirview2.c:202
+#: src/dirview2.c:209
 msgid "/Edit _Tags with the Folders in It..."
 msgstr ""
 
-#: src/dirview2.c:203
+#: src/dirview2.c:210
 msgid "/Find _Duplicates with the Folders in It..."
 msgstr ""
 
-#: src/dirview2.c:206
+#: src/dirview2.c:213
 msgid "/_Go Here"
 msgstr ""
 
-#: src/dirview2.c:207
+#: src/dirview2.c:214
+msgid "/Go _Up to the Parent Folder"
+msgstr ""
+
+#: src/dirview2.c:215
+msgid "/Close the Parent _Folder"
+msgstr ""
+
+#: src/dirview2.c:217
 msgid "/_Refresh Tree"
 msgstr ""
 
-#: src/dirview2.c:211
+#: src/dirview2.c:221
 msgid "/_Make Directory..."
 msgstr ""
 
-#: src/dirview2.c:212
+#: src/dirview2.c:222
 msgid "/Re_name Directory..."
 msgstr ""
 
-#: src/dirview2.c:213
+#: src/dirview2.c:223
 msgid "/_Delete Directory..."
 msgstr ""
 
-#: src/dirview2.c:1300 src/dirview2.c:1301
+#: src/dirview2.c:1477 src/dirview2.c:1478
 msgid "Home"
 msgstr ""
 
-#: src/dirview2.c:1318 src/dirview2.c:1319
+#: src/dirview2.c:1495 src/dirview2.c:1496
 msgid "Refresh"
 msgstr ""
 
-#: src/dirview2.c:1327
+#: src/dirview2.c:1504
 msgid "Dotfiles"
 msgstr ""
 
-#: src/dirview2.c:1328
+#: src/dirview2.c:1505
 msgid "Show/Hide dotfiles"
+msgstr ""
+
+#: src/gimv_image_info.c:551
+#, c-format
+msgid ""
+"The file name is not in UTF-8: shown as %s (guessed).\n"
+"Its bytes: %s"
+msgstr ""
+
+#: src/gimv_image_info.c:553
+#, c-format
+msgid ""
+"The file name is not in UTF-8 and could not be read: its bytes are shown as %%XX.\n"
+"Its bytes: %s"
 msgstr ""
 
 #: src/gimv_plugin.c:248
@@ -5750,10 +7233,6 @@ msgstr ""
 
 #: plugins/image_view/image_view_gst.c:283
 msgid "Plays movies and audio with GStreamer"
-msgstr ""
-
-#: plugins/image_view/image_view_gst.c:448
-msgid "Title"
 msgstr ""
 
 #: plugins/image_view/image_view_gst.c:449
@@ -5838,111 +7317,111 @@ msgstr ""
 msgid "not %s"
 msgstr ""
 
-#: src/gimv_index_search.c:498
+#: src/gimv_index_search.c:508
 msgid "Period"
 msgstr ""
 
-#: src/gimv_index_search.c:499
+#: src/gimv_index_search.c:509
 msgid "Search: "
 msgstr ""
 
-#: src/gimv_index_search.c:718
+#: src/gimv_index_search.c:728
 msgid "Excluded: click to look for it again"
 msgstr ""
 
-#: src/gimv_index_search.c:719
+#: src/gimv_index_search.c:729
 msgid "Click to exclude the images with it"
 msgstr ""
 
-#: src/gimv_index_search.c:722
+#: src/gimv_index_search.c:732
 msgid "Remove the condition"
 msgstr ""
 
-#: src/gimv_index_search.c:883
+#: src/gimv_index_search.c:893
 msgid "Hide the tags below it"
 msgstr ""
 
-#: src/gimv_index_search.c:884
+#: src/gimv_index_search.c:894
 msgid "Show the tags below it"
 msgstr ""
 
-#: src/gimv_index_search.c:900
+#: src/gimv_index_search.c:910
 msgid "Exclude"
 msgstr ""
 
-#: src/gimv_index_search.c:903
+#: src/gimv_index_search.c:913
 msgid "Look for the images without it"
 msgstr ""
 
-#: src/gimv_index_search.c:911
+#: src/gimv_index_search.c:921
 #, c-format
 msgid "Click: only the images with %s or a tag below it"
 msgstr ""
 
-#: src/gimv_index_search.c:915
+#: src/gimv_index_search.c:925
 msgid "Click: only the images with it"
 msgstr ""
 
-#: src/gimv_index_search.c:1241
+#: src/gimv_index_search.c:1251
 msgid "Keep the Search"
 msgstr ""
 
-#: src/gimv_index_search.c:1250
+#: src/gimv_index_search.c:1260
 msgid "Name of the search (the same name: replaced):"
 msgstr ""
 
-#: src/gimv_index_search.c:1265
+#: src/gimv_index_search.c:1275
 msgid "_Keep"
 msgstr ""
 
-#: src/gimv_index_search.c:1353
+#: src/gimv_index_search.c:1363
 msgid "Search Images"
 msgstr ""
 
-#: src/gimv_index_search.c:1367
+#: src/gimv_index_search.c:1377
 msgid "(searches kept)"
 msgstr ""
 
-#: src/gimv_index_search.c:1370
+#: src/gimv_index_search.c:1380
 msgid "A search kept: its conditions again"
 msgstr ""
 
-#: src/gimv_index_search.c:1373
+#: src/gimv_index_search.c:1383
 msgid "_Keep..."
 msgstr ""
 
-#: src/gimv_index_search.c:1374
+#: src/gimv_index_search.c:1384
 msgid "Keep these conditions under a name"
 msgstr ""
 
-#: src/gimv_index_search.c:1378
+#: src/gimv_index_search.c:1388
 msgid "Forget the search kept"
 msgstr ""
 
-#: src/gimv_index_search.c:1384
+#: src/gimv_index_search.c:1394
 msgid "Images with all of these:"
 msgstr ""
 
-#: src/gimv_index_search.c:1388
+#: src/gimv_index_search.c:1398
 msgid "(none yet: click a tag below)"
 msgstr ""
 
-#: src/gimv_index_search.c:1407
+#: src/gimv_index_search.c:1417
 msgid "Taken from"
 msgstr ""
 
-#: src/gimv_index_search.c:1408
+#: src/gimv_index_search.c:1418
 msgid "to"
 msgstr ""
 
-#: src/gimv_index_search.c:1409
+#: src/gimv_index_search.c:1419
 msgid "The date taken: a year (2019), a month (2019-05) or a day (2019-05-03); empty: any"
 msgstr ""
 
-#: src/gimv_index_search.c:1421
+#: src/gimv_index_search.c:1431
 msgid "Tags of these images (click to narrow down):"
 msgstr ""
 
-#: src/gimv_index_search.c:1427
+#: src/gimv_index_search.c:1437
 msgid "A part of a tag or a name"
 msgstr ""

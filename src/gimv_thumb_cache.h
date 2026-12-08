@@ -48,6 +48,14 @@ typedef enum {
 } GimvThumbCacheClearFlags;
 
 
+typedef enum {
+   GIMV_THUMB_CACHE_PLACE_NONE,     /* kept */
+   GIMV_THUMB_CACHE_PLACE_TRASH,
+   GIMV_THUMB_CACHE_PLACE_TEMP,
+   GIMV_THUMB_CACHE_PLACE_CACHE
+} GimvThumbCachePlace;
+
+
 #define GIMV_THUMB_CACHE_LOADER_IF_VERSION 2
 
 
@@ -114,6 +122,7 @@ GtkWidget *gimv_thumb_cache_get_save_prefs    (const gchar   *type,
 /* the cache writing type is "none" (or not set): thumbnails are made each
    time they are shown and not kept */
 gboolean   gimv_thumb_cache_write_disabled    (void);
+GimvThumbCachePlace gimv_thumb_cache_unkept_place (const gchar *filename);
 gboolean   gimv_thumb_cache_can_save          (const gchar   *filename,
                                                const gchar   *type,
                                                GimvImageInfo *info);

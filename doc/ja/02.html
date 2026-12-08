@@ -97,7 +97,7 @@ GUI からディレクトリを開きたい場合は、ディレクトリビュ�
 <li><p class="para">サムネイルは freedesktop.org の Thumbnail Managing Standard の形式 (~/.cache/thumbnails) で読み書きでき、他のプログラムと共有できます ([設定 | サムネイルキャッシュ])。</p></li>
 <li><p class="para">JPEG・PNG など GdkPixbuf で読める画像のサムネイルは別スレッドで作るので、作成中も操作できます。JPEG に十分な大きさの縮小画像 (EXIF) があればそれを使います ([設定 | サムネイルキャッシュ] の「サムネイルの作成」)。</p></li>
 <li><p class="para">サムネイルは EXIF の向き (回転・左右反転) どおりに表示し、その向きでキャッシュに保存します。イメージビューで回転・左右反転して記憶した向きがあれば、その向きで表示します (キャッシュには保存しません)。</p></li>
-<li><p class="para">ゴミ箱 (~/.local/share/Trash や、他のディスクの .Trash-UID など)、/tmp と /var/tmp、サムネイルのキャッシュ (~/.cache/thumbnails、~/.gimv/thumbnail など) の中のファイルは、サムネイルを表示するだけでキャッシュには保存しません。ゴミ箱を空にしたり一時ファイルが消えたりしたあとにサムネイルが残らないように、またサムネイルのサムネイルができないようにするためです。キャッシュが freedesktop.org 形式のときは、書庫の中のファイルのサムネイルも保存しません (GImageView 形式では保存します)。</p></li>
+<li><p class="para">ゴミ箱 (~/.local/share/Trash や、他のディスクの .Trash-UID など)、/tmp と /var/tmp、サムネイルのキャッシュ (~/.cache/thumbnails、~/.gimv/thumbnail など) の中のファイルは、サムネイルを表示するだけでキャッシュには保存しません。ゴミ箱を空にしたり一時ファイルが消えたりしたあとにサムネイルが残らないように、またサムネイルのサムネイルができないようにするためです。キャッシュが freedesktop.org 形式のときは、書庫の中のファイルのサムネイルも保存しません (GImageView 形式では保存します)。要らなくなったサムネイルは <a class="link" href="04.html#clean_up_caches">[ツール | サムネイルキャッシュの整理...]</a> で削除できます。</p></li>
 </ul></div>
 </div>
 <div class="sect2">

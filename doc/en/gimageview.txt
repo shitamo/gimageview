@@ -425,7 +425,8 @@ says so.
     the cache: none is left behind when the trash is emptied or the temporary
     files are gone, and no thumbnails of thumbnails are made. With the
     freedesktop.org cache, thumbnails of files in an archive are not kept
-    either (the GImageView cache keeps them).
+    either (the GImageView cache keeps them). Thumbnails not wanted any more
+    are deleted with [Tools | Clean Up Thumbnail Caches...].
 
 2.3. Lists
 
@@ -1776,6 +1777,39 @@ This menu exists only in the thumbnail window.
 Clear All Caches
     Deletes all thumbnail caches of the format of "Cache type for saving" in
     [Preferences | Thumbnail Cache].
+
+Clean Up Thumbnail Caches...
+    Opens a window that finds and deletes the thumbnails not wanted any more
+    in the caches gimv writes (~/.cache/thumbnails, freedesktop.org, and ~/
+    .gimv/thumbnail, GImageView), both of them whatever cache type is used for
+    saving. They are looked for in a thread and shown as they are found, by
+    four kinds with their number and size:
+
+     ・ The image is not there any more: it was deleted, moved or renamed.
+
+     ・ The image was changed (old thumbnails): the image (or the archive of
+        an image in it) was changed after the thumbnail was made. A new
+        thumbnail is made when it is shown.
+
+     ・ In places not kept: images in the trash, in /tmp and /var/tmp, in a
+        thumbnail cache, and members of archives in the freedesktop.org cache,
+        whose thumbnails are not kept now (the thumbnails item of 2).
+
+     ・ On disks or networks not connected now: images on a disk or a network
+        share that seems not connected (an fstab mount point not mounted,
+        /media, /run/media, /mnt, ...) and network places (smb:// and the
+        like, which can not be checked). They may be used again when it is
+        connected, so this kind is not checked at first.
+
+    Selecting a kind lists it below (the image, why, the cache type, the size
+    and the thumbnail file). Check the kinds to delete and press "Delete the
+    Checked...": the number and size are asked about first. Each thumbnail is
+    looked at again just before it is deleted, and kept if it has changed in
+    the meantime (made again, the image back, ...). Folders of ~/.gimv/
+    thumbnail left empty are removed. Only the thumbnail files are deleted,
+    never the images or their comments; they can not be taken back, but
+    thumbnails are made again when needed. "Look Again" looks at the caches as
+    they are now.
 
 Missing Images...
     Opens the list of the images with comments (tags) that went missing, whose
@@ -4226,6 +4260,10 @@ Thumbnail window
 
  ・ While typing in a text field, the editing keys such as Ctrl+A now work in
     the field.
+
+ ・ Added Tools > Clean Up Thumbnail Caches..., which finds and deletes the
+    thumbnails not wanted any more (the image gone, old, in places not kept,
+    on disks not connected).
 
 Directory view
 

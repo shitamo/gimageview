@@ -245,6 +245,15 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Tools > Clean Up Thumbnail Caches...: the thumbnails not wanted any more
+	  in ~/.cache/thumbnails (freedesktop.org) and ~/.gimv/thumbnail
+	  (GImageView), looked for in a thread and listed by kind: the image not
+	  there any more, the image changed (old), in places not kept (the
+	  trash, /tmp, caches, archive members of freedesktop.org) and on disks
+	  or networks not connected now (not checked at first).  The checked
+	  kinds are deleted after a question; each thumbnail is looked at again
+	  just before, and kept if it has changed.  Empty folders of
+	  ~/.gimv/thumbnail are removed; the images are not touched.
 	* Thumbnails not kept in the cache either for files in /tmp (and /var/tmp:
 	  attachments, downloads, gimv's own extracted archives), for files in a
 	  thumbnail cache (~/.cache/thumbnails, ~/.gimv/thumbnail, ...: no more
