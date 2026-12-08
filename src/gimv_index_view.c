@@ -42,6 +42,8 @@
 #include "fr-archive.h"
 #include "gimv_thumb_view.h"
 #include "gimv_thumb_win.h"
+#include "gimv_image_win.h"
+#include "gimv_image_info.h"
 
 /* a collection tab made from the index shows file names, not full paths */
 #define NAME_ONLY_KEY "gimv-name-only"
@@ -1215,6 +1217,12 @@ bookmark_in (const GimvBookmark *bm, const gchar *key, GDateTime *today)
  * the images of the rows of the days) */
 #define PLACE_KEY "place:"
 #define MISSING_KEY "missing"
+/* a bookmarked image below a row: "image:" KEY-OF-THE-ROW "\t" PATH (the
+ * row in the key: an image is below some rows, and the keys find rows) */
+#define IMAGE_KEY "image:"
+/* COL_COLOR of a bookmark with no note (shown by its file name, dimmed) */
+#define DIM_MARK "dim"
+#define NOTE_LABEL_MAX 48
 
 static gboolean
 bookmark_is_place (const gchar *path)
@@ -1254,11 +1262,84 @@ place_label (const gchar *path)
 }
 
 
-static void
-bookmark_row (GimvRow *root, const gchar *label, const gchar *key, gint count)
+/* the path of an image key, or NULL */
+static const gchar *
+image_key_path (const gchar *key)
 {
-   gchar *text = g_strdup_printf ("%s (%'d)", label, count);
-   row_new (root, text, KIND_BOOKMARK, key, NULL, label);
+   const gchar *tab;
+
+   if (!key || !g_str_has_prefix (key, IMAGE_KEY)) return NULL;
+   tab = strchr (key, '\t');
+   return tab ? tab + 1 : NULL;
+}
+
+
+/* the note (its first line, cut when long), else the file name */
+static gchar *
+bookmark_label (const GimvBookmark *bm)
+{
+   if (bm->note && *bm->note) {
+      gchar *line = g_strndup (bm->note, strcspn (bm->note, "\r\n"));
+      if (g_utf8_strlen (line, -1) > NOTE_LABEL_MAX) {
+         gchar *cut = g_utf8_substring (line, 0, NOTE_LABEL_MAX);
+         g_free (line);
+         line = g_strconcat (cut, "\u2026", NULL);
+         g_free (cut);
+      }
+      if (*line) return line;
+      g_free (line);
+   }
+   return g_path_get_basename (bm->path);
+}
+
+
+/* the bookmarks themselves below the row (newest first, as listed) */
+static void
+bookmark_leaves (GimvRow *row, const gchar *key, GPtrArray *bms)
+{
+   guint i;
+
+   for (i = 0; bms && i < bms->len; i++) {
+      GimvBookmark *bm = g_ptr_array_index (bms, i);
+      gchar *label = bookmark_label (bm);
+      gchar *k = g_strconcat (IMAGE_KEY, key, "\t", bm->path, NULL);
+      row_new (row, label, KIND_BOOKMARK, k, (bm->note && *bm->note) ? NULL : DIM_MARK, NULL);
+      g_free (k);
+      g_free (label);
+   }
+}
+
+
+/* the tooltip of a bookmark: the note, the path and the date added */
+static gchar *
+bookmark_tip (const gchar *path)
+{
+   GimvBookmark *bm = gimv_bookmark_get (path);
+   GString *s;
+   GDateTime *t;
+
+   if (!bm) return NULL;
+   s = g_string_new (NULL);
+   if (bm->note && *bm->note) g_string_append_printf (s, "%s\n\n", bm->note);
+   g_string_append (s, path);
+   t = g_date_time_new_from_unix_local (bm->added);
+   if (t) {
+      gchar *d = g_date_time_format (t, "%Y-%m-%d %H:%M");
+      g_string_append_printf (s, "\n%s %s", _("Bookmarked:"), d);
+      g_free (d);
+      g_date_time_unref (t);
+   }
+   gimv_bookmark_free (bm);
+   return g_string_free (s, FALSE);
+}
+
+
+static void
+bookmark_row (GimvRow *root, const gchar *label, const gchar *key, GPtrArray *bms)
+{
+   gchar *text = g_strdup_printf ("%s (%'u)", label, bms ? bms->len : 0);
+   GimvRow *row = row_new (root, text, KIND_BOOKMARK, key, NULL, label);
+   bookmark_leaves (row, key, bms);
    g_free (text);
 }
 
@@ -1266,18 +1347,21 @@ bookmark_row (GimvRow *root, const gchar *label, const gchar *key, gint count)
 static void
 build_bookmark_list (IndexView *iv, GimvRow *root)
 {
-   GPtrArray *bms = gimv_bookmark_list ();
+   GPtrArray *bms = gimv_bookmark_list ();   /* newest first */
    GDateTime *today = today_start ();
-   GHashTable *counts = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+   /* the bookmarks of each period (the arrays do not own them) */
+   GHashTable *periods_of = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
+                                                   (GDestroyNotify) g_ptr_array_unref);
    GPtrArray *months = g_ptr_array_new ();   /* the keys, newest first */
    GPtrArray *places = g_ptr_array_new ();   /* folders and archives */
-   gint note = 0, missing = 0, all = 0;
+   GPtrArray *all = g_ptr_array_new (), *note = g_ptr_array_new (), *nonote = g_ptr_array_new ();
+   gint missing = 0;
    guint i;
 
    for (i = 0; i < bms->len; i++) {
       GimvBookmark *bm = g_ptr_array_index (bms, i);
       gchar *period;
-      gint n;
+      GPtrArray *in;
 
       if (bookmark_is_place (bm->path)) {
          g_ptr_array_add (places, bm);
@@ -1289,14 +1373,19 @@ build_bookmark_list (IndexView *iv, GimvRow *root)
          missing++;
          continue;
       }
-      all++;
+      g_ptr_array_add (all, bm);
       period = bookmark_period (bm, today);
-      n = GPOINTER_TO_INT (g_hash_table_lookup (counts, period));
-
-      if (!n && g_str_has_prefix (period, "month/"))
-         g_ptr_array_add (months, period);   /* the table keeps it */
-      g_hash_table_insert (counts, period, GINT_TO_POINTER (n + 1));
-      if (bm->note) note++;
+      in = g_hash_table_lookup (periods_of, period);
+      if (!in) {
+         in = g_ptr_array_new ();
+         if (g_str_has_prefix (period, "month/"))
+            g_ptr_array_add (months, period);   /* the table keeps it */
+         g_hash_table_insert (periods_of, period, in);
+      } else {
+         g_free (period);
+      }
+      g_ptr_array_add (in, bm);
+      g_ptr_array_add (bm->note && *bm->note ? note : nonote, bm);
    }
 
    bookmark_row (root, _("All"), "all", all);
@@ -1306,8 +1395,8 @@ build_bookmark_list (IndexView *iv, GimvRow *root)
          { "week",  N_("This Week") },
       };
       for (i = 0; i < G_N_ELEMENTS (periods); i++) {
-         gint n = GPOINTER_TO_INT (g_hash_table_lookup (counts, periods[i].key));
-         if (n) bookmark_row (root, _(periods[i].label), periods[i].key, n);
+         GPtrArray *in = g_hash_table_lookup (periods_of, periods[i].key);
+         if (in) bookmark_row (root, _(periods[i].label), periods[i].key, in);
       }
    }
    for (i = 0; i < months->len; i++) {
@@ -1323,12 +1412,12 @@ build_bookmark_list (IndexView *iv, GimvRow *root)
       } else {
          label = g_strdup (key + 6);
       }
-      bookmark_row (root, label, key, GPOINTER_TO_INT (g_hash_table_lookup (counts, key)));
+      bookmark_row (root, label, key, g_hash_table_lookup (periods_of, key));
       g_free (label);
    }
-   if (all) {
+   if (all->len) {
       bookmark_row (root, _("With a Note"), "note", note);
-      bookmark_row (root, _("Without a Note"), "nonote", all - note);
+      bookmark_row (root, _("Without a Note"), "nonote", nonote);
    }
    if (places->len) {
       gchar *text = g_strdup_printf ("%s (%'u)", _("Folders and Archives"), places->len);
@@ -1340,8 +1429,12 @@ build_bookmark_list (IndexView *iv, GimvRow *root)
          GimvBookmark *bm = g_ptr_array_index (places, i);
          gchar *key = g_strconcat (PLACE_KEY, bm->path, NULL);
          gchar *label = place_label (bm->path);
+         /* the note, when it has one (as the images) */
+         gchar *shown = bm->note && *bm->note ? bookmark_label (bm) : g_strdup (label);
 
-         row_new (group, label, KIND_BOOKMARK, key, NULL, label);
+         row_new (group, shown, KIND_BOOKMARK, key,
+                  bm->note && *bm->note ? NULL : DIM_MARK, label);
+         g_free (shown);
          g_free (label);
          g_free (key);
       }
@@ -1355,7 +1448,10 @@ build_bookmark_list (IndexView *iv, GimvRow *root)
 
    g_ptr_array_unref (places);
    g_ptr_array_unref (months);
-   g_hash_table_unref (counts);
+   g_ptr_array_unref (all);
+   g_ptr_array_unref (note);
+   g_ptr_array_unref (nonote);
+   g_hash_table_unref (periods_of);
    g_date_time_unref (today);
    g_ptr_array_unref (bms);
 }
@@ -1752,6 +1848,15 @@ open_key (IndexView *iv, const gchar *key, gboolean new_tab)
       gimv_bookmark_missing_open (GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL);
       return;
    }
+   /* a bookmarked image: the tab of its folder, the image selected */
+   if (iv->type == GIMV_INDEX_TAB_BOOKMARK && image_key_path (key)) {
+      gchar *path = g_strdup (image_key_path (key));
+      gimv_thumb_view_open_folder_of (iv->tw, path);
+      g_free (path);
+      if (iv->click_open)
+         gtk_widget_grab_focus (iv->tree);
+      return;
+   }
    if (iv->type == GIMV_INDEX_TAB_BOOKMARK && g_str_has_prefix (key, PLACE_KEY)) {
       const gchar *path = key + strlen (PLACE_KEY);
 
@@ -1900,6 +2005,19 @@ cb_action_open (GSimpleAction *action, GVariant *param, gpointer data)
 
 
 static void
+cb_action_image_window (GSimpleAction *action, GVariant *param, gpointer data)
+{
+   IndexView *iv = data;
+   const gchar *path = image_key_path (iv->menu_key);
+   GimvImageInfo *info;
+
+   if (!path || !(info = gimv_image_info_get (path))) return;
+   gimv_image_win_open_window_auto (info);
+   gimv_image_info_unref (info);
+}
+
+
+static void
 cb_action_faces (GSimpleAction *action, GVariant *param, gpointer data)
 {
    IndexView *iv = data;
@@ -2007,6 +2125,8 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
          GMenu *menu = g_menu_new ();
          g_menu_append (menu, _("Open"), "index.open");
          g_menu_append (menu, _("Open in New Tab"), "index.open-new-tab");
+         if (iv->type == GIMV_INDEX_TAB_BOOKMARK)
+            g_menu_append (menu, _("Open in an Image Window"), "index.image-window");
          if (iv->type == GIMV_INDEX_TAB_PERSON)
             g_menu_append (menu, _("Show the Faces..."), "index.faces");
          if (iv->type == GIMV_INDEX_TAB_TAG || iv->type == GIMV_INDEX_TAB_PERSON)
@@ -2035,6 +2155,15 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
           * and would write it back on OK */
          g_simple_action_set_enabled (G_SIMPLE_ACTION (a), key_folder_name (key) != NULL
                                       && !gimv_prefs_win_is_opened ());
+      }
+      if (iv->type == GIMV_INDEX_TAB_BOOKMARK) {
+         /* a bookmarked image: opened in the tab of its folder (no new tab
+            for it), or in an image window */
+         gboolean image = image_key_path (key) != NULL;
+         GAction *a = g_action_map_lookup_action (G_ACTION_MAP (iv->actions), "image-window");
+         g_simple_action_set_enabled (G_SIMPLE_ACTION (a), image);
+         a = g_action_map_lookup_action (G_ACTION_MAP (iv->actions), "open-new-tab");
+         g_simple_action_set_enabled (G_SIMPLE_ACTION (a), !image);
       }
       {
          /* a row in no group (a person by itself at the top): nothing */
@@ -3160,6 +3289,7 @@ tree_cell_setup (gpointer data)
       gtk_css_provider_load_from_string (provider,
          "label.gimv-auto-tag { color: " AUTO_TAG_COLOR "; }\n"
          "row:selected label.gimv-auto-tag { color: inherit; }\n"
+         "label.gimv-dim { opacity: 0.6; }\n"
          "treeexpander.gimv-drop-into { background-color: alpha(#3584e4, 0.3);"
          " border-radius: 4px; }\n");
       gtk_style_context_add_provider_for_display (gdk_display_get_default (),
@@ -3195,11 +3325,31 @@ tree_cell_bind (GtkWidget *cell, GimvRow *row, GtkListItem *item, gpointer data)
 
    gtk_label_set_text (GTK_LABEL (label), gimv_row_peek_string (row, COL_LABEL));
    g_object_set_data_full (G_OBJECT (label), "gimv-key", row_key (row), g_free);
-   /* the tags put by rules have a color of their own (not when selected) */
-   if (gimv_row_peek_string (row, COL_COLOR))
-      gtk_widget_add_css_class (label, "gimv-auto-tag");
-   else
-      gtk_widget_remove_css_class (label, "gimv-auto-tag");
+   /* the tags put by rules have a color of their own (not when selected);
+      a bookmark with no note is dimmed */
+   {
+      const gchar *color = gimv_row_peek_string (row, COL_COLOR);
+      gboolean dim = color && !strcmp (color, DIM_MARK);
+      if (color && !dim)
+         gtk_widget_add_css_class (label, "gimv-auto-tag");
+      else
+         gtk_widget_remove_css_class (label, "gimv-auto-tag");
+      if (dim)
+         gtk_widget_add_css_class (label, "gimv-dim");
+      else
+         gtk_widget_remove_css_class (label, "gimv-dim");
+   }
+   /* a bookmark: its note, path and date */
+   {
+      const gchar *key = gimv_row_peek_string (row, COL_KEY);
+      const gchar *path = image_key_path (key);
+      gchar *tip = NULL;
+
+      if (!path && key && g_str_has_prefix (key, PLACE_KEY)) path = key + strlen (PLACE_KEY);
+      if (path) tip = bookmark_tip (path);
+      gtk_widget_set_tooltip_text (label, tip);
+      g_free (tip);
+   }
    /* no arrow on a row without rows below it (the root has one always) */
    if (GTK_IS_TREE_EXPANDER (expander)) {
       /* the names line up, with an arrow or not (as GtkTreeView) */
@@ -3222,6 +3372,7 @@ index_view_new (GimvThumbWin *tw, GimvIndexTabType type)
       { "rename",       cb_action_rename, NULL, NULL, NULL },
       { "no-folder-tag", cb_action_no_folder_tag, NULL, NULL, NULL },
       { "close-group",  cb_action_close_group, NULL, NULL, NULL },
+      { "image-window", cb_action_image_window, NULL, NULL, NULL },
    };
    IndexView *iv = g_new0 (IndexView, 1);
 

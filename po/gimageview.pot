@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GImageView\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:16+0900\n"
+"POT-Creation-Date: 2026-12-08 21:15+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -286,6 +286,7 @@ msgstr ""
 
 #: src/exif_view.c:215 src/gimv_index_missing.c:640
 #: src/gimv_bookmark_missing.c:627 src/gimv_thumb_clean.c:1303
+#: src/gimv_thumb_clean.c:1404
 msgid "Close"
 msgstr ""
 
@@ -317,7 +318,7 @@ msgstr ""
 msgid "EXIF data not found."
 msgstr ""
 
-#: src/exif_view.c:330 src/gimv_index_view.c:3132
+#: src/exif_view.c:330 src/gimv_index_view.c:3261
 msgid "Tag"
 msgstr ""
 
@@ -738,7 +739,7 @@ msgstr ""
 msgid "Subject"
 msgstr ""
 
-#: src/gimv_comment.c:82 src/gimv_index_view.c:3135 src/gimv_dupl_compare.c:663
+#: src/gimv_comment.c:82 src/gimv_index_view.c:3264 src/gimv_dupl_compare.c:663
 msgid "Date"
 msgstr ""
 
@@ -788,20 +789,20 @@ msgstr ""
 
 #: src/gimv_comment_view.c:330 src/gimv_names_utf8.c:362
 #: src/gimv_save_dialog.c:460 src/gimv_save_dialog.c:645
-#: src/gimv_index_view.c:2445 src/gimv_index_view.c:2505
-#: src/gimv_index_view.c:2771 src/gimv_index_tags.c:359
+#: src/gimv_index_view.c:2574 src/gimv_index_view.c:2634
+#: src/gimv_index_view.c:2900 src/gimv_index_tags.c:359
 #: src/gimv_index_tags.c:1082 src/gimv_index_tags.c:1271
 #: src/gimv_index_faces_win.c:839 src/gimv_index_faces_win.c:998
 #: src/gimv_index_faces_win.c:1237 src/gimv_index_faces_win.c:1588
 #: src/gimv_index_faces_win.c:1631 src/gimv_bookmark_edit.c:195
 #: src/gimv_dupl_win.c:2812 src/gimv_ctl.c:619 src/gimv_thumb_clean.c:1079
-#: src/gimv_thumb_clean.c:1475 src/gimv_thumb_view.c:3762
+#: src/gimv_thumb_clean.c:1477 src/gimv_thumb_view.c:3762
 #: src/gimv_gtk4_compat.h:186 src/gimv_index_search.c:1272
 msgid "_Cancel"
 msgstr ""
 
 #: src/gimv_comment_view.c:330 src/gimv_index_faces_win.c:998
-#: src/gimv_thumb_clean.c:1079 src/gimv_thumb_clean.c:1476
+#: src/gimv_thumb_clean.c:1079 src/gimv_thumb_clean.c:1478
 msgid "_Delete"
 msgstr ""
 
@@ -1680,7 +1681,7 @@ msgid "180 degrees"
 msgstr ""
 
 #: src/gimv_image_win.c:1095 src/gimv_thumb_win.c:2303
-#: src/gimv_index_view.c:2008 src/gimv_index_newimg.c:240
+#: src/gimv_index_view.c:2126 src/gimv_index_newimg.c:240
 msgid "Open"
 msgstr ""
 
@@ -2670,7 +2671,8 @@ msgstr ""
 msgid "Exit this program"
 msgstr ""
 
-#: src/gimv_thumb_win.c:2650 src/gimv_thumb_win.c:2652 src/gimv_index_view.c:98
+#: src/gimv_thumb_win.c:2650 src/gimv_thumb_win.c:2652
+#: src/gimv_index_view.c:100
 msgid "Folders"
 msgstr ""
 
@@ -2923,249 +2925,257 @@ msgstr ""
 msgid "exit status %d"
 msgstr ""
 
-#: src/gimv_index_view.c:98
+#: src/gimv_index_view.c:100
 #, c-format
 msgid "Folder: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:99
+#: src/gimv_index_view.c:101
 msgid "Cameras"
 msgstr ""
 
-#: src/gimv_index_view.c:99
+#: src/gimv_index_view.c:101
 #, c-format
 msgid "Camera: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:100
+#: src/gimv_index_view.c:102
 msgid "Shape"
 msgstr ""
 
-#: src/gimv_index_view.c:100
+#: src/gimv_index_view.c:102
 #, c-format
 msgid "Shape: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:103 src/gimv_index_search.c:753
+#: src/gimv_index_view.c:105 src/gimv_index_search.c:753
 msgid "Tags of People"
 msgstr ""
 
-#: src/gimv_index_view.c:103
+#: src/gimv_index_view.c:105
 #, c-format
 msgid "People: %s"
 msgstr ""
 
-#: src/gimv_index_view.c:118
+#: src/gimv_index_view.c:120
 msgid "Portrait"
 msgstr ""
 
-#: src/gimv_index_view.c:119
+#: src/gimv_index_view.c:121
 msgid "Landscape"
 msgstr ""
 
-#: src/gimv_index_view.c:120
+#: src/gimv_index_view.c:122
 msgid "Square shape"
 msgstr ""
 
-#: src/gimv_index_view.c:231
+#: src/gimv_index_view.c:233
 #, c-format
 msgid "%s (Name)"
 msgstr ""
 
-#: src/gimv_index_view.c:233 src/gimv_index_view.c:236
+#: src/gimv_index_view.c:235 src/gimv_index_view.c:238
 #, c-format
 msgid "%s (Tag)"
 msgstr ""
 
-#: src/gimv_index_view.c:570
+#: src/gimv_index_view.c:572
 msgid "Maybe (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:571 src/gimv_index_view.c:592
+#: src/gimv_index_view.c:573 src/gimv_index_view.c:594
 #: src/gimv_index_faces_win.c:1054 src/gimv_index_faces_win.c:1903
 #: src/gimv_face_panel.c:86
 #, c-format
 msgid "%s?"
 msgstr ""
 
-#: src/gimv_index_view.c:591
+#: src/gimv_index_view.c:593
 #, c-format
 msgid "%s? (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:674
+#: src/gimv_index_view.c:676
 msgid "Unnamed groups (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:678
+#: src/gimv_index_view.c:680
 #, c-format
 msgid "Group %d (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:679 src/gimv_index_faces_win.c:1904
+#: src/gimv_index_view.c:681 src/gimv_index_faces_win.c:1904
 #, c-format
 msgid "Group %d"
 msgstr ""
 
-#: src/gimv_index_view.c:688
+#: src/gimv_index_view.c:690
 msgid "Other faces (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:689 src/gimv_index_faces_win.c:964
+#: src/gimv_index_view.c:691 src/gimv_index_faces_win.c:964
 msgid "Other faces"
 msgstr ""
 
-#: src/gimv_index_view.c:693
+#: src/gimv_index_view.c:695
 msgid "Ignored (%'d)"
 msgstr ""
 
-#: src/gimv_index_view.c:694
+#: src/gimv_index_view.c:696
 msgid "Ignored faces"
 msgstr ""
 
-#: src/gimv_index_view.c:971
+#: src/gimv_index_view.c:973
 msgid "Names of People"
 msgstr ""
 
-#: src/gimv_index_view.c:1302 src/gtk_prop.c:248
+#: src/gimv_index_view.c:1328
+msgid "Bookmarked:"
+msgstr ""
+
+#: src/gimv_index_view.c:1391 src/gtk_prop.c:248
 msgid "All"
 msgstr ""
 
-#: src/gimv_index_view.c:1305
+#: src/gimv_index_view.c:1394
 msgid "Today"
 msgstr ""
 
-#: src/gimv_index_view.c:1305
+#: src/gimv_index_view.c:1394
 msgid "Yesterday"
 msgstr ""
 
-#: src/gimv_index_view.c:1306
+#: src/gimv_index_view.c:1395
 msgid "This Week"
 msgstr ""
 
-#: src/gimv_index_view.c:1321
+#: src/gimv_index_view.c:1410
 msgid "%B %Y"
 msgstr ""
 
-#: src/gimv_index_view.c:1330
+#: src/gimv_index_view.c:1419
 msgid "With a Note"
 msgstr ""
 
-#: src/gimv_index_view.c:1331
+#: src/gimv_index_view.c:1420
 msgid "Without a Note"
 msgstr ""
 
-#: src/gimv_index_view.c:1334
+#: src/gimv_index_view.c:1423
 msgid "Folders and Archives"
 msgstr ""
 
-#: src/gimv_index_view.c:1351
+#: src/gimv_index_view.c:1444
 msgid "Not Found"
 msgstr ""
 
-#: src/gimv_index_view.c:1603 src/gimv_index_view.c:1681
+#: src/gimv_index_view.c:1699 src/gimv_index_view.c:1777
 #, c-format
 msgid "%s (People)"
 msgstr ""
 
-#: src/gimv_index_view.c:1683
+#: src/gimv_index_view.c:1779
 #, c-format
 msgid "%s (Bookmarks)"
 msgstr ""
 
-#: src/gimv_index_view.c:1687
+#: src/gimv_index_view.c:1783
 #, c-format
 msgid "%s (Date)"
 msgstr ""
 
-#: src/gimv_index_view.c:2009
+#: src/gimv_index_view.c:2127
 msgid "Open in New Tab"
 msgstr ""
 
-#: src/gimv_index_view.c:2011
+#: src/gimv_index_view.c:2129
+msgid "Open in an Image Window"
+msgstr ""
+
+#: src/gimv_index_view.c:2131
 msgid "Show the Faces..."
 msgstr ""
 
-#: src/gimv_index_view.c:2013
+#: src/gimv_index_view.c:2133
 msgid "Rename... (F2)"
 msgstr ""
 
-#: src/gimv_index_view.c:2015
+#: src/gimv_index_view.c:2135
 msgid "Do Not Make This Folder Name a Tag"
 msgstr ""
 
-#: src/gimv_index_view.c:2016
+#: src/gimv_index_view.c:2136
 msgid "Close the Group"
 msgstr ""
 
-#: src/gimv_index_view.c:2276
+#: src/gimv_index_view.c:2405
 msgid "The tag could not be renamed."
 msgstr ""
 
-#: src/gimv_index_view.c:2303
+#: src/gimv_index_view.c:2432
 msgid "The tag cannot be renamed now."
 msgstr ""
 
-#: src/gimv_index_view.c:2304
+#: src/gimv_index_view.c:2433
 msgid "The indexer does not run (the index is off, or another GImageView makes it)."
 msgstr ""
 
-#: src/gimv_index_view.c:2423
+#: src/gimv_index_view.c:2552
 msgid "A tag cannot have a tab or a new line in it."
 msgstr ""
 
-#: src/gimv_index_view.c:2443 src/gimv_index_view.c:2504
+#: src/gimv_index_view.c:2572 src/gimv_index_view.c:2633
 #, c-format
 msgid "The tag \"%s\" is there already."
 msgstr ""
 
-#: src/gimv_index_view.c:2445 src/gimv_index_view.c:2505
+#: src/gimv_index_view.c:2574 src/gimv_index_view.c:2634
 msgid "_Merge Them"
 msgstr ""
 
-#: src/gimv_index_view.c:2446
+#: src/gimv_index_view.c:2575
 #, c-format
 msgid "The people with \"%s\" get \"%s\" instead, and \"%s\" goes."
 msgstr ""
 
-#: src/gimv_index_view.c:2498
+#: src/gimv_index_view.c:2627
 msgid "A tag cannot have a comma in it."
 msgstr ""
 
-#: src/gimv_index_view.c:2500
+#: src/gimv_index_view.c:2629
 msgid "Tags starting with \"person/\" are the names of faces."
 msgstr ""
 
-#: src/gimv_index_view.c:2501
+#: src/gimv_index_view.c:2630
 msgid "They are written by GImageView from the names given in the faces window."
 msgstr ""
 
-#: src/gimv_index_view.c:2506
+#: src/gimv_index_view.c:2635
 #, c-format
 msgid "The images with \"%s\" get \"%s\" instead, and \"%s\" goes."
 msgstr ""
 
-#: src/gimv_index_view.c:2756
+#: src/gimv_index_view.c:2885
 #, c-format
 msgid "Move Below \"%s\" (%s)"
 msgstr ""
 
-#: src/gimv_index_view.c:2762
+#: src/gimv_index_view.c:2891
 #, c-format
 msgid "Merge Into \"%s\""
 msgstr ""
 
-#: src/gimv_index_view.c:2766
+#: src/gimv_index_view.c:2895
 #, c-format
 msgid "Move to the Top (%s)"
 msgstr ""
 
-#: src/gimv_index_view.c:3133 src/gimv_index_tags.c:1220
+#: src/gimv_index_view.c:3262 src/gimv_index_tags.c:1220
 #: src/gimv_index_search.c:752
 msgid "People"
 msgstr ""
 
-#: src/gimv_index_view.c:3134
+#: src/gimv_index_view.c:3263
 msgid "Bookmarks"
 msgstr ""
 
@@ -6215,7 +6225,7 @@ msgstr ""
 msgid "%u were kept, as they had changed (made again, the image back, ...); Look Again shows them as they are now."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1015 src/gimv_thumb_clean.c:1417
+#: src/gimv_thumb_clean.c:1015 src/gimv_thumb_clean.c:1419
 #, c-format
 msgid "%u could not be deleted."
 msgstr ""
@@ -6264,16 +6274,16 @@ msgstr ""
 msgid "Look Again"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1415
+#: src/gimv_thumb_clean.c:1417
 #, c-format
 msgid "Deleted %u thumbnail files (%s)."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1456
+#: src/gimv_thumb_clean.c:1458
 msgid "There are no thumbnails in the cache."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1469
+#: src/gimv_thumb_clean.c:1471
 #, c-format
 msgid ""
 "All the %u files (%s) in %s are deleted.  They can not be taken back, but thumbnails are made again when they are needed.  The images are not deleted.\n"
@@ -6281,7 +6291,7 @@ msgid ""
 "To delete only the thumbnails not wanted any more, use Tools > Clean Up Thumbnail Caches..."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1478
+#: src/gimv_thumb_clean.c:1480
 msgid "Delete all the thumbnails of the GImageView cache?"
 msgstr ""
 

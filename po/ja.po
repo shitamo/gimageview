@@ -9236,3 +9236,11 @@ msgstr "%3$s の中のファイル %1$u 件 (%2$s) を全て削除します。�
 #: src/gimv_thumb_clean.c
 msgid "Delete all the thumbnails of the GImageView cache?"
 msgstr "GImageView 形式のサムネイルキャッシュを全て削除しますか？"
+
+#: src/gimv_index_view.c
+msgid "Open in an Image Window"
+msgstr "イメージウィンドウで開く"
+
+#: src/gimv_index_view.c
+msgid "Bookmarked:"
+msgstr "付けた日時:"
