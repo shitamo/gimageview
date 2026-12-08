@@ -552,7 +552,8 @@ Bookmarks tab
     note, the path and the date it was added. A click on an image opens the
     folder it is in, in a tab (the tab of it when it is open), with the image
     selected; "Open in an Image Window" in the right button menu opens it in
-    an image window.
+    an image window, and "Edit the Note..." edits the note of the bookmark (a
+    folder or an archive too).
 
 The notes
     A bookmarked image (folder, archive) has a yellow star at the top right
@@ -2572,6 +2573,12 @@ Open, Open in New Tab, Close the Group
 Open in an Image Window
     Opens a bookmarked image listed below an item in an image window (2.5).
 
+Edit the Note...
+    Shows the field for the note of a bookmark listed below an item (an image,
+    a folder or an archive): the same as [Edit | Bookmark...]; write the note
+    and press Save (or Enter). "Remove the Bookmark" takes the bookmark away
+    (2.5).
+
 6.4. Preview
 
 The mouse menu of the preview has Zoom, Rotate, Ignore Alpha Channel,
@@ -4439,7 +4446,8 @@ Bookmarks
  ・ Added bookmarks with a note for images, folders and archives ([Edit |
     Bookmark...]); bookmarked images show a ★, and they open from the
     "Bookmarks" tab, which lists them one by one by their note (or file name);
-    a click opens the folder of an image with it selected.
+    a click opens the folder of an image with it selected, and the right
+    button menu edits the note.
 
  ・ Bookmarks now follow images moved or renamed; a bookmark whose file is
     lost can be put back on a likely new place.

@@ -38,6 +38,7 @@
 #include "gimv_index_view.h"
 #include "gimv_bookmark.h"
 #include "gimv_bookmark_missing.h"
+#include "gimv_bookmark_edit.h"
 #include "gfileutil.h"
 #include "fr-archive.h"
 #include "gimv_thumb_view.h"
@@ -255,7 +256,8 @@ typedef struct {
    GtkWidget     *rename_popover; /* the entry a tag is renamed in */
    GtkWidget     *rename_entry;
    guint          rename_focus_id;
-   gchar         *menu_key;    /* row of the right button menu */
+   gchar         *menu_key;
+   GdkRectangle   menu_rect;   /* where the menu was (on iv->scroll) */    /* row of the right button menu */
    GimvRow       *menu_row;    /* the same row: a key may be in two places
                                 * (a person under two tags) */
    gchar         *click_key;   /* row clicked with the left button */
@@ -2017,6 +2019,24 @@ cb_action_image_window (GSimpleAction *action, GVariant *param, gpointer data)
 }
 
 
+/* the popover of the bookmark (as [Edit | Bookmark...]): the note, Save,
+   Cancel, Remove */
+static void
+cb_action_edit_note (GSimpleAction *action, GVariant *param, gpointer data)
+{
+   IndexView *iv = data;
+   const gchar *path = image_key_path (iv->menu_key);
+   GList *paths;
+
+   if (!path && iv->menu_key && g_str_has_prefix (iv->menu_key, PLACE_KEY))
+      path = iv->menu_key + strlen (PLACE_KEY);
+   if (!path) return;
+   paths = g_list_append (NULL, g_strdup (path));
+   gimv_bookmark_edit (iv->scroll, &iv->menu_rect, paths);
+   g_list_free_full (paths, g_free);
+}
+
+
 static void
 cb_action_faces (GSimpleAction *action, GVariant *param, gpointer data)
 {
@@ -2127,6 +2147,8 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
          g_menu_append (menu, _("Open in New Tab"), "index.open-new-tab");
          if (iv->type == GIMV_INDEX_TAB_BOOKMARK)
             g_menu_append (menu, _("Open in an Image Window"), "index.image-window");
+         if (iv->type == GIMV_INDEX_TAB_BOOKMARK)
+            g_menu_append (menu, _("Edit the Note..."), "index.edit-note");
          if (iv->type == GIMV_INDEX_TAB_PERSON)
             g_menu_append (menu, _("Show the Faces..."), "index.faces");
          if (iv->type == GIMV_INDEX_TAB_TAG || iv->type == GIMV_INDEX_TAB_PERSON)
@@ -2164,6 +2186,10 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
          g_simple_action_set_enabled (G_SIMPLE_ACTION (a), image);
          a = g_action_map_lookup_action (G_ACTION_MAP (iv->actions), "open-new-tab");
          g_simple_action_set_enabled (G_SIMPLE_ACTION (a), !image);
+         /* the note of a bookmark (an image, a folder or an archive) */
+         a = g_action_map_lookup_action (G_ACTION_MAP (iv->actions), "edit-note");
+         g_simple_action_set_enabled (G_SIMPLE_ACTION (a),
+                                      image || g_str_has_prefix (key, PLACE_KEY));
       }
       {
          /* a row in no group (a person by itself at the top): nothing */
@@ -2172,6 +2198,7 @@ cb_tree_pressed (GtkGestureClick *gesture, gint n_press, gdouble x, gdouble y,
          g_simple_action_set_enabled (G_SIMPLE_ACTION (a),
                                       group && gimv_row_get_children (group, FALSE));
       }
+      iv->menu_rect = rect;
       gtk_popover_set_pointing_to (GTK_POPOVER (iv->popover), &rect);
       gtk_popover_popup (GTK_POPOVER (iv->popover));
    }
@@ -3373,6 +3400,7 @@ index_view_new (GimvThumbWin *tw, GimvIndexTabType type)
       { "no-folder-tag", cb_action_no_folder_tag, NULL, NULL, NULL },
       { "close-group",  cb_action_close_group, NULL, NULL, NULL },
       { "image-window", cb_action_image_window, NULL, NULL, NULL },
+      { "edit-note",    cb_action_edit_note, NULL, NULL, NULL },
    };
    IndexView *iv = g_new0 (IndexView, 1);
 

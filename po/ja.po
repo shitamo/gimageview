@@ -9244,3 +9244,7 @@ msgstr "イメージウィンドウで開く"
 #: src/gimv_index_view.c
 msgid "Bookmarked:"
 msgstr "付けた日時:"
+
+#: src/gimv_index_view.c
+msgid "Edit the Note..."
+msgstr "メモを編集..."

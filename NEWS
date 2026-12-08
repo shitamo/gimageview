@@ -250,7 +250,8 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	  first, named by their note (the first line), those without a note by
 	  their file name, dimmed; the tooltip has the whole note, the path and
 	  the date added.  A click on an image opens the tab of its folder with
-	  the image selected; "Open in an Image Window" in the right button menu.
+	  the image selected; "Open in an Image Window" and "Edit the Note..." (the
+	  bookmark popover, for folders and archives too) in the right button menu.
 	  The items themselves open their images in the result tab as before.
 	* Tools > Clear All Caches (GImageView cache): asked once with the number
 	  and the size of the files, Cancel by default (it asked "Delete ...?" and
