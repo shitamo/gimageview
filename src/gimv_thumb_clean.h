@@ -14,6 +14,7 @@
 
 #include <gtk/gtk.h>
 
-void gimv_thumb_clean_open (GtkWindow *parent);
+void gimv_thumb_clean_open      (GtkWindow *parent);
+void gimv_thumb_clean_clear_all (GtkWindow *parent);
 
 #endif /* __GIMV_THUMB_CLEAN_H__ */

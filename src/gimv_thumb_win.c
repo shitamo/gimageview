@@ -3239,7 +3239,11 @@ cb_clear_cache (GimvThumbWin *tw, CacheClearType type, GimvMenuItem *widget)
       break;
    }
    case CLEAR_CACHE_ALL:
-      gimv_thumb_cache_clear (NULL, conf.cache_write_type, 0, NULL);
+      /* GImageView's: asked once with the number and the size, in a thread */
+      if (!strcmp (conf.cache_write_type, "GImageView"))
+         gimv_thumb_clean_clear_all (GTK_WINDOW (tw));
+      else
+         gimv_thumb_cache_clear (NULL, conf.cache_write_type, 0, NULL);
       break;
    default:
       break;

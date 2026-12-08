@@ -1313,3 +1313,199 @@ gimv_thumb_clean_open (GtkWindow *parent)
    gtk_window_present (GTK_WINDOW (cw->window));
    start_scan (cw);
 }
+
+
+/******************************************************************************
+ *  Tools > Clear All Caches (the GImageView cache)
+ *
+ *  Counts ~/.gimv/thumbnail in a thread, asks once with the number and the
+ *  size (Cancel by default), and deletes all under it in a thread.  The
+ *  folder itself is left.  Before, the plugin asked "Delete ...?" and
+ *  "... is not empty" with the focus on Yes, and deleted in the main loop.
+ ******************************************************************************/
+
+typedef struct {
+   GtkWindow *parent;     /* weak */
+   gchar     *dir;
+   guint      files;
+   gint64     bytes;
+   guint      failed;
+} ClearJob;
+
+static gboolean clearing = FALSE;
+
+
+static void
+clear_job_free (ClearJob *job)
+{
+   if (job->parent)
+      g_object_remove_weak_pointer (G_OBJECT (job->parent), (gpointer *) &job->parent);
+   g_free (job->dir);
+   g_free (job);
+}
+
+
+/* files (not following links) and their size; with remove, deleted too,
+   and the folders under dir */
+static void
+clear_walk (ClearJob *job, const gchar *dir, gboolean remove)
+{
+   GDir *d = g_dir_open (dir, 0, NULL);
+   const gchar *name;
+
+   if (!d) return;
+   while ((name = g_dir_read_name (d))) {
+      gchar *path = g_build_filename (dir, name, NULL);
+      GStatBuf st;
+      if (g_lstat (path, &st) == 0) {
+         if (S_ISDIR (st.st_mode)) {
+            clear_walk (job, path, remove);
+            if (remove && g_rmdir (path) != 0) job->failed++;
+         } else if (!remove) {
+            job->files++;
+            if (S_ISREG (st.st_mode)) job->bytes += st.st_size;
+         } else if (g_unlink (path) == 0) {
+            job->files++;
+            if (S_ISREG (st.st_mode)) job->bytes += st.st_size;
+         } else {
+            job->failed++;
+         }
+      }
+      g_free (path);
+   }
+   g_dir_close (d);
+}
+
+
+static void
+clear_count_thread (GTask *task, gpointer src, gpointer data, GCancellable *c)
+{
+   ClearJob *job = data;
+   clear_walk (job, job->dir, FALSE);
+   g_task_return_boolean (task, TRUE);
+}
+
+
+static void
+clear_delete_thread (GTask *task, gpointer src, gpointer data, GCancellable *c)
+{
+   ClearJob *job = data;
+   job->files = 0;
+   job->bytes = 0;
+   clear_walk (job, job->dir, TRUE);
+   g_task_return_boolean (task, TRUE);
+}
+
+
+static void
+clear_message (GtkWindow *parent, const gchar *message, const gchar *detail)
+{
+   GtkAlertDialog *dialog = gtk_alert_dialog_new ("%s", message);
+   const gchar *labels[] = { _("Close"), NULL };
+   if (detail) gtk_alert_dialog_set_detail (dialog, detail);
+   gtk_alert_dialog_set_buttons (dialog, labels);
+   gtk_alert_dialog_show (dialog, parent);
+   g_object_unref (dialog);
+}
+
+
+static void
+cb_clear_deleted (GObject *src, GAsyncResult *res, gpointer data)
+{
+   ClearJob *job = g_task_get_task_data (G_TASK (res));
+   gchar *size = g_format_size (job->bytes);
+   gchar *text = g_strdup_printf (_("Deleted %u thumbnail files (%s)."), job->files, size);
+   gchar *detail = job->failed
+      ? g_strdup_printf (_("%u could not be deleted."), job->failed) : NULL;
+
+   clear_message (job->parent, text, detail);
+   g_free (detail);
+   g_free (text);
+   g_free (size);
+   clearing = FALSE;
+}
+
+
+static void
+cb_clear_answer (GObject *source, GAsyncResult *res, gpointer data)
+{
+   ClearJob *job = data;
+   gint button = gtk_alert_dialog_choose_finish (GTK_ALERT_DIALOG (source), res, NULL);
+   GTask *task;
+
+   if (button != 1) {
+      clear_job_free (job);
+      clearing = FALSE;
+      return;
+   }
+   task = g_task_new (NULL, NULL, cb_clear_deleted, NULL);
+   g_task_set_task_data (task, job, (GDestroyNotify) clear_job_free);
+   g_task_run_in_thread (task, clear_delete_thread);
+   g_object_unref (task);
+}
+
+
+static void
+cb_clear_counted (GObject *src, GAsyncResult *res, gpointer data)
+{
+   ClearJob *job = g_task_get_task_data (G_TASK (res));
+   ClearJob *ask;
+   GtkAlertDialog *dialog;
+   const gchar *labels[3];
+   gchar *size, *detail;
+
+   if (!job->files) {
+      clear_message (job->parent, _("There are no thumbnails in the cache."), job->dir);
+      clearing = FALSE;
+      return;
+   }
+
+   /* the job goes on to the answer (the task frees its own copy) */
+   ask = g_new0 (ClearJob, 1);
+   ask->dir = g_strdup (job->dir);
+   ask->parent = job->parent;
+   if (ask->parent)
+      g_object_add_weak_pointer (G_OBJECT (ask->parent), (gpointer *) &ask->parent);
+
+   size = g_format_size (job->bytes);
+   detail = g_strdup_printf (_("All the %u files (%s) in %s are deleted.  They can not "
+                               "be taken back, but thumbnails are made again when they "
+                               "are needed.  The images are not deleted.\n\n"
+                               "To delete only the thumbnails not wanted any more, use "
+                               "Tools > Clean Up Thumbnail Caches..."),
+                             job->files, size, job->dir);
+   labels[0] = _("_Cancel");
+   labels[1] = _("_Delete");
+   labels[2] = NULL;
+   dialog = gtk_alert_dialog_new (_("Delete all the thumbnails of the GImageView cache?"));
+   gtk_alert_dialog_set_detail (dialog, detail);
+   gtk_alert_dialog_set_buttons (dialog, labels);
+   gtk_alert_dialog_set_cancel_button (dialog, 0);
+   gtk_alert_dialog_set_default_button (dialog, 0);
+   gtk_alert_dialog_choose (dialog, ask->parent, NULL, cb_clear_answer, ask);
+   g_object_unref (dialog);
+   g_free (detail);
+   g_free (size);
+}
+
+
+void
+gimv_thumb_clean_clear_all (GtkWindow *parent)
+{
+   ClearJob *job;
+   GTask *task;
+
+   if (clearing) return;
+   clearing = TRUE;
+
+   job = g_new0 (ClearJob, 1);
+   job->dir = g_build_filename (g_getenv ("HOME") ? g_getenv ("HOME")
+                                : g_get_home_dir (), GIMV_CACHE_DIR, NULL);
+   job->parent = parent;
+   if (parent) g_object_add_weak_pointer (G_OBJECT (parent), (gpointer *) &job->parent);
+
+   task = g_task_new (NULL, NULL, cb_clear_counted, NULL);
+   g_task_set_task_data (task, job, (GDestroyNotify) clear_job_free);
+   g_task_run_in_thread (task, clear_count_thread);
+   g_object_unref (task);
+}

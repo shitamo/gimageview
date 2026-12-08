@@ -245,6 +245,11 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Tools > Clear All Caches (GImageView cache): asked once with the number
+	  and the size of the files, Cancel by default (it asked "Delete ...?" and
+	  "... is not empty" with the focus on Yes), and counted and deleted in a
+	  thread; ~/.gimv/thumbnail itself is left.  The question points to Clean
+	  Up Thumbnail Caches for deleting only the thumbnails not wanted.
 	* Tools > Clean Up Thumbnail Caches...: the thumbnails not wanted any more
 	  in ~/.cache/thumbnails (freedesktop.org) and ~/.gimv/thumbnail
 	  (GImageView), looked for in a thread and listed by kind: the image not

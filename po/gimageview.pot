@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GImageView\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 12:05+0900\n"
+"POT-Creation-Date: 2026-12-08 20:16+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -285,7 +285,7 @@ msgid "%s EXIF data"
 msgstr ""
 
 #: src/exif_view.c:215 src/gimv_index_missing.c:640
-#: src/gimv_bookmark_missing.c:627 src/gimv_thumb_clean.c:1232
+#: src/gimv_bookmark_missing.c:627 src/gimv_thumb_clean.c:1303
 msgid "Close"
 msgstr ""
 
@@ -327,7 +327,7 @@ msgstr ""
 
 #: src/exif_view.c:374 src/gimv_print.c:585 src/prefs_ui/prefs_ui_common.c:652
 #: src/prefs_ui/prefs_ui_etc.c:943 src/prefs_ui/prefs_ui_imagewin.c:403
-#: src/prefs_ui/prefs_ui_thumbwin.c:894 src/gimv_thumb_clean.c:1117
+#: src/prefs_ui/prefs_ui_thumbwin.c:894 src/gimv_thumb_clean.c:1188
 msgid "Image"
 msgstr ""
 
@@ -794,14 +794,14 @@ msgstr ""
 #: src/gimv_index_faces_win.c:839 src/gimv_index_faces_win.c:998
 #: src/gimv_index_faces_win.c:1237 src/gimv_index_faces_win.c:1588
 #: src/gimv_index_faces_win.c:1631 src/gimv_bookmark_edit.c:195
-#: src/gimv_dupl_win.c:2812 src/gimv_ctl.c:619 src/gimv_thumb_clean.c:1008
-#: src/gimv_thumb_view.c:3762 src/gimv_gtk4_compat.h:186
-#: src/gimv_index_search.c:1272
+#: src/gimv_dupl_win.c:2812 src/gimv_ctl.c:619 src/gimv_thumb_clean.c:1079
+#: src/gimv_thumb_clean.c:1475 src/gimv_thumb_view.c:3762
+#: src/gimv_gtk4_compat.h:186 src/gimv_index_search.c:1272
 msgid "_Cancel"
 msgstr ""
 
 #: src/gimv_comment_view.c:330 src/gimv_index_faces_win.c:998
-#: src/gimv_thumb_clean.c:1008
+#: src/gimv_thumb_clean.c:1079 src/gimv_thumb_clean.c:1476
 msgid "_Delete"
 msgstr ""
 
@@ -2070,7 +2070,7 @@ msgstr ""
 msgid "Cannot load %s"
 msgstr ""
 
-#: src/gimv_print.c:474 src/gimv_thumb_clean.c:1120
+#: src/gimv_print.c:474 src/gimv_thumb_clean.c:1191
 #: src/thumbnail_view_album.c:1040
 msgid "Size"
 msgstr ""
@@ -2682,47 +2682,47 @@ msgstr ""
 msgid "Select images to print."
 msgstr ""
 
-#: src/gimv_thumb_win.c:4683
+#: src/gimv_thumb_win.c:4687
 msgid "Empty"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4690 src/gimv_thumb_win.c:4902
+#: src/gimv_thumb_win.c:4694 src/gimv_thumb_win.c:4906
 msgid "%'d/%'d files"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4724
+#: src/gimv_thumb_win.c:4728
 #, c-format
 msgid "Dir View: %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4726
+#: src/gimv_thumb_win.c:4730
 #, c-format
 msgid "Archive View: %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4741
+#: src/gimv_thumb_win.c:4745
 msgid "Collection View"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4751
+#: src/gimv_thumb_win.c:4755
 msgid "Loading in another tab..."
 msgstr ""
 
-#: src/gimv_thumb_win.c:4805
+#: src/gimv_thumb_win.c:4809
 #, c-format
 msgid "%'u selected  %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:4812
+#: src/gimv_thumb_win.c:4816
 #, c-format
 msgid "%'u / %'u  %s"
 msgstr ""
 
-#: src/gimv_thumb_win.c:5242
+#: src/gimv_thumb_win.c:5246
 msgid "New Tab"
 msgstr ""
 
-#: src/gimv_thumb_win.c:5292
+#: src/gimv_thumb_win.c:5296
 #, c-format
 msgid "New Tab %d"
 msgstr ""
@@ -6182,86 +6182,107 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:720
+#: src/gimv_thumb_clean.c:732
 msgid "failed"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:748
+#: src/gimv_thumb_clean.c:815
 #, c-format
 msgid "%d (%s)"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:807
+#: src/gimv_thumb_clean.c:874
 #, c-format
 msgid "Looked at %s thumbnails (%s): %d not wanted (%s)."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:808
+#: src/gimv_thumb_clean.c:875
 #, c-format
 msgid "Looking at the thumbnails... %s (%s): %d not wanted (%s)."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:886
+#: src/gimv_thumb_clean.c:951
 msgid "Looking at the thumbnails..."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:935
+#: src/gimv_thumb_clean.c:1006
 #, c-format
 msgid "Deleted %u thumbnails (%s)."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:938
+#: src/gimv_thumb_clean.c:1009
 #, c-format
 msgid "%u were kept, as they had changed (made again, the image back, ...); Look Again shows them as they are now."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:944
+#: src/gimv_thumb_clean.c:1015 src/gimv_thumb_clean.c:1417
 #, c-format
 msgid "%u could not be deleted."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:990
+#: src/gimv_thumb_clean.c:1061
 msgid "Deleting the thumbnails..."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1029
+#: src/gimv_thumb_clean.c:1100
 msgid ""
 "\n"
 "They can not be taken back, but thumbnails are made again when they are needed.  Only the thumbnail files are deleted, not the images."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1036
+#: src/gimv_thumb_clean.c:1107
 #, c-format
 msgid "Delete %d thumbnails (%s)?"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1118
+#: src/gimv_thumb_clean.c:1189
 msgid "Why"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1119
+#: src/gimv_thumb_clean.c:1190
 msgid "Cache"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1121
+#: src/gimv_thumb_clean.c:1192
 msgid "Thumbnail File"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1164
+#: src/gimv_thumb_clean.c:1235
 msgid "Clean Up Thumbnail Caches"
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1177
+#: src/gimv_thumb_clean.c:1248
 #, c-format
 msgid "Thumbnails not wanted any more in the caches gimv writes (%s: freedesktop.org, ~/%s: GImageView).  Check the kinds to delete; a kind is listed when it is selected."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1226
+#: src/gimv_thumb_clean.c:1297
 msgid "Delete the Checked..."
 msgstr ""
 
-#: src/gimv_thumb_clean.c:1229
+#: src/gimv_thumb_clean.c:1300
 msgid "Look Again"
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1415
+#, c-format
+msgid "Deleted %u thumbnail files (%s)."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1456
+msgid "There are no thumbnails in the cache."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1469
+#, c-format
+msgid ""
+"All the %u files (%s) in %s are deleted.  They can not be taken back, but thumbnails are made again when they are needed.  The images are not deleted.\n"
+"\n"
+"To delete only the thumbnails not wanted any more, use Tools > Clean Up Thumbnail Caches..."
+msgstr ""
+
+#: src/gimv_thumb_clean.c:1478
+msgid "Delete all the thumbnails of the GImageView cache?"
 msgstr ""
 
 #: src/gimv_thumb_view.c:263

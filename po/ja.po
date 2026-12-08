@@ -9218,3 +9218,21 @@ msgstr "チェックしたものを削除..."
 #: src/gimv_thumb_clean.c
 msgid "Look Again"
 msgstr "もう一度調べる"
+
+#: src/gimv_thumb_clean.c
+#, c-format
+msgid "Deleted %u thumbnail files (%s)."
+msgstr "サムネイルのファイル %u 件 (%s) を削除しました。"
+
+#: src/gimv_thumb_clean.c
+msgid "There are no thumbnails in the cache."
+msgstr "キャッシュにサムネイルはありません。"
+
+#: src/gimv_thumb_clean.c
+#, c-format
+msgid "All the %u files (%s) in %s are deleted.  They can not be taken back, but thumbnails are made again when they are needed.  The images are not deleted.\n\nTo delete only the thumbnails not wanted any more, use Tools > Clean Up Thumbnail Caches..."
+msgstr "%3$s の中のファイル %1$u 件 (%2$s) を全て削除します。元に戻せませんが、サムネイルは必要になればまた作ります。画像は削除しません。\n\n要らなくなったサムネイルだけを削除するには、[ツール | サムネイルキャッシュの整理...] を使ってください。"
+
+#: src/gimv_thumb_clean.c
+msgid "Delete all the thumbnails of the GImageView cache?"
+msgstr "GImageView 形式のサムネイルキャッシュを全て削除しますか？"
