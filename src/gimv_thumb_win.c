@@ -36,6 +36,7 @@
 #include "fileutil.h"
 #include "gfileutil.h"
 #include "gimv_comment_view.h"
+#include "gimv_info_panel.h"
 #include "gimv_hpaned.h"
 #include "gimv_vpaned.h"
 #include "gimv_icon_stock.h"
@@ -110,7 +111,8 @@ typedef enum {
    TAB,
    STATUSBAR,
    DIR_TOOLBAR,
-   PREVIEW_TAB
+   PREVIEW_TAB,
+   PREVIEW_INFO
 } ShowItem;
 
 
@@ -581,6 +583,7 @@ GimvMenuEntry gimv_thumb_win_view_items [] =
    {N_("/St_atusbar"),            "V",          cb_toggle_show,       STATUSBAR,      "<CheckItem>"},
    {N_("/_Tab"),                   "B",          cb_toggle_show,       TAB,            "<CheckItem>"},
    {N_("/Ta_b (Preview)"),         "<shift>Z",   cb_toggle_show,       PREVIEW_TAB,    "<CheckItem>"},
+   {N_("/_Information (Preview)"), "<shift>I",   cb_toggle_show,       PREVIEW_INFO,   "<CheckItem>"},
    {N_("/_Player"),                NULL,         NULL,                 0,              "<Branch>"},  
    {N_("/_Player/_Show"),          NULL,         cb_switch_player,     GimvImageViewPlayerVisibleShow, "<RadioItem>"},  
    {N_("/_Player/_Hide"),          NULL,         cb_switch_player,     GimvImageViewPlayerVisibleHide, "/Player/Show"},  
@@ -927,6 +930,9 @@ gimv_thumb_win_dispose (GObject *object)
       }
 
       ThumbWinList = g_list_remove (ThumbWinList, tw);
+      if (tw->info_panel) gimv_info_panel_shutdown (tw->info_panel);
+      tw->info_panel = NULL;
+      tw->info_paned = NULL;
    }
 
    if (tw->priv) {
@@ -2137,6 +2143,7 @@ create_gimv_thumb_win_menus (GimvThumbWin *tw)
    tw->menuitem.statusbar   = gimv_menu_get_item (ifactory, "/Statusbar");
    tw->menuitem.tab         = gimv_menu_get_item (ifactory, "/Tab");
    tw->menuitem.preview_tab = gimv_menu_get_item (ifactory, "/Tab (Preview)");
+   tw->menuitem.preview_info = gimv_menu_get_item (ifactory, "/Information (Preview)");
 #ifdef ENABLE_INDEX
 #endif
    tw->menuitem.fullscr     = NULL;   /* "/Fullscreen" is disabled */
@@ -2178,6 +2185,7 @@ create_gimv_thumb_win_menus (GimvThumbWin *tw)
    gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.statusbar), conf.thumbwin_show_statusbar);
    gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.tab), conf.thumbwin_show_tab);
    gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.preview_tab), conf.thumbwin_show_preview_tab);
+   gimv_menu_item_set_active (GIMV_MENU_ITEM (tw->menuitem.preview_info), conf.thumbwin_show_preview_info);
 
    switch (tw->player_visible) {
    case GimvImageViewPlayerVisibleShow:
@@ -2900,6 +2908,64 @@ cb_reset_com_dnd (GtkWidget *widget,
 }
 
 
+/* the width of the information kept for the next time */
+static void
+preview_info_keep_width (GimvThumbWin *tw)
+{
+   gint w;
+
+   if (!tw->info_panel || !gtk_widget_get_visible (tw->info_panel)) return;
+   w = gtk_widget_get_width (tw->info_panel);
+   if (w > 50) conf.thumbwin_preview_info_width = w;
+}
+
+
+/* the information given its width when the paned has one */
+static gboolean
+idle_preview_info_width (gpointer data)
+{
+   GimvThumbWin *tw = data;
+   gint w;
+
+   if (tw->info_paned && tw->info_panel && gtk_widget_get_visible (tw->info_panel)) {
+      w = gtk_widget_get_width (tw->info_paned);
+      if (w <= 1) {
+         /* not laid out yet (the preview hidden): when it is */
+         return G_SOURCE_CONTINUE;
+      }
+      gtk_paned_set_position (GTK_PANED (tw->info_paned),
+                              MAX (w / 3, w - MAX (conf.thumbwin_preview_info_width, 120)));
+   }
+   g_object_unref (tw);
+   return G_SOURCE_REMOVE;
+}
+
+
+static void
+preview_info_show (GimvThumbWin *tw, gboolean show)
+{
+   if (!tw->info_panel) return;
+   if (show == gtk_widget_get_visible (tw->info_panel)) {
+      if (show) gimv_info_panel_set_info (tw->info_panel, tw->iv ? tw->iv->info : NULL);
+      return;
+   }
+   if (!show) preview_info_keep_width (tw);
+   gtk_widget_set_visible (tw->info_panel, show);
+   /* the panel follows the image only while it is shown */
+   gimv_info_panel_set_info (tw->info_panel, show && tw->iv ? tw->iv->info : NULL);
+   if (show) g_timeout_add (100, idle_preview_info_width, g_object_ref (tw));
+   if (tw->iv) gimv_image_view_refit_when_resized (tw->iv);
+}
+
+
+static void
+cb_preview_info_image_changed (GimvImageView *iv, GimvThumbWin *tw)
+{
+   if (tw->info_panel && gtk_widget_get_visible (tw->info_panel))
+      gimv_info_panel_set_info (tw->info_panel, iv->info);
+}
+
+
 static GtkWidget *
 image_preview_new (GimvThumbWin *tw)
 {
@@ -2978,12 +3044,26 @@ image_preview_new (GimvThumbWin *tw)
                    NULL);
    if (!show_scrollbar)
       gimv_image_view_hide_scrollbar (tw->iv);
+   /* the information (data, notes, EXIF) at the right of the preview, as
+      in the image window: seen with the image, without going to the tabs */
+   tw->info_paned = gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
+   gtk_paned_set_wide_handle (GTK_PANED (tw->info_paned), TRUE);
 #ifdef ENABLE_INDEX
    /* the faces of the image can be shown at the right of the preview */
-   gtk_notebook_prepend_page (GTK_NOTEBOOK(cv->notebook), gimv_face_panel_wrap (tw->iv), label);
+   gtk_paned_set_start_child (GTK_PANED (tw->info_paned), gimv_face_panel_wrap (tw->iv));
 #else
-   gtk_notebook_prepend_page (GTK_NOTEBOOK(cv->notebook), GTK_WIDGET (tw->iv), label);
+   gtk_paned_set_start_child (GTK_PANED (tw->info_paned), GTK_WIDGET (tw->iv));
 #endif
+   tw->info_panel = gimv_info_panel_new ();
+   gtk_paned_set_end_child (GTK_PANED (tw->info_paned), tw->info_panel);
+   gtk_paned_set_resize_end_child (GTK_PANED (tw->info_paned), FALSE);
+   gtk_paned_set_shrink_end_child (GTK_PANED (tw->info_paned), FALSE);
+   gtk_widget_set_visible (tw->info_panel, FALSE);
+   g_signal_connect (G_OBJECT (tw->iv), "image_changed",
+                     G_CALLBACK (cb_preview_info_image_changed), tw);
+   gtk_notebook_prepend_page (GTK_NOTEBOOK(cv->notebook), tw->info_paned, label);
+   if (conf.thumbwin_show_preview_info)
+      preview_info_show (tw, TRUE);
    gtk_notebook_set_current_page (GTK_NOTEBOOK(cv->notebook), 0);
 
    return cv->main_vbox;
@@ -3649,6 +3729,9 @@ cb_toggle_show (GimvThumbWin *tw, ShowItem sitem, GimvMenuItem *widget)
          gtk_notebook_set_show_tabs (GTK_NOTEBOOK(tw->cv->notebook), 
                                      gimv_menu_item_get_active (GIMV_MENU_ITEM (widget)));
       break;
+   case PREVIEW_INFO:
+      preview_info_show (tw, gimv_menu_item_get_active (GIMV_MENU_ITEM (widget)));
+      return;
    default:
       return;
       break;
@@ -5401,6 +5484,8 @@ gimv_thumb_win_close_tab (GimvThumbWin *tw, gint page)
       if (tw->cv && tw->cv->comment && tw->cv->comment->info
           && gimv_image_info_get_archive (tw->cv->comment->info) == archive)
          gimv_comment_view_release (tw->cv);
+      if (tw->info_panel && tw->iv && !tw->iv->info)
+         gimv_info_panel_set_info (tw->info_panel, NULL);
    }
 
    if (tv)
@@ -5648,6 +5733,10 @@ gimv_thumb_win_change_layout (GimvThumbWin *tw, gint layout)
 
    /* create new main contents */
    if (tw->iv) {
+      preview_info_keep_width (tw);
+      if (tw->info_panel) gimv_info_panel_shutdown (tw->info_panel);
+      tw->info_panel = NULL;
+      tw->info_paned = NULL;
       tw->iv = NULL;
       tw->preview = NULL;
       /* a new preview: one page */
@@ -5824,6 +5913,9 @@ gimv_thumb_win_save_state (GimvThumbWin *tw)
       = gimv_menu_item_get_active (GIMV_MENU_ITEM (tw->menuitem.tab));
    conf.thumbwin_show_preview_tab
       = gimv_menu_item_get_active (GIMV_MENU_ITEM (tw->menuitem.preview_tab));
+   conf.thumbwin_show_preview_info
+      = gimv_menu_item_get_active (GIMV_MENU_ITEM (tw->menuitem.preview_info));
+   preview_info_keep_width (tw);
 
    g_object_get (G_OBJECT (tw->iv),
                    "show_scrollbar",   &conf.preview_scrollbar,

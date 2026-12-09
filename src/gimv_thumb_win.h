@@ -127,6 +127,11 @@ struct GimvThumbWin_Tag
    /* commnet view module */
    GimvCommentView *cv;
 
+   /* the information at the right of the preview (gimv_info_panel.c, as in
+      the image window), and the paned it is the end of */
+   GtkWidget *info_panel;
+   GtkWidget *info_paned;
+
    /* bottom of window (status bar) */
    GtkWidget *status_bar_container;
    GtkWidget *status_bar1;
@@ -159,6 +164,7 @@ struct GimvThumbWin_Tag
       GimvMenuItem *statusbar;
       GimvMenuItem *tab;
       GimvMenuItem *preview_tab;
+      GimvMenuItem *preview_info;
       GimvMenuItem *fullscr;
 
       GimvMenuItem *layout[6];

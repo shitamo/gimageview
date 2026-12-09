@@ -213,6 +213,8 @@ typedef struct _Config {
    gboolean   thumbwin_show_statusbar;
    gboolean   thumbwin_show_tab;
    gboolean   thumbwin_show_preview_tab;
+   gboolean   thumbwin_show_preview_info;   /* the information at the right of the preview */
+   gint       thumbwin_preview_info_width;
 
    gboolean   thumbwin_raise_window;
    gint       thumbwin_toolbar_style;

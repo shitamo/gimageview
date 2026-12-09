@@ -1132,7 +1132,9 @@ A bookmarked image is "Not Found"
 I want to see the data or the EXIF data in the image window
     [View | Information] (Shift + I) shows the "Data", "Note" and "EXIF" tabs
     at the right of the image; they follow the image shown. In full screen,
-    the same key shows a summary of how it was taken at the bottom left.
+    the same key shows a summary of how it was taken at the bottom left. In
+    the thumbnail window, [View | Information (Preview)] (Shift + I) shows the
+    same tabs at the right of the preview.
 
     See 4. Menu Bar (View).
 
@@ -1657,6 +1659,15 @@ Tab [B]
 
 Tab (Preview) [Shift + Z]
     Thumbnail window only. Shows or hides the tabs of the preview.
+
+Information (Preview) [Shift + I]
+    Thumbnail window only. Shows or hides, at the right of the preview image,
+    the same information as Information of the image window (the "Data",
+    "Note" and "EXIF" tabs): the data and the notes are seen and written with
+    the image in sight, without going between the "Preview" and the "Data" or
+    "Note" tabs of the preview. They follow the image selected. The divider
+    between them changes the width; whether it is shown and the width are
+    kept. Added in the GTK 4 version.
 
 Player
     How the toolbar for playing movies and audio is shown: "Show", "Hide" or
@@ -3412,6 +3423,8 @@ loaded.
 
     Shift + Z : Tab (Preview) ON/OFF
 
+    Shift + I : Information (Preview) ON/OFF
+
 8.3. Thumbnail Window / Thumbnail View
 
     Cursor keys : Move the cursor
@@ -4294,6 +4307,9 @@ Thumbnail window
 
  ・ Tools > Clear All Caches now asks once, with the number and size of the
     files to delete, and Cancel is the default.
+
+ ・ Added [View | Information (Preview)] (Shift+I), which shows the data,
+    notes and EXIF at the right of the preview, as in the image window.
 
 Directory view
 

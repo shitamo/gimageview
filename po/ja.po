@@ -9248,3 +9248,7 @@ msgstr "付けた日時:"
 #: src/gimv_index_view.c
 msgid "Edit the Note..."
 msgstr "メモを編集..."
+
+#: src/gimv_thumb_win.c
+msgid "/_Information (Preview)"
+msgstr "/情報 (プレビュー)(_I)"

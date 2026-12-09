@@ -245,6 +245,13 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Thumbnail window: View > Information (Preview) (Shift+I) shows the
+	  information of the image window (gimv_info_panel: the Data, Note and
+	  EXIF tabs) at the right of the preview image, following the image
+	  selected, so the data and notes are seen and written with the image in
+	  sight, without going between the tabs of the preview.  Shown or not and
+	  its width are kept (thumbwin_show_preview_info,
+	  thumbwin_preview_info_width).
 	* Bookmarks tab: the bookmarks themselves below each item (All, the days
 	  and months, With / Without a Note, Folders and Archives), the newest
 	  first, named by their note (the first line), those without a note by

@@ -252,6 +252,8 @@ static ConfParam param_thumbview [] = {
    {"thumbwin_show_statusbar",  D_BOOL,   "TRUE",  &conf.thumbwin_show_statusbar},
    {"thumbwin_show_tab",        D_BOOL,   "TRUE",  &conf.thumbwin_show_tab},
    {"thumbwin_show_preview_tab",D_BOOL,   "TRUE",  &conf.thumbwin_show_preview_tab},
+   {"thumbwin_show_preview_info",D_BOOL,  "FALSE", &conf.thumbwin_show_preview_info},
+   {"thumbwin_preview_info_width",D_INT,  "300",   &conf.thumbwin_preview_info_width},
 
    {"thumbwin_raise_window",    D_BOOL,   "TRUE",  &conf.thumbwin_raise_window},
    {"thumbwin_toolbar_style",   D_ENUM,   "0",     &conf.thumbwin_toolbar_style},
