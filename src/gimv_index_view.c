@@ -1719,6 +1719,73 @@ retitle_tabs (GimvIndexTabType type, const gchar *old, const gchar *new)
 }
 
 
+/*
+ *  gimv_index_person_renamed:
+ *
+ *  A person renamed (in the faces window) from old_name to name: the
+ *  result tabs of it get the new name in their title, those of "Names of
+ *  People" in the tag tab ("person/<name>", "<name> (Name)") and those of
+ *  the people tab ("p:<id>").  When the name was another person's, the
+ *  two became one (person, the one kept).  The tabs and the views showing
+ *  it keep the new key, so that a click on the new row shows the tab.
+ */
+void
+gimv_index_person_renamed (gint64 old_person, gint64 person,
+                           const gchar *old_name, const gchar *name)
+{
+   gchar *old = g_strdup_printf ("p:%" G_GINT64_FORMAT, old_person);
+   gchar *new = g_strdup_printf ("p:%" G_GINT64_FORMAT, person);
+   GList *node;
+
+   if (old_name && name && strcmp (old_name, name)) {
+      gchar *o = g_strconcat (NAME_TAG, old_name, NULL);
+      gchar *n = g_strconcat (NAME_TAG, name, NULL);
+
+      for (node = gimv_thumb_view_get_list (); node; node = g_list_next (node)) {
+         GimvThumbView *tv = node->data;
+         const gchar *key = g_object_get_data (G_OBJECT (tv), TAB_KEY);
+         gint t = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (tv), TAB_TYPE)) - 1;
+         gchar *title;
+
+         if (t != GIMV_INDEX_TAB_TAG || g_strcmp0 (key, o)) continue;
+         title = tag_title (n);
+         gimv_thumb_view_reset_tab_label (tv, title);
+         g_free (title);
+         g_object_set_data_full (G_OBJECT (tv), TAB_KEY, g_strdup (n), g_free);
+      }
+      for (node = all_views; node; node = g_list_next (node)) {
+         IndexView *iv = node->data;
+         if (iv->type != GIMV_INDEX_TAB_TAG || g_strcmp0 (iv->shown_key, o)) continue;
+         g_free (iv->shown_key);
+         iv->shown_key = g_strdup (n);
+      }
+      g_free (o);
+      g_free (n);
+   }
+
+   for (node = gimv_thumb_view_get_list (); node; node = g_list_next (node)) {
+      GimvThumbView *tv = node->data;
+      const gchar *key = g_object_get_data (G_OBJECT (tv), TAB_KEY);
+      gint t = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (tv), TAB_TYPE)) - 1;
+      gchar *title;
+
+      if (t != GIMV_INDEX_TAB_PERSON || g_strcmp0 (key, old)) continue;
+      title = g_strdup_printf (_("%s (People)"), name);
+      gimv_thumb_view_reset_tab_label (tv, title);
+      g_free (title);
+      g_object_set_data_full (G_OBJECT (tv), TAB_KEY, g_strdup (new), g_free);
+   }
+   for (node = all_views; node; node = g_list_next (node)) {
+      IndexView *iv = node->data;
+      if (iv->type != GIMV_INDEX_TAB_PERSON || g_strcmp0 (iv->shown_key, old)) continue;
+      g_free (iv->shown_key);
+      iv->shown_key = g_strdup (new);
+   }
+   g_free (old);
+   g_free (new);
+}
+
+
 static void
 open_request_free (OpenRequest *req)
 {

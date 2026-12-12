@@ -245,6 +245,9 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* A person renamed in the faces window: the result tabs of the person
+	  ("Name (Name)" from Names of People in the tag tab, and the people tab)
+	  get the new name in their title, as the tabs of a renamed tag do.
 	* Directory view: the keyboard cursor follows the folder selected.  A
 	  click on an arrow took it (Down went on from that row, not from the
 	  one selected), and a folder selected by Left (to the parent) or from

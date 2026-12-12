@@ -31,6 +31,10 @@ GtkWidget *gimv_index_tab_get_page    (GimvThumbWin     *tw,
                                        GimvIndexTabType  type);
 /* open or close the tabs as the preferences say */
 void       gimv_index_tabs_sync       (GimvThumbWin     *tw);
+void       gimv_index_person_renamed  (gint64            old_person,
+                                       gint64            person,
+                                       const gchar      *old_name,
+                                       const gchar      *name);
 
 /* the tags of one image, from the index (in a worker thread): keys as in
  * the tag tab, in the order to show them: the tags put by a person, the

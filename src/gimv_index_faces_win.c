@@ -29,6 +29,7 @@
 #include "gimv_index_db.h"
 #include "gimv_index_faces.h"
 #include "gimv_index_faces_win.h"
+#include "gimv_index_view.h"
 #include "gimv_thumb_view.h"
 
 #define FACE_SIZE 128
@@ -758,13 +759,28 @@ name_edit_end (void)
 }
 
 
+/* the name and the person renamed (the window may show another by then) */
+typedef struct {
+   gchar  *name;
+   gchar  *old_name;
+   gint64  person;
+} RenameData;
+
+
 static void
 cb_renamed (GObject *source, GAsyncResult *res, gpointer data)
 {
-   gchar *name = data;
+   RenameData *rd = data;
+   gchar *name = rd->name;
    GError *error = NULL;
    gint64 person = 0;
    gboolean ok = gimv_index_faces_edit_finish (res, &person, &error);
+
+   /* the result tabs of the person: the new name (and the person kept,
+      when two became one) */
+   if (ok) gimv_index_person_renamed (rd->person, person, rd->old_name, name);
+   g_free (rd->old_name);
+   g_free (rd);
 
    if (fw.window) {
       fw.busy = FALSE;
@@ -803,8 +819,14 @@ rename_to (const gchar *name)
    g_clear_pointer (&fw.error, g_free);
    update_heading ();
    update_buttons ();
-   gimv_index_faces_edit_async (GIMV_INDEX_FACES_RENAME, NULL, name, me,
-                                cb_renamed, g_strdup (name));
+   {
+      RenameData *rd = g_new0 (RenameData, 1);
+      rd->name = g_strdup (name);
+      rd->old_name = g_strdup (fw.title);
+      rd->person = me;
+      gimv_index_faces_edit_async (GIMV_INDEX_FACES_RENAME, NULL, name, me,
+                                   cb_renamed, rd);
+   }
 }
 
 
