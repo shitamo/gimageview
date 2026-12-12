@@ -45,6 +45,12 @@ struct DirViewPrivate_Tag {
 
 
    guint        adjust_tree_id;
+
+   /* the keyboard cursor (the focus row) put on the row selected: after
+      a click on an arrow (it takes the cursor), and when the selection is
+      changed from elsewhere (pending until the tree has the focus) */
+   guint        sync_cursor_id;
+   gboolean     sync_cursor_pending;
 };
 
 typedef enum {

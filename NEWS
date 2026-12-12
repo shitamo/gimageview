@@ -245,6 +245,12 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* Directory view: the keyboard cursor follows the folder selected.  A
+	  click on an arrow took it (Down went on from that row, not from the
+	  one selected), and a folder selected by Left (to the parent) or from
+	  elsewhere left it behind; it is put on the selected row after a click
+	  and on any change of the selection (when the tree gets the focus, if
+	  it has not).
 	* Thumbnail window: View > Information (Preview) (Shift+I) shows the
 	  information of the image window (gimv_info_panel: the Data, Note and
 	  EXIF tabs) at the right of the preview image, following the image

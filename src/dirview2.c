@@ -363,6 +363,84 @@ dirview_collapse_row (DirView *dv, GimvRow *row)
 
 /******************************************************************************
  *
+ *   the keyboard cursor and the selection
+ *
+ *   GtkListView keeps a focus row of its own, moved by the keys and by
+ *   clicks, apart from the selection: a click on an arrow (expanding a
+ *   folder) put it on that row, and a folder selected from elsewhere (the
+ *   thumbnails, Back, the location) left it where it was, so Down went on
+ *   from another row than the one selected.  It is put on the row selected
+ *   whenever the selection changes or a click ends; not taking the focus
+ *   from other widgets: when the tree has not the focus, when it gets it.
+ *
+ ******************************************************************************/
+static gboolean
+dirview_has_focus (DirView *dv)
+{
+   GtkRoot *root = dv->dirtree ? gtk_widget_get_root (dv->dirtree) : NULL;
+   GtkWidget *focus = root ? gtk_root_get_focus (root) : NULL;
+
+   return focus && (focus == dv->dirtree || gtk_widget_is_ancestor (focus, dv->dirtree));
+}
+
+
+static void
+dirview_sync_cursor (DirView *dv)
+{
+   guint position;
+
+   if (!dv->dirtree) return;
+   position = gimv_list_view_get_selected (dv->dirtree);
+   if (position == GTK_INVALID_LIST_POSITION) {
+      dv->priv->sync_cursor_pending = FALSE;
+      return;
+   }
+   if (!dirview_has_focus (dv)) {
+      dv->priv->sync_cursor_pending = TRUE;
+      return;
+   }
+   dv->priv->sync_cursor_pending = FALSE;
+   if (gimv_list_view_get_focus_position (dv->dirtree) != position)
+      gimv_list_view_scroll_to (dv->dirtree, position, FALSE, TRUE);
+}
+
+
+static gboolean
+idle_sync_cursor (gpointer data)
+{
+   DirView *dv = data;
+
+   dv->priv->sync_cursor_id = 0;
+   dirview_sync_cursor (dv);
+   return G_SOURCE_REMOVE;
+}
+
+
+static void
+dirview_queue_sync_cursor (DirView *dv)
+{
+   if (!dv->priv->sync_cursor_id)
+      dv->priv->sync_cursor_id = g_idle_add (idle_sync_cursor, dv);
+}
+
+
+static void
+cb_selection_changed (GtkSelectionModel *model, guint position, guint n, DirView *dv)
+{
+   dirview_queue_sync_cursor (dv);
+}
+
+
+static void
+cb_focus_enter (GtkEventControllerFocus *focus, DirView *dv)
+{
+   if (dv->priv->sync_cursor_pending)
+      dirview_queue_sync_cursor (dv);
+}
+
+
+/******************************************************************************
+ *
  *   Callback functions
  *
  ******************************************************************************/
@@ -382,6 +460,10 @@ cb_dirview_destroyed (GtkWidget *widget, DirView *dv)
    if (dv->priv->adjust_tree_id)
       g_source_remove (dv->priv->adjust_tree_id);
    dv->priv->adjust_tree_id = 0;
+
+   if (dv->priv->sync_cursor_id)
+      g_source_remove (dv->priv->sync_cursor_id);
+   dv->priv->sync_cursor_id = 0;
 
    if (dv->popup_menu)
       gimv_menu_destroy (dv->popup_menu);
@@ -424,6 +506,9 @@ cb_button_release (GtkWidget *widget, GimvEventButton *event, DirView *dv)
 
    g_return_val_if_fail (dv, FALSE);
    g_return_val_if_fail (event, FALSE);
+
+   /* an arrow clicked took the keyboard cursor: back to the selected */
+   dirview_queue_sync_cursor (dv);
 
    if (dv->priv->button_2pressed_queue) {
       num = dv->priv->button_2pressed_queue;
@@ -1398,6 +1483,15 @@ dirview_create_treeview (DirView *dv, const gchar *root)
    gimv_event_connect (GTK_WIDGET (dv->dirtree), GIMV_EVENT_BUTTON_RELEASE, G_CALLBACK (cb_button_release), dv);
    gimv_event_connect (GTK_WIDGET (dv->dirtree), GIMV_EVENT_SCROLL, G_CALLBACK(cb_scroll), dv);
    gimv_event_connect (GTK_WIDGET (dv->dirtree), GIMV_EVENT_KEY_PRESS, G_CALLBACK (cb_key_press), dv);
+
+   /* the keyboard cursor follows the selection */
+   g_signal_connect (gimv_list_view_get_selection (dv->dirtree), "selection-changed",
+                     G_CALLBACK (cb_selection_changed), dv);
+   {
+      GtkEventController *focus = gtk_event_controller_focus_new ();
+      g_signal_connect (focus, "enter", G_CALLBACK (cb_focus_enter), dv);
+      gtk_widget_add_controller (dv->dirtree, focus);
+   }
 
    /*
     *  for DnD
