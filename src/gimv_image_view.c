@@ -4298,7 +4298,20 @@ gimv_image_view_create_player_toolbar (GimvImageView *iv)
    gimv_box_pack_start (GTK_BOX (hbox), toolbar, FALSE, FALSE, 0);
    gtk_widget_set_visible (toolbar, TRUE);
 
-   iv->player_container = hbox;
+   /* the bar needs some 400 pixels (the buttons, the seek bar, the time
+      and the volume): in a narrow view (the preview with the information
+      at its right) it is cut at the right rather than making the view as
+      wide (measured narrower than that, GTK warned "Trying to measure
+      GtkBox ... but it needs at least 413" each time the time changed) */
+   {
+      GtkWidget *clip = gtk_scrolled_window_new ();
+      gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (clip),
+                                      GTK_POLICY_EXTERNAL, GTK_POLICY_NEVER);
+      gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (clip), TRUE);
+      gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (clip), TRUE);
+      gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (clip), hbox);
+      iv->player_container = clip;
+   }
    iv->player_toolbar = toolbar;
 
    /* Reverse button */
@@ -4378,7 +4391,7 @@ gimv_image_view_create_player_toolbar (GimvImageView *iv)
                      G_CALLBACK (cb_player_volume), iv);
    player_volume_sync (iv);
 
-   return hbox;
+   return iv->player_container;
 }
 
 

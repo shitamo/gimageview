@@ -245,6 +245,11 @@ Version-0.2.27+gtk4 (GTK 4 port)
 	* Directory view: Go Up to the Parent Folder and Close the Parent
 	  Folder, in the right button menu and for the mouse buttons (the side
 	  button "back", for one): back up from among thousands of folders.
+	* The player bar of a movie (the buttons, the seek bar, the time and the
+	  volume, some 400 pixels) is cut at the right in a view narrower than
+	  it, instead of making the view that wide: in the preview with the
+	  information at its right, GTK warned "Trying to measure GtkBox ... for
+	  width of 255, but it needs at least 413" each time the time changed.
 	* A person renamed in the faces window: the result tabs of the person
 	  ("Name (Name)" from Names of People in the tag tab, and the people tab)
 	  get the new name in their title, as the tabs of a renamed tag do.
